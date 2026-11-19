@@ -827,18 +827,6 @@ Section "-ksba" SEC_ksba
   File include/ksba.h
 SectionEnd
 
-Section "-gpgme" SEC_gpgme
-  SetOutPath "$INSTDIR\bin"
-  File bin/libgpgme-11.dll
-  File /nonfatal bin/libgpgme-glib-11.dll
-  File libexec/gpgme-w32spawn.exe
-  SetOutPath "$INSTDIR\lib"
-  File /oname=libgpgme.imp      lib/libgpgme.dll.a
-  File /nonfatal /oname=libgpgme-glib.imp lib/libgpgme-glib.dll.a
-  SetOutPath "$INSTDIR\include"
-  File include/gpgme.h
-SectionEnd
-
 Section "-sqlite" SEC_sqlite
   SetOutPath "$INSTDIR\bin"
   File bin/libsqlite3-0.dll
@@ -972,75 +960,6 @@ Section "-pinentry" SEC_pinentry
   File /oname=pinentry-basic.exe "bin/pinentry-w32.exe"
 SectionEnd
 
-!ifdef WITH_GUI
-Section "gpa" SEC_gpa
-  SectionIn RO
-  SetOutPath "$INSTDIR\bin"
-  File bin/gpa.exe
-  File bin/launch-gpa.exe
-SectionEnd
-
-LangString DESC_SEC_gpa ${LANG_ENGLISH} \
-   "The GnuPG Assistant is the graphical interface of GnuPG"
-LangString DESC_SEC_gpa ${LANG_GERMAN} \
-   "Der GnuPG Assistent ist die graphische Oberfläche von GnuPG."
-
-LangString DESC_Menu_gpa ${LANG_ENGLISH} \
-   "Run the GnuGP Assistant."
-LangString DESC_Menu_gpa ${LANG_GERMAN} \
-   "Den GnuPG Assistenten starten."
-
-Section "gpgex" SEC_gpgex
-  SetOutPath "$INSTDIR\bin"
-
-  ClearErrors
-  SetOverwrite try
-  File bin/gpgex.dll
-  SetOverwrite lastused
-  ifErrors 0 do_reg
-      File /oname=gpgex.dll.tmp bin/gpgex.dll
-      Rename /REBOOTOK gpgex.dll.tmp gpgex.dll
-
- do_reg:
-  ClearErrors
-  RegDLL "$INSTDIR\bin\gpgex.dll"
-  ifErrors 0 +2
-     MessageBox MB_OK "$(T_GPGEX_RegFailed)"
-
-${If} ${RunningX64}
-  # Install the 64 bit version of the plugin.
-  # Note that we install this in addition to the 32 bit version so that
-  # the 32 bit version can be used by file dialogs of 32 bit programs.
-  ClearErrors
-  SetOverwrite try
-  File /oname=gpgex6.dll "${INST6_DIR}/bin/gpgex.dll"
-  SetOverwrite lastused
-  ifErrors 0 do_reg64
-      File /oname=gpgex6.dll.tmp "${INST6_DIR}/bin/gpgex.dll"
-      Rename /REBOOTOK gpgex6.dll.tmp gpgex6.dll
-
- do_reg64:
-  # Register the DLL. We need to register both versions.  However
-  # RegDLL can't be used for 64 bit and InstallLib seems to be a
-  # registry hack.
-  ClearErrors
-  nsExec::ExecToLog '"$SYSDIR\regsvr32" "/s" "$INSTDIR\bin\gpgex6.dll"'
-  ifErrors 0 +2
-     MessageBox MB_OK "$(T_GPGEX_RegFailed) (64 bit)"
-
-  # Note: There is no need to install the help an mo files because
-  # they are identical to those installed by the 32 bit version.
-${EndIf}
-SectionEnd
-
-LangString T_GPGEX_RegFailed ${LANG_ENGLISH} \
-   "Warning: Registration of the Explorer plugin failed."
-
-LangString DESC_SEC_gpgex ${LANG_ENGLISH} \
-   "GnuPG Explorer Extension"
-
-!endif
-
 
 Section "-gnupglast" SEC_gnupglast
   SetOutPath "$INSTDIR"
@@ -1073,15 +992,6 @@ ${If} ${RunningX64}
   Delete /REBOOTOK "$INSTDIR\bin\gpgex6.dll"
 ${EndIf}
 SectionEnd
-
-!ifdef WITH_GUI
-Section "-un.gpa"
-  Delete "$INSTDIR\bin\gpa.exe"
-  Delete "$INSTDIR\bin\launch-gpa.exe"
-
-  RMDir "$INSTDIR\share\gpa"
-SectionEnd
-!endif
 
 Section "-un.pinentry"
   Delete "$INSTDIR\bin\pinentry-basic.exe"
@@ -1205,15 +1115,6 @@ SectionEnd
 
 Section "-un.libiconv"
   Delete "$INSTDIR\bin\libiconv-2.dll"
-SectionEnd
-
-Section "-un.gpgme"
-  Delete "$INSTDIR\bin\libgpgme-11.dll"
-  Delete "$INSTDIR\bin\libgpgme-glib-11.dll"
-  Delete "$INSTDIR\bin\gpgme-w32spawn.exe"
-  Delete "$INSTDIR\lib\libgpgme.imp"
-  Delete "$INSTDIR\lib\libgpgme-glib.imp"
-  Delete "$INSTDIR\include\gpgme.h"
 SectionEnd
 
 Section "-un.ksba"
@@ -1514,8 +1415,6 @@ FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
 !insertmacro MUI_DESCRIPTION_TEXT ${SEC_gnupg} $(DESC_SEC_gnupg)
-!insertmacro MUI_DESCRIPTION_TEXT ${SEC_gpa}   $(DESC_SEC_gpa)
-!insertmacro MUI_DESCRIPTION_TEXT ${SEC_gpgex} $(DESC_SEC_gpgex)
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 
@@ -1531,15 +1430,6 @@ Section "-startmenu"
 
 !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
     CreateDirectory "$SMPROGRAMS\$STARTMENU_FOLDER"
-
-    SectionGetFlags ${SEC_gpa} $R0
-    IntOp $R0 $R0 & ${SF_SELECTED}
-    IntCmp $R0 ${SF_SELECTED} 0 no_gpa_menu
-    CreateShortCut "$SMPROGRAMS\$STARTMENU_FOLDER\GPA.lnk" \
-	"$INSTDIR\bin\launch-gpa.exe" \
-        "" "" "" SW_SHOWNORMAL "" $(DESC_Menu_gpa)
-  no_gpa_menu:
-
 
     CreateShortCut "$SMPROGRAMS\$STARTMENU_FOLDER\GnuPG Manual.lnk" \
                    "$INSTDIR\share\gnupg\gnupg.html" \
@@ -1559,20 +1449,7 @@ no_start_menu:
   # Check if the desktop entries where requested.
   !insertmacro MUI_INSTALLOPTIONS_READ $R0 "${W32_SRCDIR}/inst-options.ini" \
 	"Field 3" "State"
-  IntCmp $R0 0 no_desktop
 
-    SectionGetFlags ${SEC_gpa} $R0
-    IntOp $R0 $R0 & ${SF_SELECTED}
-    IntCmp $R0 ${SF_SELECTED} 0 no_gpa_desktop
-    CreateShortCut "$DESKTOP\GPA.lnk" \
-	"$INSTDIR\bin\launch-gpa.exe" \
-        "" "" "" SW_SHOWNORMAL "" $(DESC_Menu_gpa)
-  no_gpa_desktop:
-
-
-    CreateShortCut "$DESKTOP\GPA Manual.lnk" \
-                   "$INSTDIR\share\gpa\gpa.html" \
-                   "" "" "" SW_SHOWNORMAL "" $(DESC_Menu_gpa_manual)
 
 no_desktop:
 
@@ -1580,15 +1457,7 @@ no_desktop:
   # Check if the quick launch bar entries where requested.
   !insertmacro MUI_INSTALLOPTIONS_READ $R0 "${W32_SRCDIR}/inst-options.ini" \
 	"Field 4" "State"
-  IntCmp $R0 0 no_quick_launch
-  StrCmp $QUICKLAUNCH $TEMP no_quick_launch
 
-    SectionGetFlags ${SEC_gpa} $R0
-    IntOp $R0 $R0 & ${SF_SELECTED}
-    IntCmp $R0 ${SF_SELECTED} 0 no_gpa_quicklaunch
-    CreateShortCut "$QUICKLAUNCH\GPA.lnk" \
-	"$INSTDIR\bin\launch-gpa.exe" \
-        "" "" "" SW_SHOWNORMAL "" $(DESC_Menu_gpa)
 no_gpa_quicklaunch:
 
 
@@ -1613,11 +1482,6 @@ Section
   WriteRegExpandStr SHCTX $MYTMP "UninstallString" '"$INSTDIR\gnupg-uninstall.exe"'
   WriteRegExpandStr SHCTX $MYTMP "InstallLocation" "$INSTDIR"
   WriteRegStr       SHCTX $MYTMP "DisplayName"     "${PRETTY_PACKAGE}"
-!ifdef WITH_GUI
-  WriteRegStr       SHCTX $MYTMP "DisplayIcon"     "$INSTDIR\bin\gpa.exe,0"
-!else
-  WriteRegStr       SHCTX $MYTMP "DisplayIcon"     "$INSTDIR\bin\gpg.exe,0"
-!endif
   WriteRegStr       SHCTX $MYTMP "DisplayVersion"  "${VERSION}"
   WriteRegStr       SHCTX $MYTMP "Publisher"       "The GnuPG Project"
   WriteRegStr       SHCTX $MYTMP "URLInfoAbout"    "https://gnupg.org"
