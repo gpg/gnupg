@@ -1,5 +1,18 @@
-Noteworthy changes in version 2.2.57 (unreleased)
+Noteworthy changes in version 2.2.57 (2026-11-20)
 -------------------------------------------------
+
+  * scdaemon: Fix composite DO parsing.  [T8465]
+
+  * dirmngr: Add another validation in get_dns_cert_standard.  [T8464]
+
+  * dirmngr: Fix a possible hang on parsing a malicious DNS name.
+    [T8558]
+
+  * Removed gpgme from the installer.  It is not used and thus should
+    not be installed.  Developers are expectect to install gpg4win
+    instead.
+
+  Release-info: https://dev.gnupg.org/T8572
 
 
 Noteworthy changes in version 2.2.56 (2026-09-10)
