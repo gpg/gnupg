@@ -587,12 +587,22 @@ ssh_public_key_in_base64 (gcry_sexp_t key, estream_t stream,
       break;
 
     case GCRY_PK_ECC:
+      /* The blob needs the SSH name of the curve, not Libgcrypt's.  */
       if (!strcmp (curve, "NIST P-256"))
-        identifier = "ecdsa-sha2-nistp256";
+        {
+          identifier = "ecdsa-sha2-nistp256";
+          curve = "nistp256";
+        }
       else if (!strcmp (curve, "NIST P-384"))
-        identifier = "ecdsa-sha2-nistp384";
+        {
+          identifier = "ecdsa-sha2-nistp384";
+          curve = "nistp384";
+        }
       else if (!strcmp (curve, "NIST P-521"))
-        identifier = "ecdsa-sha2-nistp521";
+        {
+          identifier = "ecdsa-sha2-nistp521";
+          curve = "nistp521";
+        }
       else
         err = gpg_error (GPG_ERR_UNKNOWN_CURVE);
       pub_elements = "q";
