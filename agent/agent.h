@@ -122,6 +122,9 @@ struct
   /* Flag disallowing bypassing of the warning.  */
   int enforce_passphrase_constraints;
 
+  /* Flag to ignore all passphrase constraints.  */
+  int ignore_passphrase_constraints;
+
   /* The required minimum length of a passphrase. */
   unsigned int min_passphrase_len;
 

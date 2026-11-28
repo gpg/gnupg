@@ -272,6 +272,9 @@ check_passphrase_constraints (ctrl_t ctrl, const char *pw, unsigned int flags,
   if (ctrl && ctrl->pinentry_mode == PINENTRY_MODE_LOOPBACK)
     return 0;
 
+  if (opt.ignore_passphrase_constraints)
+    return 0;
+
   if (!pw)
     pw = "";
 

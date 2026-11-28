@@ -441,6 +441,11 @@ seconds).
 Enforce the passphrase constraints by not allowing the user to bypass
 them using the ``Take it anyway'' button.
 
+@item --ignore-passphrase-constraints
+@opindex ignore-passphrase-constraints
+Ignore all passphrase constraints and take any entered passpharse as
+is.  @option{--enforce-passphrase-constraints} overrides this option.
+
 @item --min-passphrase-len @var{n}
 @opindex min-passphrase-len
 Set the minimal length of a passphrase.  When entering a new passphrase

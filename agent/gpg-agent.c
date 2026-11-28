@@ -110,6 +110,7 @@ enum cmd_and_opt_values
   oDefCacheTTLSSH,
   oMaxCacheTTL,
   oMaxCacheTTLSSH,
+  oIgnorePassphraseConstraints,
   oEnforcePassphraseConstraints,
   oMinPassphraseLen,
   oMinPassphraseNonalpha,
@@ -273,6 +274,8 @@ static gpgrt_opt_t opts[] = {
 
   ARGPARSE_s_n (oEnforcePassphraseConstraints, "enforce-passphrase-constraints",
                 N_("do not allow bypassing the passphrase policy")),
+  ARGPARSE_s_n (oIgnorePassphraseConstraints, "ignore-passphrase-constraints",
+                "@"),
   ARGPARSE_s_u (oMinPassphraseLen,        "min-passphrase-len",
                 N_("|N|set minimal required length for new passphrases to N")),
   ARGPARSE_s_u (oMinPassphraseNonalpha,   "min-passphrase-nonalpha",
@@ -986,6 +989,9 @@ parse_rereadable_options (gpgrt_argparse_t *pargs, int reread)
     case oEnforcePassphraseConstraints:
       opt.enforce_passphrase_constraints=1;
       break;
+    case oIgnorePassphraseConstraints:
+      opt.ignore_passphrase_constraints = 1;
+      break;
     case oMinPassphraseLen: opt.min_passphrase_len = pargs->r.ret_ulong; break;
     case oMinPassphraseNonalpha:
       opt.min_passphrase_nonalpha = pargs->r.ret_ulong;
@@ -1059,6 +1065,10 @@ finalize_rereadable_options (void)
    * trusted feature.  */
   if (opt.no_user_trustlist)
     opt.allow_mark_trusted = 0;
+
+  /* Enforce... obviously override the ignore constraints.  */
+  if (opt.enforce_passphrase_constraints)
+    opt.ignore_passphrase_constraints = 0;
 }
 
 
