@@ -2941,6 +2941,53 @@ build_mlkem_key_sequence (gcry_mpi_t *kparms, int mode, int padding,
 }
 
 
+/* Some common DER building code.  The function returns true on error.  */
+static int
+build_algo_and_salt (tlv_builder_t tb, const void *salt, size_t saltlen,
+                     const void *iv, size_t ivlen, unsigned int itercount,
+                     int use_40bitrc2)
+{
+  int e = 0;
+  int use_pbes2 = iv && ivlen;
+
+  tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#8)*/
+  if (use_pbes2)
+    {
+      e|= builder_add_oid (tb, 0, "1.2.840.113549.1.5.13"); /*pkcs5PBES2*/
+      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#9)*/
+      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#10)*/
+      e|= builder_add_oid (tb, 0, "1.2.840.113549.1.5.12"); /*pkcs5PBKDF2*/
+      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#11)*/
+      tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, salt, saltlen);
+      builder_add_int (tb, itercount);
+      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#12)*/
+      e|= builder_add_oid (tb, 0, "1.2.840.113549.2.9"); /*hmacWithSHA256*/
+      tlv_builder_add_ptr (tb, 0, TAG_NULL, NULL, 0);
+      tlv_builder_add_end (tb); /*(cnt#12)*/
+      tlv_builder_add_end (tb); /*(cnt#11)*/
+      tlv_builder_add_end (tb); /*(cnt#10)*/
+      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#9.1)*/
+      e|= builder_add_oid (tb, 0, "2.16.840.1.101.3.4.1.42"); /*aes256-CBC*/
+      tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, iv, ivlen);
+      tlv_builder_add_end (tb); /*(cnt#9.1)*/
+      tlv_builder_add_end (tb); /*(cnt#9)*/
+    }
+  else
+    {
+      if (use_40bitrc2)
+        e|= builder_add_oid (tb, 0, "1.2.840.113549.1.12.1.6"); /*40bitrc2*/
+      else
+        e|= builder_add_oid (tb, 0, "1.2.840.113549.1.12.1.3"); /*3des-CBC*/
+      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#9)*/
+      tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, salt, saltlen);
+      builder_add_int (tb, itercount);
+      tlv_builder_add_end (tb); /*(cnt#9)*/
+    }
+  tlv_builder_add_end (tb); /*(cnt#8)*/
+  return e;
+}
+
+
 /* (BUFFER,BUFLEN) has the encrypted key.  SALT has the 8 bytes of the
  * salt.  SHA1HASH is the identifier for the certificate.  KEYIDSTR is
  * a string with the 8 character key identifier.  R_LENGTH received
@@ -2958,7 +3005,6 @@ build_key_bag (unsigned char *buffer, size_t buflen, char *salt,
   tlv_builder_t tb;
   void *keybag;
   size_t keybaglen;
-  int use_pbes2 = iv && ivlen;
 
   tb = tlv_builder_new (1);
   if (!tb)
@@ -2980,38 +3026,7 @@ build_key_bag (unsigned char *buffer, size_t buflen, char *salt,
   e|= builder_add_oid (tb, 0, "1.2.840.113549.1.12.10.1.2"); /*shroudedKeyBag*/
   tlv_builder_add_tag (tb, CLASS_CONTEXT, 0); /* [0] tag (cnt#6)*/
   tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#7)*/
-  /* The algggorithm identifier and the salt. */
-  tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#8)*/
-  if (use_pbes2)
-    {
-      e|= builder_add_oid (tb, 0, "1.2.840.113549.1.5.13"); /*pkcs5PBES2*/
-      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#9)*/
-      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#10)*/
-      e|= builder_add_oid (tb, 0, "1.2.840.113549.1.5.12"); /*pkcs5PBKDF2*/
-      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#11)*/
-      tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, salt, 8);
-      builder_add_int (tb, itercount);
-      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#12)*/
-      e|= builder_add_oid (tb, 0, "1.2.840.113549.2.9"); /*hmacWithSHA256*/
-      tlv_builder_add_ptr (tb, 0, TAG_NULL, NULL, 0);
-      tlv_builder_add_end (tb); /*(cnt#12)*/
-      tlv_builder_add_end (tb); /*(cnt#11)*/
-      tlv_builder_add_end (tb); /*(cnt#10)*/
-      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#9.1)*/
-      e|= builder_add_oid (tb, 0, "2.16.840.1.101.3.4.1.42"); /*aes256-CBC*/
-      tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, iv, ivlen);
-      tlv_builder_add_end (tb); /*(cnt#9.1)*/
-      tlv_builder_add_end (tb); /*(cnt#9)*/
-    }
-  else
-    {
-      e|= builder_add_oid (tb, 0, "1.2.840.113549.1.12.1.3"); /*3des-CBC*/
-      tlv_builder_add_tag (tb, 0, TAG_SEQUENCE); /*(cnt#9)*/
-      tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, salt, 8);
-      builder_add_int (tb, itercount);
-      tlv_builder_add_end (tb); /*(cnt#9)*/
-    }
-  tlv_builder_add_end (tb); /*(cnt#8)*/
+  e|= build_algo_and_salt (tb, salt, 8, iv, ivlen, itercount, 0);
   tlv_builder_add_ptr (tb, 0, TAG_OCTET_STRING, buffer, buflen);
   tlv_builder_add_end (tb); /*(cnt#7)*/
   tlv_builder_add_end (tb); /*(cnt#6)*/
@@ -3070,8 +3085,9 @@ build_key_bag (unsigned char *buffer, size_t buflen, char *salt,
 
 /* Somewhat similar to build_key_bag but used for the cert bag.  */
 static unsigned char *
-build_cert_bag (unsigned char *buffer, size_t buflen,
-                unsigned int itercount, char *salt, size_t *r_length)
+build_cert_bag (unsigned char *buffer, size_t buflen, char *salt,
+                const void *iv, size_t ivlen, unsigned int itercount,
+                size_t *r_length)
 {
   gpg_error_t err;
   int e;
@@ -3079,7 +3095,9 @@ build_cert_bag (unsigned char *buffer, size_t buflen,
   void *certbag;
   size_t certbaglen;
 
-  tb = tlv_builder_new (0);  /* No secure memory required.  */
+  tb = tlv_builder_new (0);  /* No secure memory required.  The
+                              * encryption of the certificate is more
+                              * or less a joke.  */
   if (!tb)
     {
       err = gpg_error_from_syserror ();
@@ -3097,14 +3115,7 @@ build_cert_bag (unsigned char *buffer, size_t buflen,
   builder_add_int (tb, 0);                             /* version */
   tlv_builder_add_tag (tb, 0, TAG_SEQUENCE);
   e|= builder_add_oid (tb, 0, "1.2.840.113549.1.7.1"); /* data */
-  /* The algorithm identifier and the salt. */
-  tlv_builder_add_tag (tb, 0, TAG_SEQUENCE);
-  e|= builder_add_oid (tb, 0, "1.2.840.113549.1.12.1.6"); /*40BitRC2-CBC*/
-  tlv_builder_add_tag (tb, 0, TAG_SEQUENCE);
-  tlv_builder_add_val (tb, 0, TAG_OCTET_STRING, salt, 8);
-  builder_add_int (tb, itercount);
-  tlv_builder_add_end (tb);
-  tlv_builder_add_end (tb);
+  e|= build_algo_and_salt (tb, salt, 8, iv, ivlen, itercount, 1);
   tlv_builder_add_ptr (tb, CLASS_CONTEXT, 0, buffer, buflen);
   tlv_builder_add_end (tb);
   tlv_builder_add_end (tb);
@@ -3317,7 +3328,16 @@ p12_build (gcry_mpi_t *kparms, int keytype,
       int cipher_algo = GCRY_CIPHER_RFC2268_40;
       int hash_algo = GCRY_MD_SHA1;
       unsigned int itercount = 2048;
-      int padlen = gcry_cipher_get_algo_blklen (cipher_algo);
+      unsigned char *iv = NULL;
+      size_t ivlen = 0;
+      int padlen;
+
+      if (modern)
+        {
+          cipher_algo = GCRY_CIPHER_AES256;
+          hash_algo = GCRY_MD_SHA256;
+        }
+      padlen = gcry_cipher_get_algo_blklen (cipher_algo);
 
       /* Calculate the hash value we need for the bag attributes. */
       gcry_md_hash_buffer (GCRY_MD_SHA1, sha1hash, cert, certlen);
@@ -3332,12 +3352,23 @@ p12_build (gcry_mpi_t *kparms, int keytype,
 
       /* Encrypt it. */
       gcry_randomize (salt, 8, GCRY_STRONG_RANDOM);
-      crypt_block (buffer, buflen, salt, 8, 2048, NULL, 0, pw,
+      if (modern)
+        {
+          ivlen = padlen;
+          iv = xtrymalloc (padlen);
+          if (!iv)
+            {
+              log_error ("%s: malloc failed\n", __func__);
+              goto failure;
+            }
+          gcry_randomize (iv, ivlen, GCRY_STRONG_RANDOM);
+        }
+      crypt_block (buffer, buflen, salt, 8, 2048, iv, ivlen, pw,
                    cipher_algo, hash_algo, 1);
 
       /* Encode the encrypted stuff into a bag. */
-      seqlist[seqlistidx].buffer = build_cert_bag (buffer, buflen, itercount,
-                                                   salt, &n);
+      seqlist[seqlistidx].buffer = build_cert_bag (buffer, buflen, salt,
+                                                   iv, ivlen, itercount, &n);
       seqlist[seqlistidx].length = n;
       gcry_free (buffer);
       buffer = NULL;
