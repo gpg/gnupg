@@ -5,6 +5,7 @@
 # Roman Pavlik <rp@tns.cz> 2001, 2002, 2003, 2004, 2005.
 # Petr Pisar <petr.pisar@atlas.cz>, 2009, 2010, 2011, 2013, 2014, 2015, 2016.
 # Petr Pisar <petr.pisar@atlas.cz>, 2017, 2018, 2019, 2020, 2021, 2022, 2023.
+# Petr Pisar <petr.pisar@atlas.cz>, 2026.
 #
 # A "%%0A" is used by Pinentry to insert a line break. The double percent
 # sign is actually needed because it is also a printf format string. If you
@@ -32,16 +33,19 @@
 # compliance rules → pravidla normy
 # distribution point → místo distribuce
 # DP (distribution point (of CRL)) → DP
+# expired → prošlý
 # load → zavést
+# notation → poznámka
 # OCSP request → OCSP dotaz
 # token → bezpečnostní zařízení
+# unprotect → zpřístupnit
 # validate → ověřit (platnost)
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: gnupg2 2.4.2\n"
+"Project-Id-Version: gnupg2 2.5.24\n"
 "Report-Msgid-Bugs-To: translations@gnupg.org\n"
-"PO-Revision-Date: 2023-06-03 15:45+02:00\n"
+"PO-Revision-Date: 2026-11-22 18:47+01:00\n"
 "Last-Translator: Petr Pisar <petr.pisar@atlas.cz>\n"
 "Language-Team: Czech <gnupg-i18n@gnupg.org>\n"
 "Language: cs\n"
@@ -548,10 +552,9 @@ msgstr "zkouší se ukrást socket z běžícího programu %s\n"
 msgid "a gpg-agent is already running - not starting a new one\n"
 msgstr "gpg-agent již běží – nový nebude spuštěn\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: removed multiple subkey binding\n"
+#, c-format
 msgid "socket file removed - retrying binding\n"
-msgstr "klíč %s: smazána vícenásobná vazba podklíče\n"
+msgstr "pojmenovaný socket byl odstraněn – znovu se zkouší přivlastnění socketu\n"
 
 #, c-format
 msgid "error getting nonce for the socket\n"
@@ -779,10 +782,9 @@ msgstr "Změnit heslo"
 msgid "I'll change it later"
 msgstr "Změním jej později"
 
-#, fuzzy, c-format
-#| msgid "receiving line failed: %s\n"
+#, c-format
 msgid "Unprotecting key failed: %s\n"
-msgstr "přijímání řádku se nezdařilo: %s\n"
+msgstr "Zpřístupnění klíče se nezdařilo: %s\n"
 
 msgid "Please insert the card with serial number"
 msgstr "Prosím, vložte kartu se sériovým číslem"
@@ -793,8 +795,8 @@ msgstr "Vyžádáno použití klíče%%0A  %s%%0A  %s%%0APřejete si to povolit?
 
 #, c-format
 msgid ""
-"Do you really want to delete the key identified by keygrip%%0A  %s%%0A  "
-"%%C%%0A?"
+"Do you really want to delete the key identified by keygrip%%0A  %s%%0A  %%C"
+"%%0A?"
 msgstr ""
 "Opravdu chcete smazat klíč určený pomocí keygripu%%0A  %s%%0A  %%C%%0A?"
 
@@ -1698,15 +1700,12 @@ msgstr "Příkazy správce nejsou povoleny\n"
 msgid "Invalid command  (try \"help\")\n"
 msgstr "Neplatný příkaz (zkuste „help“)\n"
 
-#, fuzzy, c-format
-#| msgid "key operation not possible: %s\n"
+#, c-format
 msgid "modifying the recipients is not possible: %s\n"
-msgstr "operace s klíčem není možná: %s\n"
+msgstr "změna příjemců není možná: %s\n"
 
-#, fuzzy
-#| msgid "decryption failed: %s\n"
 msgid "decryption failed"
-msgstr "dešifrování selhalo: %s\n"
+msgstr "dešifrování selhalo"
 
 #, c-format
 msgid "--output doesn't work for this command\n"
@@ -1844,10 +1843,9 @@ msgstr "hashovací algoritmus „%s“ se nesmí používat v režimu %s\n"
 msgid "reading from '%s'\n"
 msgstr "čte se z „%s“\n"
 
-#, fuzzy, c-format
-#| msgid "problem handling encrypted packet\n"
+#, c-format
 msgid "Note: Using the %s encryption packet\n"
-msgstr "problém se zašifrovaným paketem\n"
+msgstr "Poznámka: Používá se paket šifrovaný podle %s\n"
 
 #, c-format
 msgid ""
@@ -1857,19 +1855,17 @@ msgstr ""
 "POZOR: vyžádaný komprimační algoritmus %s (%d) nevyhovuje předvolbám "
 "příjemce\n"
 
-#, fuzzy, c-format
-#| msgid "Number of recipients"
+#, c-format
 msgid "number of removed recipients: %u\n"
-msgstr "Počet příjemců"
+msgstr "počet odebraných příjemců: %u\n"
 
 #, c-format
 msgid "option '%s' may not be used in %s mode\n"
 msgstr "volba „%s“ se nesmí používat v režimu %s\n"
 
-#, fuzzy, c-format
-#| msgid "can't encrypt to '%s'\n"
+#, c-format
 msgid "already encrypted to %08lX\n"
-msgstr "nelze zašifrovat pro „%s“\n"
+msgstr "již zašifrováno pro %08lX\n"
 
 #, c-format
 msgid "%s encrypted data\n"
@@ -2056,10 +2052,8 @@ msgstr "rychle podepsat klíč"
 msgid "quickly sign a key locally"
 msgstr "rychle lokálně podepsat klíč"
 
-#, fuzzy
-#| msgid "sign selected user IDs with a trust signature"
 msgid "quickly sign a key with a trust signature"
-msgstr "podepsat vybrané uživatelské ID důvěryhodným podpisem"
+msgstr "rychle podepsat klíč důvěryhodným popisem"
 
 msgid "quickly revoke a key signature"
 msgstr "rychle odvolat podpis klíče"
@@ -2360,15 +2354,11 @@ msgstr "ukazovat data expirace během výpisu podpisů"
 msgid "show preferences"
 msgstr "vypsat předvolby"
 
-#, fuzzy
-#| msgid "change the ownertrust"
 msgid "show ownertrust"
-msgstr "změnit důvěryhodnost vlastníka klíče"
+msgstr "vypsat důvěryhodnost vlastníka klíče"
 
-#, fuzzy
-#| msgid "Unknown critical signature notation: "
 msgid "show trust signature information"
-msgstr "Neznámá kritická notace podpisu: "
+msgstr "vypsat údaje o důvěryhodnosti podpisu"
 
 #, c-format
 msgid "unknown TOFU policy '%s'\n"
@@ -2497,10 +2487,9 @@ msgstr "neplatný seznam auto-key-locate\n"
 msgid "invalid argument for option \"%.50s\"\n"
 msgstr "neplatný argument u volby „%.50s“\n"
 
-#, fuzzy, c-format
-#| msgid "error parsing key specification '%s': %s\n"
+#, c-format
 msgid "error parsing value for option '%s': %s\n"
-msgstr "chyba při rozboru názvu klíče „%s“: %s\n"
+msgstr "chyba při rozboru hodnoty volby „%s“: %s\n"
 
 #, c-format
 msgid "WARNING: program may create a core file!\n"
@@ -2704,7 +2693,7 @@ msgid "|ALGO|reject signatures made with ALGO"
 msgstr "|ALGORITMUS|zamítnout podpisy založené na ALGORITMU"
 
 msgid "|NAME|print the notation NAME to stdout"
-msgstr ""
+msgstr "|NÁZEV|vypíše NÁZEV poznámky na standardní výstup"
 
 msgid "Usage: gpgv [options] [files] (-h for help)"
 msgstr "Použití: gpg [volby] [soubory] (-h pro pomoc)"
@@ -2766,12 +2755,10 @@ msgid "repair keys on import"
 msgstr "při importu opravit klíče"
 
 msgid "update even unchanged keys"
-msgstr ""
+msgstr "aktualizovat i nezměněné klíče"
 
-#, fuzzy
-#| msgid "list secret keys"
 msgid "do not import secret keys"
-msgstr "vypsat seznam tajných klíčů"
+msgstr "neimportovat tajné klíče"
 
 #, c-format
 msgid "skipping block of type %d\n"
@@ -3037,15 +3024,13 @@ msgstr "Identifikátor uživatele již neplatí"
 msgid "reason for revocation: "
 msgstr "důvod pro revokaci: "
 
-#, fuzzy, c-format
-#| msgid "key %s: can't locate original keyblock: %s\n"
+#, c-format
 msgid "key %s: can't locate keyblock: %s\n"
-msgstr "klíč %s: nemohu najít originální blok klíče: %s\n"
+msgstr "klíč %s: nelze najít blok klíče: %s\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: can't read original keyblock: %s\n"
+#, c-format
 msgid "key %s: can't read keyblock: %s\n"
-msgstr "klíč %s: nemohu číst originální blok klíče: %s\n"
+msgstr "klíč %s: nelze přečíst blok klíče: %s\n"
 
 #, c-format
 msgid "key %s: no public key - can't apply revocation certificate\n"
@@ -3636,10 +3621,9 @@ msgstr "Příkaz očekává jméno souboru jako argument\n"
 msgid "Can't open '%s': %s\n"
 msgstr "Nelze otevřít „%s“: %s\n"
 
-#, fuzzy, c-format
-#| msgid "Error reading backup key from '%s': %s\n"
+#, c-format
 msgid "Error reading key from '%s': %s\n"
-msgstr "Chyba při čtení záložního klíče z „%s“: %s\n"
+msgstr "Chyba při čtení klíče z „%s“: %s\n"
 
 #. TRANSLATORS: Please take care: This is about
 #. moving the key and not about removing it.
@@ -3717,10 +3701,9 @@ msgstr "odvolání ID uživatele se nepodařilo: %s\n"
 msgid "setting the primary user ID failed: %s\n"
 msgstr "nastavení primárního ID uživatele se nepodařilo: %s\n"
 
-#, fuzzy, c-format
-#| msgid "checking the trust list failed: %s\n"
+#, c-format
 msgid "setting the ownertrust to '%s' failed: %s\n"
-msgstr "kontrola seznamu důvěry se nepodařila: %s\n"
+msgstr "nastavení důvěry vlastníka na „%s“ se nepodařilo: %s\n"
 
 #, c-format
 msgid "\"%s\" is not a fingerprint\n"
@@ -3740,10 +3723,9 @@ msgstr "Žádný identifikátor uživatele neodpovídá."
 msgid "Nothing to sign.\n"
 msgstr "Nic na podepsání.\n"
 
-#, fuzzy, c-format
-#| msgid "revoking the key signature failed: %s\n"
+#, c-format
 msgid "creating key signature failed: %s\n"
-msgstr "odvolat podpis klíče se nepodařilo: %s\n"
+msgstr "tvorba podpisu klíče se nepodařila: %s\n"
 
 #, c-format
 msgid "Not signed by you.\n"
@@ -4257,15 +4239,13 @@ msgstr "  (%d) Existující klíč%s\n"
 msgid "  (%d) Existing key from card%s\n"
 msgstr "  (%d) Klíč existující na kartě%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) ECC and ECC\n"
+#, c-format
 msgid "  (%d) ECC and Kyber%s\n"
-msgstr "   (%d) ECC a ECC\n"
+msgstr "  (%d) ECC a Kyber%s\n"
 
-#, fuzzy, c-format
-#| msgid "  (%d) ECC (encrypt only)%s\n"
+#, c-format
 msgid "  (%d) Kyber (encrypt only)%s\n"
-msgstr "  (%d) ECC (pouze pro šifrování)%s\n"
+msgstr "  (%d) Kyber (pouze pro šifrování)%s\n"
 
 msgid "Enter the keygrip: "
 msgstr "Vložte keygrip: "
@@ -4307,10 +4287,9 @@ msgstr "Požadovaná délka klíče je %u bitů.\n"
 msgid "Please select which elliptic curve you want:\n"
 msgstr "Prosím, vyberte, kterou eliptickou křivku chcete:\n"
 
-#, fuzzy, c-format
-#| msgid "Please select what kind of key you want:\n"
+#, c-format
 msgid "Please select the %s variant you want:\n"
-msgstr "Prosím, vyberte druh klíče, který chcete:\n"
+msgstr "Prosím, vyberte variantu algoritmu %s, který chcete:\n"
 
 msgid ""
 "Please specify how long the key should be valid.\n"
@@ -4543,6 +4522,9 @@ msgid ""
 "         not properly written to the disk.  You may want to repeat the\n"
 "         entire operation or just create a new encryption key on the card.\n"
 msgstr ""
+"Pozor: Ačkoliv byl klíč zapsán na kartu, záložní soubor nebyl správně\n"
+"       uložen na disk. Možná bude chtít celou operaci zopakovat,\n"
+"       nebo vytvořit pouze nový šifrovací klíč na kartě.\n"
 
 #, c-format
 msgid "writing public key to '%s'\n"
@@ -4566,10 +4548,9 @@ msgstr ""
 "Tento klíč nemůže být použitý pro šifrování. K vytvoření\n"
 "sekundárního klíče pro tento účel můžete použít příkaz „--edit-key“.\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: This key has been revoked by its owner!\n"
+#, c-format
 msgid "Note: The key has been created with one or more ADSK!\n"
-msgstr "POZOR: Tento klíč byl revokován svým vlastníkem!\n"
+msgstr "Poznámka: Tento klíč byl vytvořen s jedním nebo více ADSK!\n"
 
 #, c-format
 msgid ""
@@ -4659,7 +4640,7 @@ msgid "revocation comment: "
 msgstr "revokační poznámka: "
 
 msgid "Revocable by: "
-msgstr ""
+msgstr "Revokovatelný kým: "
 
 #, c-format
 msgid "error writing to stdout: %s\n"
@@ -4733,7 +4714,7 @@ msgid "honor the preferred keyserver URL set on the key"
 msgstr "respektovat URL upřednostňovaných serverů klíčů daného klíče"
 
 msgid "update a key before sending it"
-msgstr ""
+msgstr "aktualizovat klíč před odesláním"
 
 msgid "disabled"
 msgstr "zneplatněn"
@@ -4749,10 +4730,9 @@ msgstr "neplatný protokol serveru klíčů (naše %d!=obsluha %d)\n"
 msgid "\"%s\" not a key ID: skipping\n"
 msgstr "„%s“ není ID klíče: přeskočeno\n"
 
-#, fuzzy, c-format
-#| msgid "\"%s\" is not a fingerprint\n"
+#, c-format
 msgid "\"%s\" not a fingerprint: skipping\n"
-msgstr "„%s“ není otisk\n"
+msgstr "„%s“ není otisk: přeskočeno\n"
 
 #, c-format
 msgid "refreshing %d key from %s\n"
@@ -4783,7 +4763,7 @@ msgstr "není znám žádný server s klíči\n"
 
 #, c-format
 msgid "upload skipped due to non-LDAP keyserver\n"
-msgstr ""
+msgstr "nahrání přeskočeno, protože server s klíči není typu LDAP\n"
 
 #, c-format
 msgid "skipped \"%s\": %s\n"
@@ -4841,7 +4821,7 @@ msgstr "zašifrováno klíčem %s, ID %s\n"
 
 #, c-format
 msgid "WARNING: key is not quantum-resistant\n"
-msgstr ""
+msgstr "POZOR: klíč není kvantově odolný\n"
 
 #, c-format
 msgid "WARNING: multiple plaintexts seen\n"
@@ -5115,10 +5095,8 @@ msgstr "nezkomprimováno|nic"
 msgid "this message may not be usable by %s\n"
 msgstr "tato zpráva nemusí být s %s použitelná\n"
 
-#, fuzzy
-#| msgid "enable key"
 msgid "enabled"
-msgstr "nastavit klíč jako platný (enable)"
+msgstr "zapnuto"
 
 #, c-format
 msgid "ambiguous option '%s'\n"
@@ -5138,10 +5116,9 @@ msgstr ""
 msgid "unknown weak digest '%s'\n"
 msgstr "neznámý slabý hashovací algoritmus „%s“\n"
 
-#, fuzzy, c-format
-#| msgid "Note: old default options file '%s' ignored\n"
+#, c-format
 msgid "Note: partial file '%s' removed\n"
-msgstr "Poznámka: starý implicitní soubor s možnostmi „%s“ ignorován\n"
+msgstr "Poznámka: neúplný soubor „%s“ odstraněn\n"
 
 #, c-format
 msgid "File '%s' exists. "
@@ -5607,10 +5584,9 @@ msgstr "použitý klíč nemá vyznačeno použití pro šifrování.\n"
 msgid "okay, we are the anonymous recipient.\n"
 msgstr "dobrá, my jsme anonymní adresát.\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: signing subkey %s is not cross-certified\n"
+#, c-format
 msgid "WARNING: session key is not quantum-resistant\n"
-msgstr "POZOR: podepisovací podklíč %s není křížově certifikován\n"
+msgstr "POZOR: klíč relace není kvantově odolný\n"
 
 #, c-format
 msgid "old encoding of the DEK is not supported\n"
@@ -5628,10 +5604,9 @@ msgstr "POZOR: v předvolbách příjemce nenalezen šifrovací algoritmus %s\n"
 msgid "Note: secret key %s expired at %s\n"
 msgstr "Poznámka: platnost tajného klíče %s skončila v %s\n"
 
-#, fuzzy, c-format
-#| msgid "certificate should not have been used for encryption\n"
+#, c-format
 msgid "Note: ADSK key has been used for decryption"
-msgstr "certifikát neměl použit pro šifrování\n"
+msgstr "Poznámka: klíč ADSK byl použit pro dešifrování"
 
 #, c-format
 msgid "Note: key has been revoked"
@@ -5873,10 +5848,9 @@ msgstr ""
 "předpokládám špatný podpis klíčem %s, protože je nastaven neznámý kritický "
 "bit\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: no public key - can't apply revocation certificate\n"
+#, c-format
 msgid "key %s: no public key - can't check revocation signature.\n"
-msgstr "klíč %s: chybí veřejný klíč – nemohu aplikovat revokační certifikát\n"
+msgstr "klíč %s: chybí veřejný klíč – nelze ověřit podpis revokace.\n"
 
 #, c-format
 msgid "key %s: no subkey for subkey revocation signature\n"
@@ -6507,15 +6481,13 @@ msgstr[0] " (vymazáno %d počítadlo platnosti)\n"
 msgstr[1] " (vymazána %d počítadla platnosti)\n"
 msgstr[2] " (vymazáno %d počítadel platnosti)\n"
 
-#, fuzzy, c-format
-#| msgid "no ultimately trusted keys found\n"
+#, c-format
 msgid "Note: ultimately trusted key %s not found\n"
-msgstr "žádný absolutně důvěryhodný klíč nebyl nalezen\n"
+msgstr "Poznámka: žádný absolutně důvěryhodný klíč %s nebyl nalezen\n"
 
-#, fuzzy, c-format
-#| msgid "no ultimately trusted keys found\n"
+#, c-format
 msgid "Note: ultimately trusted key %s expired\n"
-msgstr "žádný absolutně důvěryhodný klíč nebyl nalezen\n"
+msgstr "Poznámka: absolutně důvěryhodný klíč %s je prošlý\n"
 
 #, c-format
 msgid "no ultimately trusted keys found\n"
@@ -6848,10 +6820,8 @@ msgstr "přístup k příkazům správce není nakonfigurován\n"
 msgid "||Please enter the PIN"
 msgstr "||Prosím, zadejte PIN"
 
-#, fuzzy
-#| msgid "||Please enter the Reset Code for the card"
 msgid "|R|Please enter the Reset Code for the card"
-msgstr "||Prosím, zadejte resetační kód karty"
+msgstr "|R|Prosím, zadejte resetační kód karty"
 
 #, c-format
 msgid "Reset Code is too short; minimum length is %d\n"
@@ -7419,10 +7389,8 @@ msgstr " (volitelné; ukončete prázdným řádkem):\n"
 msgid "Enter URIs"
 msgstr "Zadejte (několik) URI"
 
-#, fuzzy
-#| msgid "Enter the notation: "
 msgid "Enter extensions"
-msgstr "Vložte poznámku: "
+msgstr "Zadejte rozšíření"
 
 msgid "Create self-signed certificate? (y/N) "
 msgstr "Vytvořit sám sebou podepsaný certifikát? (a/N)"
@@ -7596,10 +7564,9 @@ msgstr "Poznámka: nebude možné šifrovat pro „%s“: %s\n"
 msgid "unknown validation model '%s'\n"
 msgstr "neznámý model ověřování „%s“\n"
 
-#, fuzzy, c-format
-#| msgid "cipher algorithm %d%s is unknown or disabled\n"
+#, c-format
 msgid "given cipher algorithm '%s' is unknown - using '%s'\n"
-msgstr "šifrovací algoritmus %d%s je neznámý nebo je zneplatněn\n"
+msgstr "zadaný šifrovací algoritmus „%s“ není znám − použije se „%s“\n"
 
 #, c-format
 msgid "importing common certificates '%s'\n"
@@ -7609,10 +7576,9 @@ msgstr "importují se běžné certifikáty „%s“\n"
 msgid "can't sign using '%s': %s\n"
 msgstr "nelze podepsat pomocí „%s“: %s\n"
 
-#, fuzzy, c-format
-#| msgid "can't open fd %d: %s\n"
+#, c-format
 msgid "can't open outputfile: %s\n"
-msgstr "nemohu otevřít deskriptor %d: %s\n"
+msgstr "výstupní soubor nelze otevřít: %s\n"
 
 #, c-format
 msgid "invalid command (there is no implicit command)\n"
@@ -7673,10 +7639,9 @@ msgstr "problém při opakovaném hledání certifikátu: %s\n"
 msgid "Error - "
 msgstr "Chyba – "
 
-#, fuzzy, c-format
-#| msgid "error writing to stdout: %s\n"
+#, c-format
 msgid "error writing to output: %s\n"
-msgstr "chyba při zápisu na standardní výstup: %s\n"
+msgstr "chyba při zápisu na výstup: %s\n"
 
 #, c-format
 msgid "invalid formatted fingerprint in '%s', line %d\n"
@@ -9138,7 +9103,7 @@ msgid "store a private key to a data object"
 msgstr "uloží soukromý klíč do datového objektu"
 
 msgid "run various checks on the keys"
-msgstr ""
+msgstr "spustí na klíčích rozličné testy"
 
 msgid "Yubikey management commands"
 msgstr "Příkazy pro správu Yubikey"
@@ -9159,10 +9124,9 @@ msgstr "spravuje historii příkazů"
 #~ msgid "waiting for process %d to terminate failed: %s\n"
 #~ msgstr "čekání na konec procesu %d se nezdařilo: %s\n"
 
-#, fuzzy, c-format
-#~| msgid "waiting for processes to terminate failed: %s\n"
+#, c-format
 #~ msgid "waiting for process to terminate failed: ec=%d\n"
-#~ msgstr "čekání na ukončení procesu se nezdařilo: %s\n"
+#~ msgstr "čekání na ukončení procesu se nezdařilo: ec=%d\n"
 
 #, c-format
 #~ msgid "error running '%s': probably not installed\n"
@@ -10762,8 +10726,8 @@ msgstr "spravuje historii příkazů"
 #~ "\n"
 #~ "Note that the examples given above for levels 2 and 3 are *only* "
 #~ "examples.\n"
-#~ "In the end, it is up to you to decide just what \"casual\" and "
-#~ "\"extensive\"\n"
+#~ "In the end, it is up to you to decide just what \"casual\" and \"extensive"
+#~ "\"\n"
 #~ "mean to you when you sign other keys.\n"
 #~ "\n"
 #~ "If you don't know what the right answer is, answer \"0\"."
@@ -10810,8 +10774,8 @@ msgstr "spravuje historii příkazů"
 #~ "Answer \"yes\" if you really want to delete this user ID.\n"
 #~ "All certificates are then also lost!"
 #~ msgstr ""
-#~ "Pokud opravdu chcete smazat tento identifikátor uživatele, odpovězte "
-#~ "\"ano\".\n"
+#~ "Pokud opravdu chcete smazat tento identifikátor uživatele, odpovězte \"ano"
+#~ "\".\n"
 #~ "Všechny certifikáty budou také ztraceny!"
 
 #~ msgid "Answer \"yes\" if it is okay to delete the subkey"
