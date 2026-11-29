@@ -1120,6 +1120,13 @@ static struct {
 } mopt;
 
 
+/* Helper to parse options. */
+struct {
+  unsigned int passphrase : 1;
+  unsigned int pinentry_mode : 1;
+} options_seen;
+
+
 static char *build_list( const char *text, char letter,
 			 const char *(*mapf)(int), int (*chkf)(int) );
 static void set_cmd( enum cmd_and_opt_values *ret_cmd,
@@ -3359,6 +3366,7 @@ main (int argc, char **argv)
 	  case oBZ2DecompressLowmem: opt.bz2_decompress_lowmem=1; break;
 	  case oPassphrase:
             set_passphrase_from_string (pargs.r_type ? pargs.r.ret_str : "");
+            options_seen.passphrase = 1;
 	    break;
 	  case oPassphraseFD:
             pwfd = translate_sys2libc_fd_int (pargs.r.ret_int, 0);
@@ -3374,6 +3382,7 @@ main (int argc, char **argv)
 	    opt.pinentry_mode = parse_pinentry_mode (pargs.r.ret_str);
 	    if (opt.pinentry_mode == -1)
               log_error (_("invalid pinentry mode '%s'\n"), pargs.r.ret_str);
+            options_seen.pinentry_mode = 1;
 	    break;
 
           case oRequestOrigin:
@@ -4450,6 +4459,12 @@ main (int argc, char **argv)
     if (cmd == aGPGConfTest)
       g10_exit(0);
 
+    /* If --passphrase was used and --pinentry-mode not changed switch
+     * to loopback mode.  This is because it does not make seen to use
+     * --passphrase but not enable the then required loopback
+     * mode.  */
+    if (options_seen.passphrase && !options_seen.pinentry_mode)
+      opt.pinentry_mode = PINENTRY_MODE_LOOPBACK;
 
     if (pwfd != -1)  /* Read the passphrase now. */
       read_passphrase_from_fd (pwfd);

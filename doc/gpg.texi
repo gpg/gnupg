@@ -3680,9 +3680,10 @@ passphrase is supplied. Obviously, this is of very questionable
 security on a multi-user system. Don't use this option if you can
 avoid it.
 
-Note that since Version 2.0 this passphrase is only used if the
-option @option{--batch} has also been given. Since Version 2.1
-the @option{--pinentry-mode} also needs to be set to @code{loopback}.
+Note that by using this option the pinentry-mode is implicitly set to
+loopback unless the option @option{--pinentry-mode} has also been
+given.  Take care: the semantic of this options is different from
+@option{--passphrase-fd} and @option{--passphrase-file}.
 
 @item --pinentry-mode @var{mode}
 @opindex pinentry-mode

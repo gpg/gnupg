@@ -5860,11 +5860,15 @@ quick_generate_keypair (ctrl_t ctrl, const char *uid, const char *algostr,
       xfree (keygrip);
     }
 
-  /* If the pinentry loopback mode is not and we have a static
-     passphrase (i.e. set with --passphrase{,-fd,-file} while in batch
-     mode), we use that passphrase for the new key.  */
-  if (opt.pinentry_mode != PINENTRY_MODE_LOOPBACK
-      && have_static_passphrase ())
+  /* If the pinentry loopback mode is not set and we have a static
+   * passphrase set with --passphrase{-fd,-file} while in batch mode)
+   * we use that passphrase for the new key.  However, in the
+   * "--passphrase <string>" case the loopback mode is ignored.  This
+   * is because that option implictly enables loopback mode for other
+   * reasons. */
+  if ((opt.pinentry_mode != PINENTRY_MODE_LOOPBACK
+       && have_static_passphrase ())
+      || have_static_passphrase () == 2)
     {
       const char *s = get_static_passphrase ();
 
@@ -7257,11 +7261,15 @@ generate_subkeypair (ctrl_t ctrl, kbnode_t keyblock, const char *algostr,
     {
       const char *passwd;
 
-      /* If the pinentry loopback mode is not and we have a static
-         passphrase (i.e. set with --passphrase{,-fd,-file} while in batch
-         mode), we use that passphrase for the new subkey.  */
-      if (opt.pinentry_mode != PINENTRY_MODE_LOOPBACK
-          && have_static_passphrase ())
+      /* If the pinentry loopback mode is not set and we have a static
+       * passphrase set with --passphrase{-fd,-file} while in batch
+       * mode) we use that passphrase for the new key.  However, in
+       * the "--passphrase <string>" case the loopback mode is
+       * ignored.  This is because that option implictly enables
+       * loopback mode for other reasons. */
+      if ((opt.pinentry_mode != PINENTRY_MODE_LOOPBACK
+           && have_static_passphrase ())
+          || have_static_passphrase () == 2)
         passwd = get_static_passphrase ();
       else
         passwd = NULL;

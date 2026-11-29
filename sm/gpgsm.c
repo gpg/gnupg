@@ -564,6 +564,13 @@ static strlist_t opt_attributes;
 /* Counter used to convey data from deinit_ctrl to gpgsm_exit.  */
 static unsigned int parent_cache_stats;
 
+/* Helper to parse options. */
+struct {
+  unsigned int passphrase : 1;
+  unsigned int pinentry_mode : 1;
+} options_seen;
+
+
 /* The default cipher algo.  */
 #define DEFAULT_CIPHER_ALGO       "AES256-GCM"
 #define DEFAULT_CIPHER_ALGO_DE_VS "AES256-GCM"
@@ -1202,6 +1209,7 @@ main ( int argc, char **argv)
 
         case oPassphrase:
           set_passphrase_from_string (pargs.r_type ? pargs.r.ret_str : "");
+          options_seen.passphrase = 1;
           break;
 
         case oPassphraseFD:
@@ -1212,6 +1220,7 @@ main ( int argc, char **argv)
 	  opt.pinentry_mode = parse_pinentry_mode (pargs.r.ret_str);
 	  if (opt.pinentry_mode == -1)
             log_error (_("invalid pinentry mode '%s'\n"), pargs.r.ret_str);
+          options_seen.pinentry_mode = 1;
 	  break;
 
         case oNoProtection:
@@ -1643,6 +1652,12 @@ main ( int argc, char **argv)
 
   if (comopt.no_autostart)
     opt.autostart = 0;
+
+  /* If --passphrase was used and --pinentry-mode not changed switch
+   * to loopback mode.  This is because it does not make seen to use
+   * --passphrase but not enable the then required loopback mode.  */
+  if (options_seen.passphrase && !options_seen.pinentry_mode)
+    opt.pinentry_mode = PINENTRY_MODE_LOOPBACK;
 
   if (pwfd != -1)	/* Read the passphrase now.  */
     read_passphrase_from_fd (pwfd);

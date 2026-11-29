@@ -46,13 +46,21 @@
 static char *fd_passwd = NULL;
 static char *next_pw = NULL;
 static char *last_pw = NULL;
+static int pw_from_string;
 
 
+/* Return true if a static passphrase has been set.  The actual return
+ * value is 1 in the general case and 2 if the passphrase has been set
+ * from a string (i.e. --passphrase option). */
 int
 have_static_passphrase (void)
 {
-  return (!!fd_passwd
-          && (opt.batch || opt.pinentry_mode == PINENTRY_MODE_LOOPBACK));
+  int ret;
+  ret = (!!fd_passwd
+         && (opt.batch || opt.pinentry_mode == PINENTRY_MODE_LOOPBACK));
+  if (ret && pw_from_string)
+    ret = 2;
+  return ret;
 }
 
 
@@ -107,6 +115,7 @@ set_passphrase_from_string(const char *pass)
   xfree (fd_passwd);
   fd_passwd = xmalloc_secure(strlen(pass)+1);
   strcpy (fd_passwd, pass);
+  pw_from_string = 1;
 }
 
 
@@ -155,6 +164,7 @@ read_passphrase_from_fd( int fd )
 
   xfree ( fd_passwd );
   fd_passwd = pw;
+  pw_from_string = 0;
 }
 
 
