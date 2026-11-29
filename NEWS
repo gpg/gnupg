@@ -1,9 +1,97 @@
 Noteworthy changes in version 2.5.25 (unreleased)
 -------------------------------------------------
 
+ * New and extended features:
+
+   - gpgsm: The default cipher algorithm is now AES256-GCM.  Support
+     for GCM is meanwhile widely enough deployed.  We have support for
+     GCM decryption since version 2.3.2 (2021-08-24).  [rG66c1abf48a]
+
+   - gpgsm: Support for importing ML-DSA signed certificates.  [T8517]
+
+   - gpgsm: Support for ML-DSA signing and verification.  [T8517]
+
+   - gpgsm: Support for ML-KEM+ECC en- and decryption.  Obviously this
+     is not well tested and should not yet be used for production.
+     [T8541]
+
+   - gpgsm: Support import and export of ML-KEM composite keys.
+     [T8541]
+
+   - gpgsm: Use AES256 and hmacWithSHA256 for pkcs#12 private key
+     encryption.  The compatibility option "legacy-p12-algos" can be
+     used to revert to the classic algos.  [rGcbc457d129]
+
+   - gpgsm: New option --passphrase.  [rGb5ef6ecb75]
+
+   - agent: New option --ignore-passphrase-constraints.  [rGe1ecf73d5d]
+
+   - agent: Use CONFIRM --focus=ok command for SSH, card, and other
+     confirmations if supported by the pinentry.  [T2265,T8182]
+
+   - scd: Support AES administration keys for PIV cards.  [T5837]
+
+   - scd: Support 4096 bit RSA keys for PIV cards.  [rG53aef7c5d2]
+
+   - scd: Support Ed25519 and X25519 keys for PIV cards.
+     [rG9c4a7a27ef,rG7582dd6550]
+
+   - tpm2d: Add GETINFO command to support concurrent requests.
+     [T8470]
+
  * Bug fixes:
 
+   - gpg,gpgsm: Do not use the partial fileguard for /dev/null.
+     [T7873]
 
+   - gpg: Fix import of unprotected ECDH keys.  [T8469]
+
+   - gpg: Fill the curve field of a --with-colons key listing also for
+     the RFC9980 algos.  [rG1ff3bd0394]
+
+   - gpg: Fix colon listing for ietf25 and ietf27 curves.  [T8521]
+
+   - gpgv: Fix partial file handling.  [T8540]
+
+   - gpgsm: Do not use CTS padding in GCM mode.  [rG1e9cef735b]
+
+   - gpgsm: Allow a certificate using ECDSA P-521 with SHA-384.
+     [T8306]
+
+   - scd: Fix pinpad handling for macOS.  [rG50680d54ea]
+
+   - scd: Check the PIV PIN Policy to decide about the verification.
+     [T8442]
+
+   - tpm2d: Fix use of Esys_TRSess_SetAttributes for Intel.  [T8470]
+
+   - dirmngr: Fix a possible hang on parsing a malicious DNS name.
+     [T8558]
+
+ * Other changes:
+
+   - gpg,gpgsm: Enable --pinentry-mode=loopback if --passphrase is
+     used.  [rG53e207a15f]
+
+   - gpgsm: Change signing fallback hash algo from SHA1 to SHA256.
+     [rG2a5004bc60]
+
+   - gpgsm: Add SKI search mode and allow for composite keygrips.
+     [T8541]
+
+   - gpgsm: Allow weaker hash for ECC if not in a compliance mode.
+     This is required for certain official PDF signatures.  [T8306]
+
+   - scd,agent: Revamp the callbacks for getting the PIN.  [T8353]
+
+   - scd: Allow the key import for all PIV cards not just for
+     Yubikeys.  [rGb4a6152796]
+
+   - scd: Support the PIV administration key of the Nitrokey 3.
+     [rGab9c746e91]
+
+   - gpgconf: Make gpg option --throw-keyids available.
+     [rG19a52ebcff]
 
  Release-info: https://dev.gnupg.org/T8466
 
