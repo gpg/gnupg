@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gnupg 2.5.24\n"
 "Report-Msgid-Bugs-To: translations@gnupg.org\n"
-"PO-Revision-Date: 2026-10-06 13:25+0900\n"
+"PO-Revision-Date: 2026-11-30 09:54+0900\n"
 "Last-Translator: NIIBE Yutaka <gniibe@fsij.org>\n"
 "Language-Team: none\n"
 "Language: ja\n"
@@ -232,45 +232,6 @@ msgstr ""
 #, c-format
 msgid "failed to create stream from socket: %s\n"
 msgstr "ソケットからストリームを作成するのに失敗しました: %s\n"
-
-msgid "Admin PIN"
-msgstr "管理者PIN"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK"
-
-msgid "Reset Code"
-msgstr "リセット・コード"
-
-msgid "Push ACK button on card/token."
-msgstr "カード/トークンのACKボタンを押してください。"
-
-msgid "Use the reader's pinpad for input."
-msgstr "リーダーのピンパッドを入力に使ってください。"
-
-msgid "Repeat this Reset Code"
-msgstr "このリセット・コードをもう一度入力してください"
-
-msgid "Repeat this PUK"
-msgstr "このPUKをもう一度入力してください"
-
-msgid "Repeat this PIN"
-msgstr "このPINをもう一度入力してください"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "リセット・コードが正しく繰り返されていません。もう一度"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUKが正しく繰り返されていません。もう一度"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PINが正しく繰り返されていません。もう一度"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "カードのロックを解除するためにPIN%s%s%sを入力してください"
 
 #, c-format
 msgid "error writing to pipe: %s\n"
@@ -6565,6 +6526,14 @@ msgid_plural ""
 "%d Admin PIN attempts remaining before card is permanently locked\n"
 msgstr[0] "カードの永久ロック前に%d回の管理者PINの試行が残っています\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "CHV%dのPINが短すぎます。最短で%dです\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "CHV%dの認証に失敗しました: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||カードをアンロックしてください"
 
@@ -6579,16 +6548,16 @@ msgstr ""
 "用を無効とします\n"
 
 #, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "CHV%dのPINが短すぎます。最短で%dです\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "CHV%dの認証に失敗しました: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "pinpad_promptがエラーを返しました: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "管理コマンドへのアクセスが設定されていません\n"
+
+#, c-format
+msgid "askpin returned error: %s\n"
+msgstr "askpinがエラーを返しました: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||PINを入力してください"
@@ -8861,6 +8830,43 @@ msgstr "Yubikey管理コマンド"
 
 msgid "manage the command history"
 msgstr "コマンド履歴を管理する"
+
+#~ msgid "Admin PIN"
+#~ msgstr "管理者PIN"
+
+#~ msgid "PUK"
+#~ msgstr "PUK"
+
+#~ msgid "Reset Code"
+#~ msgstr "リセット・コード"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "カード/トークンのACKボタンを押してください。"
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "リーダーのピンパッドを入力に使ってください。"
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "このリセット・コードをもう一度入力してください"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "このPUKをもう一度入力してください"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "このPINをもう一度入力してください"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "リセット・コードが正しく繰り返されていません。もう一度"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUKが正しく繰り返されていません。もう一度"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PINが正しく繰り返されていません。もう一度"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "カードのロックを解除するためにPIN%s%s%sを入力してください"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"
