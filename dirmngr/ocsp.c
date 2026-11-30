@@ -390,26 +390,16 @@ validate_responder_cert (ctrl_t ctrl, ksba_cert_t cert,
     }
   else
     {
-      /* We avoid duplicating the entire certificate validation code
-         from gpgsm here.  Because we have no way calling back to the
-         client and letting it compute the validity, we use the ugly
-         hack of telling the client that the response will only be
-         valid if the certificate given in this status message is
-         valid.
-
-         Note, that in theory we could simply ask the client via an
-         inquire to validate a certificate but this might involve
-         calling DirMngr again recursively - we can't do that as of now
-         (neither DirMngr nor gpgsm have the ability for concurrent
-         access to DirMngr.   */
-
-      /* FIXME: We should cache this certificate locally, so that the next
-         call to dirmngr won't need to look it up - if this works at
-         all. */
-      fpr = get_fingerprint_hexstring (cert);
-      dirmngr_status (ctrl, "ONLY_VALID_IF_CERT_VALID", fpr, NULL);
-      xfree (fpr);
-      err = 0;
+      err = validate_cert_chain (ctrl, cert, NULL,
+                                 (VALIDATE_FLAG_TRUST_CONFIG
+                                  | VALIDATE_FLAG_TRUST_SYSTEM
+                                  | VALIDATE_FLAG_OCSP
+                                  | VALIDATE_FLAG_NOCRLCHECK),
+                                 NULL);
+      if (err)
+        log_error (_("error checking validity of OCSP "
+                       "responder certificate: %s\n"),
+                     gpg_strerror (err));
     }
 
   return err;

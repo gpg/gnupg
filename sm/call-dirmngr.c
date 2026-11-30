@@ -62,7 +62,6 @@ struct inq_certificate_parm_s {
 
 struct isvalid_status_parm_s {
   ctrl_t ctrl;
-  int seen;
   unsigned char fpr[20];
   gnupg_isotime_t revoked_at;
   char *revocation_reason;  /* malloced or NULL */
@@ -84,10 +83,6 @@ struct run_command_parm_s {
 };
 
 
-
-static gpg_error_t get_cached_cert (assuan_context_t ctx,
-                                    const unsigned char *fpr,
-                                    ksba_cert_t *r_cert);
 
 
 
@@ -410,24 +405,6 @@ inq_certificate (void *opaque, const char *line)
 }
 
 
-/* Take a 20 byte hexencoded string and put it into the provided
-   20 byte buffer FPR in binary format. */
-static int
-unhexify_fpr (const char *hexstr, unsigned char *fpr)
-{
-  const char *s;
-  int n;
-
-  for (s=hexstr, n=0; hexdigitp (s); s++, n++)
-    ;
-  if (*s || (n != 40))
-    return 0; /* no fingerprint (invalid or wrong length). */
-  for (s=hexstr, n=0; *s; s += 2, n++)
-    fpr[n] = xtoi_2 (s);
-  return 1; /* okay */
-}
-
-
 /* This is a helper to print diagnostics from dirmngr indicated by
  * WARNING or NOTE status lines.  Returns true if the status LINE was
  * processed.  */
@@ -499,12 +476,6 @@ isvalid_status_cb (void *opaque, const char *line)
           if (gpgsm_status (parm->ctrl, STATUS_PROGRESS, line))
             return gpg_error (GPG_ERR_ASS_CANCELED);
         }
-    }
-  else if ((s = has_leading_keyword (line, "ONLY_VALID_IF_CERT_VALID")))
-    {
-      parm->seen++;
-      if (!*s || !unhexify_fpr (s, parm->fpr))
-        parm->seen++; /* Bump it to indicate an error. */
     }
   else if ((s = has_leading_keyword (line, "REVOCATIONINFO")))
     {
@@ -590,7 +561,6 @@ gpgsm_dirmngr_isvalid (ctrl_t ctrl,
   parm.issuer_cert = issuer_cert;
 
   stparm.ctrl = ctrl;
-  stparm.seen = 0;
   memset (stparm.fpr, 0, 20);
   stparm.revoked_at[0] = 0;
   stparm.revocation_reason = NULL;
@@ -631,63 +601,6 @@ gpgsm_dirmngr_isvalid (ctrl_t ctrl,
 
     }
 
-  if (!rc && stparm.seen)
-    {
-      /* Need to also check the certificate validity. */
-      if (stparm.seen != 1)
-        {
-          log_error ("communication problem with dirmngr detected\n");
-          rc = gpg_error (GPG_ERR_INV_CRL);
-        }
-      else
-        {
-          ksba_cert_t rspcert = NULL;
-
-          if (get_cached_cert (dirmngr_ctx, stparm.fpr, &rspcert))
-            {
-              /* Ooops: Something went wrong getting the certificate
-                 from the dirmngr.  Try our own cert store now.  */
-              KEYDB_HANDLE kh;
-
-              kh = keydb_new (ctrl);
-              if (!kh)
-                rc = gpg_error (GPG_ERR_ENOMEM);
-              if (!rc)
-                rc = keydb_search_fpr (ctrl, kh, stparm.fpr);
-              if (!rc)
-                rc = keydb_get_cert (kh, &rspcert);
-              if (rc)
-                {
-                  log_error ("unable to find the certificate used "
-                             "by the dirmngr: %s\n", gpg_strerror (rc));
-                  rc = gpg_error (GPG_ERR_INV_CRL);
-                }
-              keydb_release (kh);
-            }
-
-          if (!rc)
-            {
-              rc = gpgsm_cert_use_ocsp_p (rspcert);
-              if (rc)
-                rc = gpg_error (GPG_ERR_INV_CRL);
-              else
-                {
-                  /* Note the no_dirmngr flag: This avoids checking
-                     this certificate over and over again. */
-                  rc = gpgsm_validate_chain (ctrl, rspcert, GNUPG_ISOTIME_NONE,
-                                             NULL, 0, NULL,
-                                             VALIDATE_FLAG_NO_DIRMNGR, NULL);
-                  if (rc)
-                    {
-                      log_error ("invalid certificate used for CRL/OCSP: %s\n",
-                                 gpg_strerror (rc));
-                      rc = gpg_error (GPG_ERR_INV_CRL);
-                    }
-                }
-            }
-          ksba_cert_release (rspcert);
-        }
-    }
 
   release_dirmngr (ctrl);
   xfree (stparm.revocation_reason);
@@ -924,71 +837,6 @@ gpgsm_dirmngr_lookup (ctrl_t ctrl, strlist_t names, const char *uri,
   if (rc)
       return rc;
   return parm.error;
-}
-
-
-
-static gpg_error_t
-get_cached_cert_data_cb (void *opaque, const void *buffer, size_t length)
-{
-  struct membuf *mb = opaque;
-
-  if (buffer)
-    put_membuf (mb, buffer, length);
-  return 0;
-}
-
-/* Return a certificate from the Directory Manager's cache.  This
-   function only returns one certificate which must be specified using
-   the fingerprint FPR and will be stored at R_CERT.  On error NULL is
-   stored at R_CERT and an error code returned.  Note that the caller
-   must provide the locked dirmngr context CTX. */
-static gpg_error_t
-get_cached_cert (assuan_context_t ctx,
-                 const unsigned char *fpr, ksba_cert_t *r_cert)
-{
-  gpg_error_t err;
-  char line[ASSUAN_LINELENGTH];
-  char hexfpr[2*20+1];
-  struct membuf mb;
-  char *buf;
-  size_t buflen = 0;
-  ksba_cert_t cert;
-
-  *r_cert = NULL;
-
-  bin2hex (fpr, 20, hexfpr);
-  snprintf (line, DIM(line), "LOOKUP --single --cache-only 0x%s", hexfpr);
-
-  init_membuf (&mb, 4096);
-  err = assuan_transact (ctx, line, get_cached_cert_data_cb, &mb,
-                         NULL, NULL, NULL, NULL);
-  buf = get_membuf (&mb, &buflen);
-  if (err)
-    {
-      xfree (buf);
-      return err;
-    }
-  if (!buf)
-    return gpg_error (GPG_ERR_ENOMEM);
-
-  err = ksba_cert_new (&cert);
-  if (err)
-    {
-      xfree (buf);
-      return err;
-    }
-  err = ksba_cert_init_from_mem (cert, buf, buflen);
-  xfree (buf);
-  if (err)
-    {
-      log_error ("failed to parse a certificate: %s\n", gpg_strerror (err));
-      ksba_cert_release (cert);
-      return err;
-    }
-
-  *r_cert = cert;
-  return 0;
 }
 
 
