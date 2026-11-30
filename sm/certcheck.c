@@ -73,9 +73,9 @@ get_dsa_qbits (gcry_sexp_t key)
 static int
 check_hash_algo_requirement_with_ecc (int hash_algo, unsigned int qbits0)
 {
-  if (opt.require_compliance)
-    /* Nowadays, standards clearly says no.  */
-    return 1;
+  if (opt.require_compliance
+      || opt.compliance == CO_DE_VS || opt.compliance == CO_FIPS)
+    return 1;  /* Nowadays, standards clearly says no.  */
 
   /* There are cases for certificates.  */
   if (qbits0 == 521 && hash_algo == GCRY_MD_SHA384)
