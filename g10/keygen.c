@@ -2325,13 +2325,17 @@ gen_kyber (int algo, unsigned int nbits, const char *curve, kbnode_t pub_root,
   gpg_error_t err;
   char *keyparms1;
   const char *keyparms2;
+  int transient = ((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
+                   && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION));
 
   log_assert (algo == PUBKEY_ALGO_KYBER || IS_PUBKEY_ALGO_MLK (algo));
 
   if (nbits == 768)
-    keyparms2 = "(genkey(kyber768))";
+    keyparms2 = (transient? "(genkey(kyber768(flags transient-key)))"
+                 /* */    : "(genkey(kyber768))");
   else if (nbits == 1024)
-    keyparms2 = "(genkey(kyber1024))";
+    keyparms2 = (transient? "(genkey(kyber1024(flags transient-key)))"
+                 /* */    : "(genkey(kyber1024))");
   else
     return gpg_error (GPG_ERR_UNSUPPORTED_ALGORITHM);
 
@@ -2344,49 +2348,37 @@ gen_kyber (int algo, unsigned int nbits, const char *curve, kbnode_t pub_root,
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve ietf25)(flags%s)))",
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (algo == PUBKEY_ALGO_MLK768_NP384)
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve nistp384)(flags%s)))",
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (algo == PUBKEY_ALGO_MLK768_BP384)
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve bp384)(flags%s)))",
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (algo == PUBKEY_ALGO_MLK1024_448)
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve X448)(flags%s)))",
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (algo == PUBKEY_ALGO_MLK1024_NP521)
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve nistp521)(flags%s)))",
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (algo == PUBKEY_ALGO_MLK1024_BP512)
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve bp512)(flags%s)))",
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (!strcmp (curve, "Curve25519")||!ascii_strcasecmp (curve, "cv25519"))
     {
@@ -2394,9 +2386,7 @@ gen_kyber (int algo, unsigned int nbits, const char *curve, kbnode_t pub_root,
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve %zu:%s)(flags djb-tweak comp%s)))",
          strlen (curve), curve,
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else if (!strcmp (curve, "X448") || !ascii_strcasecmp (curve, "cv448"))
     {
@@ -2404,18 +2394,14 @@ gen_kyber (int algo, unsigned int nbits, const char *curve, kbnode_t pub_root,
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve %zu:%s)(flags comp%s)))",
          strlen (curve), curve,
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
   else  /* Should we use the compressed format?  Check smartcard support.  */
     {
       keyparms1 = xtryasprintf
         ("(genkey(ecc(curve %zu:%s)(flags nocomp%s)))",
          strlen (curve), curve,
-         (((*keygen_flags & KEYGEN_FLAG_TRANSIENT_KEY)
-           && (*keygen_flags & KEYGEN_FLAG_NO_PROTECTION))?
-          " transient-key" : ""));
+         (transient? " transient-key" : ""));
     }
 
   if (!keyparms1)
@@ -4074,24 +4060,25 @@ generate_user_id (KBNODE keyblock, const char *uidstr)
 }
 
 
-/* Helper for parse_key_parameter_part_parameter_string for one part of the
- * specification string; i.e.  ALGO/FLAGS.  If STRING is NULL or empty
- * success is returned.  On error an error code is returned.  Note
- * that STRING may be modified by this function.  NULL may be passed
- * for any parameter.  FOR_SUBKEY shall be true if this is used as a
- * subkey.  If CLEAR_CERT is set a default CERT usage will be cleared;
- * this is useful if for example the default algorithm is used for a
- * subkey.  If R_KEYVERSION is not NULL it will receive the version of
- * the key; this is currently 4 but can be changed with the flag "v5"
- * to create a v5 key.  If R_KEYTIME is not NULL and the key has been
- * taken from active OpenPGP card, its creation time is stored
- * there.  */
+/* Helper for parse_key_parameter_part_parameter_string for one part
+ * of the specification string; i.e.  ALGO/FLAGS.  If STRING is NULL
+ * or empty success is returned.  On error an error code is returned.
+ * Note that STRING may be modified by this function.  NULL may be
+ * passed for any parameter.  FOR_SUBKEY shall be true if this is used
+ * as a subkey.  If CLEAR_CERT is set a default CERT usage will be
+ * cleared; this is useful if for example the default algorithm is
+ * used for a subkey.  If R_KEYFLAGS is not NULL certain key geeration
+ * flags as weel as the version of the key packet is ORed in; the
+ * latter is currently 0 for version 4 but can be changed with the
+ * flag "v5" to create a v5 key.  If R_KEYTIME is not NULL and the key
+ * has been taken from active OpenPGP card, its creation time is
+ * stored there.  */
 static gpg_error_t
 parse_key_parameter_part (ctrl_t ctrl,
                           char *string, int for_subkey, int clear_cert,
                           int *r_algo, unsigned int *r_size,
                           unsigned int *r_keyuse,
-                          char const **r_curve, int *r_keyversion,
+                          char const **r_curve, int *r_keyflags,
                           char **r_keygrip, u32 *r_keytime)
 {
   gpg_error_t err;
@@ -4102,7 +4089,7 @@ parse_key_parameter_part (ctrl_t ctrl,
   int ecdh_or_ecdsa = 0;
   unsigned int size;
   int keyuse;
-  int keyversion = 0;           /* Not specified.  */
+  unsigned int keyflags = 0;  /* None specified.  */
   int i;
   const char *s;
   int from_card = 0;
@@ -4192,7 +4179,7 @@ parse_key_parameter_part (ctrl_t ctrl,
       algo = PUBKEY_ALGO_MLK768_25519;
       size = 768;
       is_pqc = 1;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mlk768_np384") && RFC9980)
     {
@@ -4200,7 +4187,7 @@ parse_key_parameter_part (ctrl_t ctrl,
       algo = PUBKEY_ALGO_MLK768_NP384;
       size = 768;
       is_pqc = 1;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mlk768_bp384") && RFC9980)
     {
@@ -4208,7 +4195,7 @@ parse_key_parameter_part (ctrl_t ctrl,
       algo = PUBKEY_ALGO_MLK768_BP384;
       size = 768;
       is_pqc = 1;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mlk1024") && RFC9980)
     {
@@ -4216,7 +4203,7 @@ parse_key_parameter_part (ctrl_t ctrl,
       algo = PUBKEY_ALGO_MLK1024_448;
       size = 1024;
       is_pqc = 1;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mlk1024_np521") && RFC9980)
     {
@@ -4224,7 +4211,7 @@ parse_key_parameter_part (ctrl_t ctrl,
       algo = PUBKEY_ALGO_MLK1024_NP521;
       size = 1024;
       is_pqc = 1;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mlk1024_bp512") && RFC9980)
     {
@@ -4232,21 +4219,21 @@ parse_key_parameter_part (ctrl_t ctrl,
       algo = PUBKEY_ALGO_MLK1024_BP512;
       size = 1024;
       is_pqc = 1;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "ietf25") && RFC9980)
     {
       curve = "Ed25519";
       algo = PUBKEY_ALGO_X25519;
       size = 255;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "ietf27") && RFC9980)
     {
       curve = "Ed25519";
       algo = PUBKEY_ALGO_ED25519;
       size = 255;
-      keyversion = 6;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mld65") && RFC9980)
     {
@@ -4271,7 +4258,7 @@ parse_key_parameter_part (ctrl_t ctrl,
   else
     return gpg_error (GPG_ERR_UNKNOWN_CURVE);
 
-  /* Parse the flags.  */
+  /* Parse the flags string.  */
   keyuse = 0;
   if (flags)
     {
@@ -4328,9 +4315,13 @@ parse_key_parameter_part (ctrl_t ctrl,
                 }
             }
           else if (!ascii_strcasecmp (s, "v5"))
-            keyversion = 5;
-          else if (!ascii_strcasecmp (s, "v4"))
-            keyversion = 4;
+            keyflags |= KEYGEN_FLAG_CREATE_V5_KEY;
+          else if (!ascii_strcasecmp (s, "v4")) /* 4 is default.  */
+            keyflags &= ~(KEYGEN_FLAG_CREATE_V5_KEY|KEYGEN_FLAG_CREATE_V6_KEY);
+          else if (!ascii_strcasecmp (s, "transient-key"))
+            keyflags |= KEYGEN_FLAG_TRANSIENT_KEY;
+          else if (!ascii_strcasecmp (s, "no-protection"))
+            keyflags |= KEYGEN_FLAG_NO_PROTECTION;
           else
             {
               xfree (tokens);
@@ -4507,17 +4498,16 @@ parse_key_parameter_part (ctrl_t ctrl,
     }
 
   /* Ed448, X448 and the PQC algos must only be used as v5 keys.  */
-  if (keyversion == 6)
+  if ((keyflags & KEYGEN_FLAG_CREATE_V6_KEY))
     ;
   else if (is_448 || is_pqc)
     {
-      if (keyversion == 4)
+      if (!(keyflags & (KEYGEN_FLAG_CREATE_V5_KEY|KEYGEN_FLAG_CREATE_V6_KEY)))
         log_info (_("WARNING: v4 is specified, but overridden by v5.\n"));
 
-      keyversion = 5;
+      keyflags &= ~(KEYGEN_FLAG_CREATE_V5_KEY|KEYGEN_FLAG_CREATE_V6_KEY);
+      keyflags |= KEYGEN_FLAG_CREATE_V5_KEY;
     }
-  else if (keyversion == 0)
-    keyversion = 4;
 
   /* Return values.  */
   if (r_algo)
@@ -4542,8 +4532,8 @@ parse_key_parameter_part (ctrl_t ctrl,
     *r_keyuse = keyuse;
   if (r_curve)
     *r_curve = curve;
-  if (r_keyversion)
-    *r_keyversion = keyversion;
+  if (r_keyflags)
+    *r_keyflags |= keyflags;
 
   if (r_keygrip)
     *r_keygrip = keygrip;
@@ -4592,6 +4582,8 @@ parse_key_parameter_part (ctrl_t ctrl,
  *   eddsa := Use algorithm EdDSA.
  *   ecdh  := Use algorithm ECDH.
  *   v5    := Create version 5 key
+ *   transient-key := Create transient-key (also requires no-protection)
+ *   no-protection := The created key is not encrypted.
  *
  * There are several defaults and fallbacks depending on the
  * algorithm.  PART can be used to select which part of STRING is
@@ -4604,20 +4596,20 @@ parse_key_parameter_part (ctrl_t ctrl,
  *         Always return using the args for the primary key (R_ALGO,....).
  *
  */
-gpg_error_t
+static gpg_error_t
 parse_key_parameter_string (ctrl_t ctrl,
                             const char *string, int part,
                             unsigned int suggested_use,
                             int *r_algo, unsigned int *r_size,
                             unsigned int *r_keyuse,
                             char const **r_curve,
-                            int *r_version,
+                            int *r_flags,
                             char **r_keygrip,
                             u32 *r_keytime,
                             int *r_subalgo, unsigned int *r_subsize,
                             unsigned int *r_subkeyuse,
                             char const **r_subcurve,
-                            int *r_subversion,
+                            unsigned int *r_subflags,
                             char **r_subkeygrip,
                             u32 *r_subkeytime)
 {
@@ -4632,8 +4624,8 @@ parse_key_parameter_string (ctrl_t ctrl,
     *r_keyuse = 0;
   if (r_curve)
     *r_curve = NULL;
-  if (r_version)
-    *r_version = 4;
+  if (r_flags)
+    *r_flags = 0;
   if (r_keygrip)
     *r_keygrip = NULL;
   if (r_keytime)
@@ -4646,8 +4638,8 @@ parse_key_parameter_string (ctrl_t ctrl,
     *r_subkeyuse = 0;
   if (r_subcurve)
     *r_subcurve = NULL;
-  if (r_subversion)
-    *r_subversion = 4;
+  if (r_subflags)
+    *r_subflags = 0;
   if (r_subkeygrip)
     *r_subkeygrip = NULL;
   if (r_subkeytime)
@@ -4674,12 +4666,12 @@ parse_key_parameter_string (ctrl_t ctrl,
     {
       err = parse_key_parameter_part (ctrl, primary,
                                       0, 0, r_algo, r_size,
-                                      r_keyuse, r_curve, r_version,
+                                      r_keyuse, r_curve, r_flags,
                                       r_keygrip, r_keytime);
       if (!err && part == -1)
         err = parse_key_parameter_part (ctrl, secondary,
                                         1, 0, r_subalgo, r_subsize,
-                                        r_subkeyuse, r_subcurve, r_subversion,
+                                        r_subkeyuse, r_subcurve, r_subflags,
                                         r_subkeygrip, r_subkeytime);
     }
   else if (part == 1)
@@ -4695,18 +4687,18 @@ parse_key_parameter_string (ctrl_t ctrl,
           err = parse_key_parameter_part (ctrl, secondary,
                                           1, 0,
                                           r_algo, r_size, r_keyuse, r_curve,
-                                          r_version, r_keygrip, r_keytime);
+                                          r_flags, r_keygrip, r_keytime);
           if (!err && suggested_use && r_keyuse && !(suggested_use & *r_keyuse))
             err = parse_key_parameter_part (ctrl, primary,
                                             1, 1 /*(clear cert)*/,
                                             r_algo, r_size, r_keyuse, r_curve,
-                                            r_version, r_keygrip, r_keytime);
+                                            r_flags, r_keygrip, r_keytime);
         }
       else
         err = parse_key_parameter_part (ctrl, primary,
                                         1, 0,
                                         r_algo, r_size, r_keyuse, r_curve,
-                                        r_version, r_keygrip, r_keytime);
+                                        r_flags, r_keygrip, r_keytime);
     }
 
   xfree (primary);
@@ -5783,24 +5775,39 @@ quick_generate_keypair (ctrl_t ctrl, const char *uid, const char *algostr,
           || !strcmp (usagestr, "-")))
     {
       /* Use default key parameters.  */
-      int algo, subalgo, version, subversion;
+      int algo, subalgo, flags, subflags;
       unsigned int size, subsize;
       unsigned int keyuse, subkeyuse;
       const char *curve, *subcurve;
       char *keygrip, *subkeygrip;
       u32 keytime, subkeytime;
+      int version, subversion;
 
       err = parse_key_parameter_string (ctrl, algostr, -1, 0,
-                                        &algo, &size, &keyuse, &curve, &version,
+                                        &algo, &size, &keyuse, &curve, &flags,
                                         &keygrip, &keytime,
                                         &subalgo, &subsize, &subkeyuse,
-                                        &subcurve, &subversion,
+                                        &subcurve, &subflags,
                                         &subkeygrip, &subkeytime);
       if (err)
         {
           log_error (_("Key generation failed: %s\n"), gpg_strerror (err));
           goto leave;
         }
+      version = subversion = 0;
+      if ((flags & KEYGEN_FLAG_CREATE_V5_KEY))
+        version = 5;
+      else if ((flags & KEYGEN_FLAG_CREATE_V6_KEY))
+        version = 6;
+
+      if ((subflags & KEYGEN_FLAG_CREATE_V5_KEY))
+        subversion = 5;
+      else if ((subflags & KEYGEN_FLAG_CREATE_V6_KEY))
+        subversion = 6;
+
+      /* fixme: We currently use the primary keys flags and not the
+       * possible different flags of the subkey.  */
+      outctrl.keygen_flags = flags;
 
       para = quickgen_set_para (para, 0, algo, size, curve, keyuse, version,
                                 keygrip, keytime);
@@ -5832,22 +5839,31 @@ quick_generate_keypair (ctrl_t ctrl, const char *uid, const char *algostr,
   else
     {
       /* Extended unattended mode.  Creates only the primary key. */
-      int algo, version;
+      int algo, flags;
       unsigned int use;
       u32 expire;
       unsigned int nbits;
       const char *curve;
       char *keygrip;
       u32 keytime;
+      int version;
 
       err = parse_algo_usage_expire (ctrl, 0, algostr, usagestr, expirestr,
                                      &algo, &use, &expire, &nbits, &curve,
-                                     &version, &keygrip, &keytime);
+                                     &flags, &keygrip, &keytime);
       if (err)
         {
           log_error (_("Key generation failed: %s\n"), gpg_strerror (err) );
           goto leave;
         }
+
+      version = 0;
+      if ((flags & KEYGEN_FLAG_CREATE_V5_KEY))
+        version = 5;
+      else if ((flags & KEYGEN_FLAG_CREATE_V6_KEY))
+        version = 6;
+
+      outctrl.keygen_flags = flags;
 
       para = quickgen_set_para (para, 0, algo, nbits, curve, use, version,
                                 keygrip, keytime);
@@ -6300,12 +6316,13 @@ generate_keypair (ctrl_t ctrl, const char *fname,
     }
   else /* Default key generation.  */
     {
-      int subalgo, version, subversion;
+      int subalgo, flags, subflags;
       unsigned int size, subsize;
       unsigned int keyuse, subkeyuse;
       const char *curve, *subcurve;
       char *keygrip, *subkeygrip;
       u32 keytime, subkeytime;
+      int version, subversion;
 
       tty_printf ( _("Note: Use \"%s %s\""
                      " for a full featured key generation dialog.\n"),
@@ -6313,16 +6330,28 @@ generate_keypair (ctrl_t ctrl, const char *fname,
                    , "--full-generate-key" );
 
       err = parse_key_parameter_string (ctrl, NULL, -1, 0,
-                                        &algo, &size, &keyuse, &curve, &version,
+                                        &algo, &size, &keyuse, &curve, &flags,
                                         &keygrip, &keytime,
                                         &subalgo, &subsize,
-                                        &subkeyuse, &subcurve, &subversion,
+                                        &subkeyuse, &subcurve, &subflags,
                                         &subkeygrip, &subkeytime);
       if (err)
         {
           log_error (_("Key generation failed: %s\n"), gpg_strerror (err));
           return;
         }
+
+      version = subversion = 0;
+      if ((flags & KEYGEN_FLAG_CREATE_V5_KEY))
+        version = 5;
+      else if ((flags & KEYGEN_FLAG_CREATE_V6_KEY))
+        version = 6;
+
+      if ((subflags & KEYGEN_FLAG_CREATE_V5_KEY))
+        subversion = 5;
+      else if ((subflags & KEYGEN_FLAG_CREATE_V6_KEY))
+        subversion = 6;
+
       para = quickgen_set_para (para, 0,
                                 algo, size, curve, keyuse,
                                 version, keygrip, keytime);
@@ -6987,14 +7016,13 @@ parse_algo_usage_expire (ctrl_t ctrl, int for_subkey,
                          const char *expirestr,
                          int *r_algo, unsigned int *r_usage, u32 *r_expire,
                          unsigned int *r_nbits, const char **r_curve,
-                         int *r_version, char **r_keygrip, u32 *r_keytime)
+                         int *r_flags, char **r_keygrip, u32 *r_keytime)
 {
   gpg_error_t err;
   int algo;
   unsigned int use, nbits;
   u32 expire;
   int wantuse;
-  int version = 4;
   const char *curve = NULL;
 
   *r_curve = NULL;
@@ -7016,7 +7044,7 @@ parse_algo_usage_expire (ctrl_t ctrl, int for_subkey,
 
   err = parse_key_parameter_string (ctrl, algostr, for_subkey? 1 : 0,
                                     usagestr? parse_usagestr (usagestr):0,
-                                    &algo, &nbits, &use, &curve, &version,
+                                    &algo, &nbits, &use, &curve, r_flags,
                                     r_keygrip, r_keytime,
                                     NULL, NULL, NULL, NULL, NULL, NULL, NULL);
   if (err)
@@ -7087,7 +7115,6 @@ parse_algo_usage_expire (ctrl_t ctrl, int for_subkey,
   *r_usage = use;
   *r_expire = expire;
   *r_nbits = nbits;
-  *r_version = version;
   return 0;
 }
 
@@ -7220,16 +7247,15 @@ generate_subkeypair (ctrl_t ctrl, kbnode_t keyblock, const char *algostr,
     }
   else /* Unattended mode.  */
     {
-      int version;
+      int flags, version;
 
       err = parse_algo_usage_expire (ctrl, 1, algostr, usagestr, expirestr,
                                      &algo, &use, &expire, &nbits, &curve,
-                                     &version, &key_from_hexgrip, &keytime);
+                                     &flags, &key_from_hexgrip, &keytime);
       if (err)
         goto leave;
 
-      if (version == 5)
-        keygen_flags |= KEYGEN_FLAG_CREATE_V5_KEY;
+      keygen_flags |= flags;
     }
 
   /* Verify the passphrase now so that we get a cache item for the
