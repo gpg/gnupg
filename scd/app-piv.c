@@ -63,6 +63,7 @@
 #include "iso7816.h"
 #include "../common/tlv.h"
 #include "../common/host2net.h"
+#include "../common/mbox-util.h"
 #include "apdu.h" /* We use apdu_send_direct.  */
 
 #define PIV_ALGORITHM_3DES_ECB_0 0x00
@@ -1863,16 +1864,79 @@ pin_from_cache (app_t app, ctrl_t ctrl, int pinno, char **r_pin)
 }
 
 
-/* Return an allocated string to be used as prompt.  Returns NULL on
- * malloc error.  */
+/* Return the first mail address from the subjectAltName of the
+ * certificate at TAG, percent-escaped for use in a prompt.  Returns
+ * NULL if there is none.  */
 static char *
-make_prompt (app_t app, int remaining, const char *firstline)
+get_mbox_by_tag (app_t app, unsigned int tag)
 {
-  char *serial, *tmpbuf, *result;
+  unsigned char *certbuf;
+  size_t certbuflen;
+  int mechanism;
+  ksba_cert_t cert = NULL;
+  char *name;
+  char *result = NULL;
+  size_t n;
+  int idx;
+
+  if (readcert_by_tag (app, tag, &certbuf, &certbuflen, &mechanism))
+    return NULL;
+
+  /* A public key stored with our own scheme has no names.  */
+  if (!mechanism
+      && !ksba_cert_new (&cert)
+      && !ksba_cert_init_from_mem (cert, certbuf, certbuflen))
+    {
+      for (idx = 1;
+           !result && (name = ksba_cert_get_subject (cert, idx));
+           idx++)
+        {
+          /* is_valid_mailbox_mem rejects control characters and
+           * spaces, so only a '%' needs escaping.  */
+          n = strlen (name);
+          if (n > 2 && *name == '<' && name[n-1] == '>'
+              && is_valid_mailbox_mem (name+1, n-2))
+            result = percent_data_escape (0, NULL, name+1, n-2);
+          ksba_free (name);
+        }
+    }
+
+  ksba_cert_release (cert);
+  xfree (certbuf);
+  return result;
+}
+
+
+/* Return an allocated string to be used as prompt.  DOBJ is the key
+ * to be used or NULL.  Returns NULL on malloc error.  */
+static char *
+make_prompt (app_t app, data_object_t dobj, int remaining,
+             const char *firstline)
+{
+  char *serial, *holder, *keyline, *tmpbuf, *result;
 
   serial = app_get_dispserialno (app, 0);
   if (!serial)
     return NULL;
+
+  /* Without a key, take the holder from the PIV Authentication
+   * certificate, which identifies the cardholder.  */
+  holder = get_mbox_by_tag (app, dobj? dobj->tag : 0x5FC105);
+
+  if (dobj)
+    {
+      /* TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+       * in the PIN prompt.  */
+      keyline = xtryasprintf ("%%0A%s\x1f: PIV.%s", _("Key"), dobj->keyref);
+      if (!keyline)
+        {
+          xfree (holder);
+          xfree (serial);
+          return NULL;
+        }
+    }
+  else
+    keyline = NULL;
 
   /* TRANSLATORS: Put a \x1f right before a colon.  This can be
    * used by pinentry to nicely align the names and values.  Keep
@@ -1883,8 +1947,10 @@ make_prompt (app_t app, int remaining, const char *firstline)
                            "%s"),
                          "\x1e",
                          serial,
-                         "Unknown", /* Fixme */
-                         "");
+                         holder? holder : "",
+                         keyline? keyline : "");
+  xfree (keyline);
+  xfree (holder);
   xfree (serial);
 
   /* Append a "remaining attempts" info if needed.  */
@@ -1920,7 +1986,7 @@ make_prompt (app_t app, int remaining, const char *firstline)
 /* Helper for verify_chv to ask for the PIN and to prepare/pad it.  On
  * success the result is stored at (R_PIN,R_PINLEN).  */
 static gpg_error_t
-ask_and_prepare_chv (app_t app, ctrl_t ctrl,
+ask_and_prepare_chv (app_t app, ctrl_t ctrl, data_object_t dobj,
                      int keyref, int ask_new, int remaining, int no_cache,
                      char **r_pin, unsigned int *r_pinlen,
                      unsigned int *r_unpaddedpinlen)
@@ -1987,7 +2053,7 @@ ask_and_prepare_chv (app_t app, ctrl_t ctrl,
     err = 0;
   else
     {
-      prompt = make_prompt (app, remaining, label);
+      prompt = make_prompt (app, dobj, remaining, label);
       err = askpin (ctrl, prompt, &pinvalue);
       xfree (prompt);
       prompt = NULL;
@@ -2052,10 +2118,11 @@ ask_and_prepare_chv (app_t app, ctrl_t ctrl,
 
 
 /* Verify the card holder verification identified by KEYREF.  This is
- * either the Application PIN or the Global PIN.  If FORCE is true a
- * verification is always done.  */
+ * either the Application PIN or the Global PIN.  DOBJ is the key to
+ * be used or NULL; it is only shown in the prompt.  If FORCE is true
+ * a verification is always done.  */
 static gpg_error_t
-verify_chv (app_t app, ctrl_t ctrl, int keyref, int force)
+verify_chv (app_t app, ctrl_t ctrl, data_object_t dobj, int keyref, int force)
 {
   gpg_error_t err;
   int remaining;
@@ -2074,7 +2141,7 @@ verify_chv (app_t app, ctrl_t ctrl, int keyref, int force)
     remaining = -1;
 
 
-  err = ask_and_prepare_chv (app, ctrl, keyref, 0, remaining, force,
+  err = ask_and_prepare_chv (app, ctrl, dobj, keyref, 0, remaining, force,
                              &pin, &pinlen, &unpaddedpinlen);
   if (err)
     return err;
@@ -2177,7 +2244,7 @@ do_change_chv (app_t app, ctrl_t ctrl, const char *pwidstr,
     remaining = -1;
 
   /* Ask for the old pin or puk.  */
-  err = ask_and_prepare_chv (app, ctrl, keyref, 0, remaining, 0,
+  err = ask_and_prepare_chv (app, ctrl, NULL, keyref, 0, remaining, 0,
                              &oldpin, &oldpinlen, NULL);
   if (err)
     return err;
@@ -2196,7 +2263,7 @@ do_change_chv (app_t app, ctrl_t ctrl, const char *pwidstr,
     }
 
   /* Ask for the new pin.  */
-  err = ask_and_prepare_chv (app, ctrl, targetkeyref, 1, -1, 0,
+  err = ask_and_prepare_chv (app, ctrl, NULL, targetkeyref, 1, -1, 0,
                              &newpin, &newpinlen, NULL);
   if (err)
     return err;
@@ -2249,7 +2316,7 @@ do_check_chv (app_t app, ctrl_t ctrl, const char *pwidstr)
   if (keyref == -1)
     return gpg_error (GPG_ERR_INV_ID);
 
-  return verify_chv (app, ctrl, keyref, 0);
+  return verify_chv (app, ctrl, NULL, keyref, 0);
 }
 
 
@@ -2513,7 +2580,7 @@ do_sign (app_t app, ctrl_t ctrl, const char *keyidstr, int hashalgo,
    * Always" key needs a fresh one.  Retry only once.  */
   if (gpg_err_code (err) == GPG_ERR_BAD_PIN)
     {
-      err = verify_chv (app, ctrl, 0x80, 1);
+      err = verify_chv (app, ctrl, dobj, 0x80, 1);
       if (!err)
         err = iso7816_general_authenticate (app_get_slot (app), -1,
                                             mechanism, keyref,
@@ -2760,7 +2827,7 @@ do_decipher (app_t app, ctrl_t ctrl, const char *keyidstr,
     }
 
   /* Now verify the Application PIN.  */
-  err = verify_chv (app, ctrl, 0x80, 0);
+  err = verify_chv (app, ctrl, dobj, 0x80, 0);
   if (err)
     return err;
 
