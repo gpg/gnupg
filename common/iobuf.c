@@ -2837,7 +2837,8 @@ iobuf_set_partial_body_length_mode (iobuf_t a, size_t len)
       ctx->partial = 1;
       ctx->size = 0;
       ctx->first_c = len;
-      iobuf_push_filter (a, block_filter, ctx);
+      if (iobuf_push_filter (a, block_filter, ctx))
+        xfree (ctx);
     }
 }
 
