@@ -58,6 +58,7 @@ static const struct {
   const char *parmlist;
   int prot_from, prot_to;
   int ecc_hack;
+  int ml_hack;
 } protect_info[] = {
   { "rsa",  "nedpqu", 2, 5 },
   { "dsa",  "pqgyx", 4, 4 },
@@ -65,9 +66,9 @@ static const struct {
   { "ecdsa","pabgnqd", 6, 6, 1 },
   { "ecdh", "pabgnqd", 6, 6, 1 },
   { "ecc",  "pabgnqd", 6, 6, 1 },
-  { "kyber512", "ps", 1, 1 },
-  { "kyber768", "ps", 1, 1 },
-  { "kyber1024", "ps", 1, 1 },
+  { "kyber512", "ps", 1, 1, 0, 1 },
+  { "kyber768", "ps", 1, 1, 0, 1 },
+  { "kyber1024", "ps", 1, 1, 0, 1 },
   { NULL }
 };
 
@@ -615,52 +616,135 @@ agent_protect (const unsigned char *plainkey, const char *passphrase,
   prot_from_idx = protect_info[infidx].prot_from;
   prot_to_idx   = protect_info[infidx].prot_to;
   prot_begin = prot_end = NULL;
-  for (i=0; (c=parmlist[i]); i++)
+  if (protect_info[infidx].ml_hack)
     {
-      if (i == prot_from_idx)
-        prot_begin = s;
-      if (*s != '(')
-        return gpg_error (GPG_ERR_INV_SEXP);
-      depth++;
-      s++;
-      n = snext (&s);
-      if (!n)
-        return gpg_error (GPG_ERR_INV_SEXP);
-      if (n != 1 || c != *s)
+      /* We use a dedicated parser for Kyber and Dilithium.  */
+      const unsigned char *s0, **s1;
+      const unsigned char *p_begin, *p_end;
+      const unsigned char *s_begin, *s_end;
+      const unsigned char *seed_begin, *seed_end;
+
+      while (*s == '(')
         {
-          if (n == 5 && !memcmp (s, "curve", 5)
-              && !i && protect_info[infidx].ecc_hack)
+          s0 = s;
+          s++;
+          n = snext (&s);
+          if (!n)
+            return gpg_error (GPG_ERR_INV_SEXP);
+          if (n == 1 && *s == 'p')
             {
-              /* This is a private ECC key but the first parameter is
-                 the name of the curve.  We change the parameter list
-                 here to the one we expect in this case.  */
-              have_curve = 1;
-              parmlist = "?qd";
-              prot_from_idx = 2;
-              prot_to_idx = 2;
+              p_begin = s0;
+              s1 = &p_end;
             }
-          else if (n == 5 && !memcmp (s, "flags", 5)
-                   && i == 1 && have_curve)
+          else if (n == 1 && *s == 's')
             {
-              /* "curve" followed by "flags": Change again.  */
-              parmlist = "??qd";
-              prot_from_idx = 3;
-              prot_to_idx = 3;
+              s_begin = s0;
+              s1 = &s_end;
+            }
+          else if (n == 4 && !memcmp (s, "seed", 4))
+            {
+              seed_begin = s0;
+              s1 = &seed_end;
             }
           else
+            s1 = NULL;
+
+          s += n; /* Skip the parameter name.  */
+          n = snext (&s);
+          if (!n)
             return gpg_error (GPG_ERR_INV_SEXP);
+          s +=n; /* Skip the parameter value.  */
+          if (*s != ')')
+            return gpg_error (GPG_ERR_INV_SEXP);
+          if (s1) /* Known parameter - save the end.  */
+            *s1 = s;
+          s++;
         }
-      s += n;
-      n = snext (&s);
-      if (!n)
-        return gpg_error (GPG_ERR_INV_SEXP);
-      s +=n; /* skip value */
-      if (*s != ')')
-        return gpg_error (GPG_ERR_INV_SEXP);
-      depth--;
-      if (i == prot_to_idx)
-        prot_end = s;
-      s++;
+      if (!p_begin)
+        {
+          if (opt.verbose)
+            log_info ("%s: no public parameter found\n", __func__);
+          return gpg_error (GPG_ERR_INV_SEXP);
+        }
+      if ((s_begin && p_begin > s_begin)
+          || (seed_begin && p_begin > seed_begin))
+        {
+          if (opt.verbose)
+            log_info ("%s: public parameter after secret parameter\n",__func__);
+          return gpg_error (GPG_ERR_INV_SEXP);
+        }
+      if (s_begin && seed_begin)
+        {
+          prot_begin = s_begin < seed_begin? s_begin : seed_begin;
+          prot_end   = s_begin < seed_begin? seed_end : s_end;
+        }
+      else if (s_begin)
+        {
+          prot_begin = s_begin;
+          prot_end   = s_end;
+        }
+      else if (seed_begin)
+        {
+          prot_begin = seed_begin;
+          prot_end   = seed_end;
+        }
+      else
+        {
+          if (opt.verbose)
+            log_info ("%s: no secret parameter found\n", __func__);
+          return gpg_error (GPG_ERR_INV_SEXP);
+        }
+    }
+  else
+    {
+      /* For everything else we keep the old way of doing things.  */
+      for (i=0; (c=parmlist[i]); i++)
+        {
+          if (i == prot_from_idx)
+            prot_begin = s;
+          if (*s != '(')
+            return gpg_error (GPG_ERR_INV_SEXP);
+          depth++;
+          s++;
+          n = snext (&s);
+          if (!n)
+            return gpg_error (GPG_ERR_INV_SEXP);
+          if (n != 1 || c != *s)
+            {
+              if (n == 5 && !memcmp (s, "curve", 5)
+                  && !i && protect_info[infidx].ecc_hack)
+                {
+                  /* This is a private ECC key but the first parameter is
+                   * the name of the curve.  We change the parameter list
+                   * here to the one we expect in this case.  */
+                  have_curve = 1;
+                  parmlist = "?qd";
+                  prot_from_idx = 2;
+                  prot_to_idx = 2;
+                }
+              else if (n == 5 && !memcmp (s, "flags", 5)
+                       && i == 1 && have_curve)
+                {
+                  /* "curve" followed by "flags": Change again.  */
+                  parmlist = "??qd";
+                  prot_from_idx = 3;
+                  prot_to_idx = 3;
+                }
+              else
+                return gpg_error (GPG_ERR_INV_SEXP);
+            }
+          s += n;
+          n = snext (&s);
+          if (!n)
+            return gpg_error (GPG_ERR_INV_SEXP);
+          s +=n; /* skip value */
+          if (*s != ')')
+            return gpg_error (GPG_ERR_INV_SEXP);
+          depth--;
+          if (i == prot_to_idx)
+            prot_end = s;
+          s++;
+        }
     }
   if (*s != ')' || !prot_begin || !prot_end )
     return gpg_error (GPG_ERR_INV_SEXP);
