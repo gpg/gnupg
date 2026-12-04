@@ -620,9 +620,9 @@ agent_protect (const unsigned char *plainkey, const char *passphrase,
     {
       /* We use a dedicated parser for Kyber and Dilithium.  */
       const unsigned char *s0, **s1;
-      const unsigned char *p_begin, *p_end;
-      const unsigned char *s_begin, *s_end;
-      const unsigned char *seed_begin, *seed_end;
+      const unsigned char *p_begin = NULL, *p_end;
+      const unsigned char *s_begin = NULL, *s_end;
+      const unsigned char *seed_begin = NULL, *seed_end;
 
       while (*s == '(')
         {
