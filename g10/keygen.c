@@ -1934,8 +1934,8 @@ common_gen (const char *keyparms, const char *keyparms2,
       char hexgrip1[2*KEYGRIP_LEN+1];
       char hexgrip2[2*KEYGRIP_LEN+1];
 
-      err = agent_genkey (NULL, NULL, NULL, keyparms2,
-                          1 /* No protection */,
+      err = agent_genkey (NULL, cache_nonce_addr, passwd_nonce_addr, keyparms2,
+                          !!(keygen_flags & KEYGEN_FLAG_NO_PROTECTION),
                           NULL, timestamp,
                           &s_key2);
       if (err)
@@ -7247,7 +7247,7 @@ generate_subkeypair (ctrl_t ctrl, kbnode_t keyblock, const char *algostr,
     }
   else /* Unattended mode.  */
     {
-      int flags, version;
+      int flags;
 
       err = parse_algo_usage_expire (ctrl, 1, algostr, usagestr, expirestr,
                                      &algo, &use, &expire, &nbits, &curve,
