@@ -55,7 +55,7 @@
 #define DEFAULT_STD_KEY_PARAM  "ed25519/cert,sign+cv25519/encr"
 #define FUTURE_STD_KEY_PARAM   "ed25519/cert,sign+cv25519/encr"
 #define PQC_STD_KEY_PARAM_PRI  "bp384/cert,sign"
-#define PQC_STD_KEY_PARAM_SUB  "kyber768_bp256/encr"
+#define PQC_STD_KEY_PARAM_SUB  "kyber768_bp384/encr"
 #define PQC_STD_KEY_PARAM      PQC_STD_KEY_PARAM_PRI "+" PQC_STD_KEY_PARAM_SUB
 #define PQC9980_STD_KEY_PARAM_PRI  "ietf27/cert,sign"
 #define PQC9980_STD_KEY_PARAM_SUB  "mlk768_bp384/encr"
