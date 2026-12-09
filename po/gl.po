@@ -231,52 +231,6 @@ msgstr "Por favor, introduza o contrasinal; esta é unha frase secreta \n"
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: fallo ao crear unha táboa hash: %s\n"
 
-#, fuzzy
-msgid "Admin PIN"
-msgstr "Introduza o ID de usuario: "
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Repita o contrasinal: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Repita o contrasinal: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Repita o contrasinal: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "o contrasinal non se repetiu correctamente; ténteo de novo"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "o contrasinal non se repetiu correctamente; ténteo de novo"
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "o contrasinal non se repetiu correctamente; ténteo de novo"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "erro escribindo no chaveiro `%s': %s\n"
@@ -6888,6 +6842,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Uso: gpg [opcións] [ficheiros] (-h para ve-la axuda)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "chave"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7085,6 +7046,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "o envío ao servidor de chaves fallou: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "cambia-lo contrasinal"
@@ -7097,17 +7066,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "o envío ao servidor de chaves fallou: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "erro de lectura: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "erro de lectura: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -9034,6 +9003,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "fallou a comprobación da sinatura creada: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "fallou o borrado do bloque de chaves: %s\n"
 
@@ -9473,6 +9446,34 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Admin PIN"
+#~ msgstr "Introduza o ID de usuario: "
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Repita o contrasinal: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Repita o contrasinal: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Repita o contrasinal: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "o contrasinal non se repetiu correctamente; ténteo de novo"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "o contrasinal non se repetiu correctamente; ténteo de novo"
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "o contrasinal non se repetiu correctamente; ténteo de novo"
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"

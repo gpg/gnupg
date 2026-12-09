@@ -246,51 +246,6 @@ msgstr "Ole hyvä ja syötä salasana, tämän on salainen lause \n"
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: hajautustaulukon luonti ei onnistu: %s\n"
 
-msgid "Admin PIN"
-msgstr ""
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Toista salasana: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Toista salasana: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Toista salasana: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "salasanaa ei toistettu oikein, yritä uudestaan."
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "salasanaa ei toistettu oikein, yritä uudestaan."
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "salasanaa ei toistettu oikein, yritä uudestaan."
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "virhe kirjoitettaessa avainrenkaaseen \"%s\": %s\n"
@@ -6882,6 +6837,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Käyttö: gpg [valitsimet] [tiedostot] (-h näyttää ohjeen)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "key"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7079,6 +7041,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "avainpalvelimelle lähettäminen epäonnistui: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "muuta salasanaa"
@@ -7091,17 +7061,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "avainpalvelimelle lähettäminen epäonnistui: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "lukuvirhe: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "lukuvirhe: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -9016,6 +8986,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "luodun allekirjoituksen tarkistus epäonnistui: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "avainlohkojen poisto epäonnistui: %s\n"
 
@@ -9456,6 +9430,30 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Toista salasana: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Toista salasana: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Toista salasana: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "salasanaa ei toistettu oikein, yritä uudestaan."
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "salasanaa ei toistettu oikein, yritä uudestaan."
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "salasanaa ei toistettu oikein, yritä uudestaan."
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"
@@ -10450,14 +10448,14 @@ msgstr ""
 
 #~ msgid "Please report bugs to <gnupg-bugs@gnu.org>.\n"
 #~ msgstr ""
-#~ "Ilmoita ohjelmistovioista (englanniksi) osoitteeseen <gnupg-bugs@gnu."
-#~ "org>.\n"
+#~ "Ilmoita ohjelmistovioista (englanniksi) osoitteeseen <gnupg-"
+#~ "bugs@gnu.org>.\n"
 
 #, fuzzy
 #~ msgid "Please report bugs to "
 #~ msgstr ""
-#~ "Ilmoita ohjelmistovioista (englanniksi) osoitteeseen <gnupg-bugs@gnu."
-#~ "org>.\n"
+#~ "Ilmoita ohjelmistovioista (englanniksi) osoitteeseen <gnupg-"
+#~ "bugs@gnu.org>.\n"
 
 #, fuzzy
 #~ msgid "DSA keypair will have %u bits.\n"
@@ -10799,8 +10797,8 @@ msgstr ""
 
 #~ msgid "can't put notation data into v3 (PGP 2.x style) key signatures\n"
 #~ msgstr ""
-#~ "notaatiodataa ei voi laittaa v3-avainallekirjoituksiin (PGP 2.x -"
-#~ "tyyliset)\n"
+#~ "notaatiodataa ei voi laittaa v3-avainallekirjoituksiin (PGP 2.x "
+#~ "-tyyliset)\n"
 
 #~ msgid "can't put a policy URL into v3 (PGP 2.x style) signatures\n"
 #~ msgstr ""
@@ -10808,8 +10806,8 @@ msgstr ""
 
 #~ msgid "can't put a policy URL into v3 key (PGP 2.x style) signatures\n"
 #~ msgstr ""
-#~ "käytäntö-URL:ia ei voi laittaa v3-avainallekirjoituksiin (PGP 2.x -"
-#~ "tyyliset)\n"
+#~ "käytäntö-URL:ia ei voi laittaa v3-avainallekirjoituksiin (PGP 2.x "
+#~ "-tyyliset)\n"
 
 #, fuzzy
 #~ msgid "shelll"
@@ -11618,8 +11616,8 @@ msgstr ""
 #~ "DSA (eli DSS) on digitaalinen allekirjoitusalgoritmi, jota voidaan \n"
 #~ "käyttää vain allekirjoituksiin.  DSA:ta suositellaan, koska sillä "
 #~ "tuotetut \n"
-#~ "allekirjoitukset voidaan varmistaa paljon nopeammin verrattuna ElGamal:"
-#~ "iin.\n"
+#~ "allekirjoitukset voidaan varmistaa paljon nopeammin verrattuna "
+#~ "ElGamal:iin.\n"
 #~ "\n"
 #~ "ElGamal-algoritmia voidaan käyttää sekä allekirjoituksiin että \n"
 #~ "salaamiseen.  OpenPGP erottaa seuraavat kaksi toimintatapaa toisistaan:\n"

@@ -235,51 +235,6 @@ msgstr "Silakan masukkan passphrase; ini kalimat rahasia\n"
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: gagal membuat hashtable: %s\n"
 
-msgid "Admin PIN"
-msgstr ""
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Ulangi passphrase: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Ulangi passphrase: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Ulangi passphrase: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "passphrase tidak diulang dengan benar; coba lagi"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "passphrase tidak diulang dengan benar; coba lagi"
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "passphrase tidak diulang dengan benar; coba lagi"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "kesalahan menulis keyring `%s': %s\n"
@@ -6845,6 +6800,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Pemakaian: gpg [pilihan] [file] (-h untuk bantuan)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "kunci"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7042,6 +7004,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "Pengiriman keyserver gagal: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "ubah passphrase"
@@ -7054,17 +7024,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "Pengiriman keyserver gagal: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "kesalahan pembacaan: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "kesalahan pembacaan: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -8975,6 +8945,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "Gagal memeriksa signature yang dibuat: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "gagal menghapus keyblok: %s\n"
 
@@ -9415,6 +9389,30 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Ulangi passphrase: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Ulangi passphrase: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Ulangi passphrase: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "passphrase tidak diulang dengan benar; coba lagi"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "passphrase tidak diulang dengan benar; coba lagi"
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "passphrase tidak diulang dengan benar; coba lagi"
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"

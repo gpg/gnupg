@@ -230,51 +230,6 @@ msgstr "Kérem, adja meg a jelszót! Ezt egy titkos mondat. \n"
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: Hashtábla létrehozása sikertelen: %s.\n"
 
-msgid "Admin PIN"
-msgstr ""
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Ismételje meg a jelszót: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Ismételje meg a jelszót: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Ismételje meg a jelszót: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Nem ismételte meg helyesen a jelszót! Próbálja újra!"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "Nem ismételte meg helyesen a jelszót! Próbálja újra!"
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "Nem ismételte meg helyesen a jelszót! Próbálja újra!"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "Hiba a \"%s\" kulcskarika írásakor: %s\n"
@@ -6844,6 +6799,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Használat: gpg [opciók] [fájlok] (-h a súgóhoz)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "key"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7041,6 +7003,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "Küldés a kulcsszerverre sikertelen: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "jelszóváltoztatás"
@@ -7053,17 +7023,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "Küldés a kulcsszerverre sikertelen: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "Olvasási hiba: %s.\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "Olvasási hiba: %s.\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -8974,6 +8944,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "A létrehozott aláírás ellenőrzése sikertelen: %s.\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "A kulcsblokk törlése sikertelen: %s.\n"
 
@@ -9414,6 +9388,30 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Ismételje meg a jelszót: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Ismételje meg a jelszót: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Ismételje meg a jelszót: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Nem ismételte meg helyesen a jelszót! Próbálja újra!"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "Nem ismételte meg helyesen a jelszót! Próbálja újra!"
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "Nem ismételte meg helyesen a jelszót! Próbálja újra!"
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"

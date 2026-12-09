@@ -233,51 +233,6 @@ msgstr "Πληκτρολογήστε τη φράση κλειδί· αυτή ε�
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: αδυναμία δημιουργίας hashtable: %s\n"
 
-msgid "Admin PIN"
-msgstr ""
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Επαναλάβετε τη φράση κλειδί: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Επαναλάβετε τη φράση κλειδί: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Επαναλάβετε τη φράση κλειδί: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "η φράση κλειδί δεν επαναλήφθηκε σωστά. Δοκιμάστε ξανά"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "η φράση κλειδί δεν επαναλήφθηκε σωστά. Δοκιμάστε ξανά"
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "η φράση κλειδί δεν επαναλήφθηκε σωστά. Δοκιμάστε ξανά"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "αδυναμία εγγραφής της κλειδοθήκης `%s': %s\n"
@@ -6901,6 +6856,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Χρήση: gpg [επιλογές] [αρχεία] (-h για βοήθεια)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "key"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7098,6 +7060,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "keyserver αποστολή απέτυχε: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "αλλαγή της φράσης κλειδί"
@@ -7110,17 +7080,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "keyserver αποστολή απέτυχε: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "σφάλμα ανάγνωσης: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "σφάλμα ανάγνωσης: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -9035,6 +9005,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "απέτυχε ο έλεγχος της υπογραφής που δημιουργήθηκε: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "διαγραφή block κλειδιών απέτυχε: %s\n"
 
@@ -9475,6 +9449,30 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Επαναλάβετε τη φράση κλειδί: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Επαναλάβετε τη φράση κλειδί: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Επαναλάβετε τη φράση κλειδί: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "η φράση κλειδί δεν επαναλήφθηκε σωστά. Δοκιμάστε ξανά"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "η φράση κλειδί δεν επαναλήφθηκε σωστά. Δοκιμάστε ξανά"
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "η φράση κλειδί δεν επαναλήφθηκε σωστά. Δοκιμάστε ξανά"
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"
@@ -10684,8 +10682,8 @@ msgstr ""
 #~ "τον\n"
 #~ "    ιδιοκτήτη του κλειδιού \"φυσικά\" παρών και ελέγξατε ότι το photo ID "
 #~ "του\n"
-#~ "    κλειδιού είναι όμοιο με αυτό σε ένα δύσκολα να παραχαραχθεί έγγραφο π."
-#~ "χ.\n"
+#~ "    κλειδιού είναι όμοιο με αυτό σε ένα δύσκολα να παραχαραχθεί έγγραφο "
+#~ "π.χ.\n"
 #~ "    ταυτότητα, διαβατήριο, δίπλωμα οδήγησης.\n"
 #~ "\n"
 #~ "Έχετε υπόψη ότι τα παραδείγματα που δώθηκαν στα \"επίπεδα\" 2 και 3 "

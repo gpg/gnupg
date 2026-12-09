@@ -211,8 +211,8 @@ msgid ""
 "An ssh process requested the use of key%%0A  %s%%0A  (%s)%%0ADo you want to "
 "allow this?"
 msgstr ""
-"Ein SSH Prozess möchte folgenden Schlüssel verwenden:%%0A  %s%%0A  "
-"(%s)%%0AErlauben Sie dies?"
+"Ein SSH Prozess möchte folgenden Schlüssel verwenden:%%0A  %s%%0A  (%s)"
+"%%0AErlauben Sie dies?"
 
 msgid "Allow"
 msgstr "Erlauben"
@@ -237,45 +237,6 @@ msgstr ""
 #, c-format
 msgid "failed to create stream from socket: %s\n"
 msgstr "Das Erzeugen eines Datenstroms aus dem Socket schlug fehl: %s\n"
-
-msgid "Admin PIN"
-msgstr "Admin-PIN"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK"
-
-msgid "Reset Code"
-msgstr "Rückstellcode"
-
-msgid "Push ACK button on card/token."
-msgstr "Bitte die Bestätigungstaste des Tokens drücken."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Zur Eingabe die Tastatur des Kartenlesers verwenden."
-
-msgid "Repeat this Reset Code"
-msgstr "Rückstellcode bitte wiederholen"
-
-msgid "Repeat this PUK"
-msgstr "PUK bitte wiederholen"
-
-msgid "Repeat this PIN"
-msgstr "PIN bitte wiederholen"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Rückstellcode wurde nicht richtig wiederholt; noch einmal versuchen"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK wurde nicht richtig wiederholt; noch einmal versuchen"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN wurde nicht richtig wiederholt; noch einmal versuchen"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Bitte geben Sie die PIN%s%s%s ein, um die Karte zu entsperren"
 
 #, c-format
 msgid "error writing to pipe: %s\n"
@@ -773,8 +734,8 @@ msgstr "Bitte legen Sie die Karte mit der folgenden Seriennummer ein"
 #, c-format
 msgid "Requested the use of key%%0A  %s%%0A  %s%%0ADo you want to allow this?"
 msgstr ""
-"Ein Prozess möchte folgenden Schlüssel verwenden:%%0A  %s%%0A  "
-"(%s)%%0AErlauben Sie dies?"
+"Ein Prozess möchte folgenden Schlüssel verwenden:%%0A  %s%%0A  (%s)"
+"%%0AErlauben Sie dies?"
 
 #, c-format
 msgid ""
@@ -6690,6 +6651,13 @@ msgstr ""
 "Syntax: kbxutil [Optionen] [Dateien]\n"
 "Anlisten exportieren und Importieren von KeyBox Dateien\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "Schlüssel"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6884,6 +6852,14 @@ msgid_plural ""
 msgstr[0] "Noch %d Admin-PIN-Versuch, bis die Karte dauerhaft gesperrt ist\n"
 msgstr[1] "Noch %d Admin-PIN-Versuche, bis die Karte dauerhaft gesperrt ist\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "PIN für CHV%d ist zu kurz; die Mindestlänge beträgt %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "Prüfung des CHV%d fehlgeschlagen: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Bitte entsperren Sie die Karte"
 
@@ -6897,17 +6873,19 @@ msgstr ""
 "Die Standard PIN für %s konnte nicht benutzt werden: %s - Die Standard PIN "
 "wird nicht weiter benutzt\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "PIN für CHV%d ist zu kurz; die Mindestlänge beträgt %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "Prüfung des CHV%d fehlgeschlagen: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "PIN-Callback meldete Fehler: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "Zugriff auf Admin-Befehle ist nicht eingerichtet\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "PIN-Callback meldete Fehler: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Bitte die PIN eingeben"
@@ -8815,6 +8793,11 @@ msgstr "Hashen der OCSP Antwort für `%s' fehlgeschlagen: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "Nicht durch voreingestelltes OCSP \"Signer-Zertifikat\" signiert"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "Fehler beim Püfen des CRL Herausgeberzertifikats: %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "malloc() fehlgeschlagen: %s\n"
@@ -9239,6 +9222,43 @@ msgstr "Verwaltungskommandos für Yubikeys"
 
 msgid "manage the command history"
 msgstr "Verwaltung der Kommandohistorie"
+
+#~ msgid "Admin PIN"
+#~ msgstr "Admin-PIN"
+
+#~ msgid "PUK"
+#~ msgstr "PUK"
+
+#~ msgid "Reset Code"
+#~ msgstr "Rückstellcode"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Bitte die Bestätigungstaste des Tokens drücken."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Zur Eingabe die Tastatur des Kartenlesers verwenden."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Rückstellcode bitte wiederholen"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "PUK bitte wiederholen"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "PIN bitte wiederholen"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Rückstellcode wurde nicht richtig wiederholt; noch einmal versuchen"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK wurde nicht richtig wiederholt; noch einmal versuchen"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN wurde nicht richtig wiederholt; noch einmal versuchen"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Bitte geben Sie die PIN%s%s%s ein, um die Karte zu entsperren"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"
@@ -10887,8 +10907,8 @@ msgstr "Verwaltung der Kommandohistorie"
 #~ "    Dies ist hilfreich für eine \"persona\"-Überprüfung, wobei man den\n"
 #~ "    Schlüssel eines Pseudonym-Trägers beglaubigt\n"
 #~ "\n"
-#~ "\"2\" Sie nahmen eine flüchtige Überprüfung vor. Das heißt Sie haben z."
-#~ "B.\n"
+#~ "\"2\" Sie nahmen eine flüchtige Überprüfung vor. Das heißt Sie haben "
+#~ "z.B.\n"
 #~ "    den Schlüsselfingerabdruck kontrolliert und die User-ID des "
 #~ "Schlüssels\n"
 #~ "    anhand des Fotos geprüft.\n"
@@ -10897,8 +10917,8 @@ msgstr "Verwaltung der Kommandohistorie"
 #~ "    Das kann z.B. die Kontrolle des Schlüsselfingerabdrucks mit dem\n"
 #~ "    Schlüsselinhaber persönlich vorgenommen haben; daß Sie die User-ID "
 #~ "des\n"
-#~ "    Schlüssel anhand einer schwer zu fälschenden Urkunde mit Foto (wie z."
-#~ "B.\n"
+#~ "    Schlüssel anhand einer schwer zu fälschenden Urkunde mit Foto (wie "
+#~ "z.B.\n"
 #~ "    einem Paß) abgeglichen haben und schließlich per Email-Verkehr die\n"
 #~ "    Email-Adresse als zum Schlüsselbesitzer gehörig erkannt haben.\n"
 #~ "\n"

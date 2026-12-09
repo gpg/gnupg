@@ -225,45 +225,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "從 socket 建立串流失敗: %s\n"
 
-msgid "Admin PIN"
-msgstr "管理者個人識別碼 (PIN)"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PIN 重設碼 (PUK)"
-
-msgid "Reset Code"
-msgstr "重設碼"
-
-msgid "Push ACK button on card/token."
-msgstr "按下卡片 / token 上的 ACK 按鈕."
-
-msgid "Use the reader's pinpad for input."
-msgstr "使用讀卡機的鍵盤來輸入."
-
-msgid "Repeat this Reset Code"
-msgstr "請再次輸入重設碼"
-
-msgid "Repeat this PUK"
-msgstr "請再次輸入 PUK"
-
-msgid "Repeat this PIN"
-msgstr "請再次輸入個人識別碼 (PIN)"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "前後兩次輸入的重設碼不一致; 請再試一次"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "前後兩次輸入的 PUK 不一致; 請再試一次"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "前後兩次輸入的個人識別碼 (PIN) 不一致; 請再試一次"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "請輸入個人識別碼 (PIN)%s%s%s 以解開卡片"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "寫入管道時出錯: %s\n"
@@ -6340,6 +6301,13 @@ msgstr ""
 "語法: kbxutil [選項] [檔案]\n"
 "列出, 匯出, 匯入金鑰鑰匙盒資料\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "金鑰"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6521,6 +6489,14 @@ msgid_plural ""
 "%d Admin PIN attempts remaining before card is permanently locked\n"
 msgstr[0] "卡片永久鎖定前還剩下 %d 次管理員 PIN 碼嘗試機會\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "用於 CHV%d 的個人識別碼 (PIN) 太短; 長度最少要有 %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "驗證 CHV%d 失敗: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||請解鎖卡片"
 
@@ -6532,17 +6508,19 @@ msgstr "以 %s 做為預設 PIN\n"
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr "使用 %s 做為預設個人識別碼 (PIN) 失敗: %s - 正在停用之後的預設使用\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "用於 CHV%d 的個人識別碼 (PIN) 太短; 長度最少要有 %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "驗證 CHV%d 失敗: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "收回個人識別碼 (PIN) 時傳回錯誤: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "管理者指令存取權限尚未組態\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "收回個人識別碼 (PIN) 時傳回錯誤: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||請輸入個人識別碼 (PIN)"
@@ -8376,6 +8354,11 @@ msgstr "計算 '%s' OSCP 回應雜湊時失敗: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "並未由預設 OCSP 簽署者的憑證所簽署"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "檢查 CRL 發行者憑證有效性時出錯: %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "配置清單項目時失敗: %s\n"
@@ -8795,6 +8778,43 @@ msgstr "Yubikey 管理指令"
 
 msgid "manage the command history"
 msgstr "管理指令歷史紀錄"
+
+#~ msgid "Admin PIN"
+#~ msgstr "管理者個人識別碼 (PIN)"
+
+#~ msgid "PUK"
+#~ msgstr "PIN 重設碼 (PUK)"
+
+#~ msgid "Reset Code"
+#~ msgstr "重設碼"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "按下卡片 / token 上的 ACK 按鈕."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "使用讀卡機的鍵盤來輸入."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "請再次輸入重設碼"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "請再次輸入 PUK"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "請再次輸入個人識別碼 (PIN)"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "前後兩次輸入的重設碼不一致; 請再試一次"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "前後兩次輸入的 PUK 不一致; 請再試一次"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "前後兩次輸入的個人識別碼 (PIN) 不一致; 請再試一次"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "請輸入個人識別碼 (PIN)%s%s%s 以解開卡片"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"

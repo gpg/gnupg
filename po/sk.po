@@ -233,51 +233,6 @@ msgstr "Prosím, vložte heslo; toto je tajná veta \n"
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: nepodarilo sa vytvoriť hashovaciu tabuľku: %s\n"
 
-msgid "Admin PIN"
-msgstr ""
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Opakujte heslo: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Opakujte heslo: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Opakujte heslo: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "heslo nie je zopakované správne; skúste to znovu"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "heslo nie je zopakované správne; skúste to znovu"
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "heslo nie je zopakované správne; skúste to znovu"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "chyba pri zápise súboru kľúčov (keyring)  `%s': %s\n"
@@ -6871,6 +6826,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Použitie: gpg [možnosti] [súbory] (-h pre pomoc)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "key"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7068,6 +7030,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "nepodarilo poslať kľúč na server: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "zmeniť heslo"
@@ -7080,17 +7050,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "nepodarilo poslať kľúč na server: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "chyba pri čítaní: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "chyba pri čítaní: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -9008,6 +8978,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "kontrola vytvoreného podpisu sa nepodarila: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "zmazanie bloku kľúča sa nepodarilo:  %s\n"
 
@@ -9448,6 +9422,30 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Opakujte heslo: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Opakujte heslo: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Opakujte heslo: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "heslo nie je zopakované správne; skúste to znovu"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "heslo nie je zopakované správne; skúste to znovu"
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "heslo nie je zopakované správne; skúste to znovu"
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"
@@ -10404,8 +10402,8 @@ msgstr ""
 #~ msgid ""
 #~ "you can only detach-sign with PGP 2.x style keys while in --pgp2 mode\n"
 #~ msgstr ""
-#~ "v móde --pgp2 môžete vytvoriť len oddelený podpis kľúča vo formáte PGP-2."
-#~ "x\n"
+#~ "v móde --pgp2 môžete vytvoriť len oddelený podpis kľúča vo formáte "
+#~ "PGP-2.x\n"
 
 #~ msgid ""
 #~ "you can only clearsign with PGP 2.x style keys while in --pgp2 mode\n"
@@ -11037,8 +11035,8 @@ msgstr ""
 #~ msgid ""
 #~ "please see http://www.gnupg.org/why-not-idea.html for more information\n"
 #~ msgstr ""
-#~ "viac informácií nájdete v dokumente http://www.gnupg.cz/why-not-idea."
-#~ "html\n"
+#~ "viac informácií nájdete v dokumente http://www.gnupg.cz/why-not-"
+#~ "idea.html\n"
 
 #, fuzzy
 #~ msgid "all export-clean-* options from above"

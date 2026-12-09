@@ -240,51 +240,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: am eşuat să creez hashtable: %s\n"
 
-#, fuzzy
-msgid "Admin PIN"
-msgstr "|A|PIN Admin"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Repetaţi acest PIN: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Repetaţi acest PIN: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Repetaţi acest PIN: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "PIN-ul nu a fost repetat corect; mai încercaţi o dată"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "PIN-ul nu a fost repetat corect; mai încercaţi o dată"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN-ul nu a fost repetat corect; mai încercaţi o dată"
-
-#, fuzzy, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "||Vă rugăm introduceţi PIN%%0A[semnături făcute: %lu]"
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "eroare la scrierea inelului de chei `%s': %s\n"
@@ -6963,6 +6918,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Folosire: gpg [opţiuni] [fişiere] (-h pentru ajutor)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "cheie"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7166,6 +7128,14 @@ msgstr[0] ""
 msgstr[1] ""
 "%d încercări PIN Admin rămase înainte de a încuia cardul permanent\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "PIN-ul pentru CHV%d este prea scurt; lungimea minimă este %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "verificarea CHV%d a eşuat: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "||Vă rugăm introduceţi PIN%%0A[semnături făcute: %lu]"
@@ -7178,17 +7148,19 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "PIN-ul pentru CHV%d este prea scurt; lungimea minimă este %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "verificarea CHV%d a eşuat: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "apelul PIN a returnat eroare: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "accesul la comenzile de administrare nu este configurată\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "apelul PIN a returnat eroare: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -9126,6 +9098,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "verificarea semnăturii create a eşuat: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "citirea cheii publice a eşuat: %s\n"
 
@@ -9570,6 +9546,37 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Admin PIN"
+#~ msgstr "|A|PIN Admin"
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Repetaţi acest PIN: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Repetaţi acest PIN: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Repetaţi acest PIN: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "PIN-ul nu a fost repetat corect; mai încercaţi o dată"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PIN-ul nu a fost repetat corect; mai încercaţi o dată"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN-ul nu a fost repetat corect; mai încercaţi o dată"
+
+#, fuzzy, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "||Vă rugăm introduceţi PIN%%0A[semnături făcute: %lu]"
 
 #, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"

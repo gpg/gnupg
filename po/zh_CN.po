@@ -228,45 +228,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "从以下套接字创建流时失败： %s\n"
 
-msgid "Admin PIN"
-msgstr "管理员 PIN"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK"
-
-msgid "Reset Code"
-msgstr "重置码"
-
-msgid "Push ACK button on card/token."
-msgstr "按下卡片/令牌上的 ACK 按钮。"
-
-msgid "Use the reader's pinpad for input."
-msgstr "使用读卡器小键盘输入。"
-
-msgid "Repeat this Reset Code"
-msgstr "再次输入此重置码"
-
-msgid "Repeat this PUK"
-msgstr "再次输入此 PUK"
-
-msgid "Repeat this PIN"
-msgstr "再次输入此 PIN"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "重置码再次输入时与首次输入不符；请重试"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK 再次输入时与首次输入不符；请重试"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN 再次输入时与首次输入不符；请重试"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "请输入 PIN%s%s%s 以解锁这张卡"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "写入管道时出现错误：%s\n"
@@ -6369,6 +6330,13 @@ msgstr ""
 "语法：kbxutil [选项] [文件]\n"
 "列出、导出或导入钥匙箱数据\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "密钥"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6550,6 +6518,14 @@ msgid_plural ""
 "%d Admin PIN attempts remaining before card is permanently locked\n"
 msgstr[0] "在卡片被永久锁定之前剩余 %d 次管理员 PIN 尝试\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "CHV%d 的 PIN 太短；最小长度为 %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "验证 CHV%d 失败：%s\n"
+
 msgid "||Please unlock the card"
 msgstr "||请解锁卡片"
 
@@ -6561,17 +6537,19 @@ msgstr "使用默认 PIN 作为 %s\n"
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr "使用默认 PIN 作为 %s 失败：%s - 禁用进一步的默认使用\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "CHV%d 的 PIN 太短；最小长度为 %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "验证 CHV%d 失败：%s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "PIN 回调返回错误：%s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "未配置到管理员命令的访问\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "PIN 回调返回错误：%s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||请输入 PIN"
@@ -8418,6 +8396,11 @@ msgstr "计算‘%s’的  OCSP 请求的散列时失败：%s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "并非由一个默认的 OCSP 签名者的证书签名"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "检查 CRL 签署者证书的有效性时出现错误：%s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "分配列表项时失败：%s\n"
@@ -8837,6 +8820,43 @@ msgstr "Yubikey 管理命令"
 
 msgid "manage the command history"
 msgstr "管理命令历史记录"
+
+#~ msgid "Admin PIN"
+#~ msgstr "管理员 PIN"
+
+#~ msgid "PUK"
+#~ msgstr "PUK"
+
+#~ msgid "Reset Code"
+#~ msgstr "重置码"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "按下卡片/令牌上的 ACK 按钮。"
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "使用读卡器小键盘输入。"
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "再次输入此重置码"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "再次输入此 PUK"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "再次输入此 PIN"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "重置码再次输入时与首次输入不符；请重试"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK 再次输入时与首次输入不符；请重试"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN 再次输入时与首次输入不符；请重试"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "请输入 PIN%s%s%s 以解锁这张卡"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"
