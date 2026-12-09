@@ -41,8 +41,21 @@
  */
 
 /* These constants are used but may not yet be defined in gcrypt.h.  */
-#if GCRYPT_VERSION_NUMBER < 0x010c05
+#if GCRYPT_VERSION_NUMBER < 0x010c05  /* < 1.12.5 */
 # define GCRY_PK_MLKEM 331  /* Actually this is an enum in gcrypt.h */
+/* Fix for missings constants in version < 1.12.3  */
+# ifndef GCRY_KEM_ECC_X448_ENCAPS_LEN
+#  define GCRY_KEM_ECC_X448_SECKEY_LEN    56
+#  define GCRY_KEM_ECC_X448_PUBKEY_LEN    56
+#  define GCRY_KEM_ECC_X448_ENCAPS_LEN    56
+#  define GCRY_KEM_ECC_X448_CIPHER_LEN    GCRY_KEM_ECC_X448_ENCAPS_LEN
+#  define GCRY_KEM_RAW_X448_SHARED_LEN    56
+#  define GCRY_KEM_DHKEM448_SECKEY_LEN    GCRY_KEM_ECC_X448_SECKEY_LEN
+#  define GCRY_KEM_DHKEM448_PUBKEY_LEN    GCRY_KEM_ECC_X448_PUBKEY_LEN
+#  define GCRY_KEM_DHKEM448_ENCAPS_LEN    GCRY_KEM_ECC_X448_ENCAPS_LEN
+#  define GCRY_KEM_DHKEM448_CIPHER_LEN    GCRY_KEM_DHKEM448_ENCAPS_LEN
+#  define GCRY_KEM_DHKEM448_SHARED_LEN    56
+# endif
 #endif
 
 
