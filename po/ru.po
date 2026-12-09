@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GnuPG 2.5.24\n"
 "Report-Msgid-Bugs-To: translations@gnupg.org\n"
-"PO-Revision-Date: 2026-12-04 17:41+0100\n"
+"PO-Revision-Date: 2026-12-09 17:09+0100\n"
 "Last-Translator: Ineiev <ineiev@gnu.org>\n"
 "Language-Team: Russian <gnupg-ru@gnupg.org>\n"
 "Language: ru\n"
@@ -4195,7 +4195,7 @@ msgstr "  (%d) Имеющийся ключ с карты%s\n"
 
 #, c-format
 msgid "  (%d) ECC and Kyber%s\n"
-msgstr "   (%d) ECC и Kyber\n"
+msgstr "   (%d) ECC и Kyber%s\n"
 
 #, c-format
 msgid "  (%d) Kyber (encrypt only)%s\n"
@@ -7547,7 +7547,7 @@ msgstr "невозможно подписать с помощью '%s': %s\n"
 
 #, c-format
 msgid "can't open outputfile: %s\n"
-msgstr "не могу открыть выходной файл %d: %s\n"
+msgstr "не могу открыть выходной файл: %s\n"
 
 #, c-format
 msgid "invalid command (there is no implicit command)\n"
@@ -8676,13 +8676,6 @@ msgstr "сбой получения хеша ответа OCSP для '%s': %s\n
 #, c-format
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "не подписано основным сертификатом подписывающего OCSP"
-
-#, fuzzy, c-format
-#| msgid "error checking validity of CRL issuer certificate: %s\n"
-msgid "error checking validity of OCSP responder certificate: %s\n"
-msgstr ""
-"ошибка проверки достоверности сертификата издателя списка отозванных "
-"сертификатов: %s\n"
 
 #, c-format
 #| msgid "error checking validity of CRL issuer certificate: %s\n"
