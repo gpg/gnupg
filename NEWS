@@ -1,4 +1,4 @@
-Noteworthy changes in version 2.5.25 (unreleased)
+Noteworthy changes in version 2.5.25 (2026-12-09)
 -------------------------------------------------
 
  * New and extended features:
@@ -24,6 +24,12 @@ Noteworthy changes in version 2.5.25 (unreleased)
 
    - gpgsm: New option --passphrase.  [rGb5ef6ecb75]
 
+   - gpg: Allow Kyber key generation with the transient-key flag.
+     [rGb0b3d1de6e]
+
+   - gpg: Enable protection for the Kyber part of a composite key.
+     [T8599]
+
    - agent: New option --ignore-passphrase-constraints.  [rGe1ecf73d5d]
 
    - agent: Use CONFIRM --focus=ok command for SSH, card, and other
@@ -36,6 +42,9 @@ Noteworthy changes in version 2.5.25 (unreleased)
    - scd: Support Ed25519 and X25519 keys for PIV cards.
      [rG9c4a7a27ef,rG7582dd6550]
 
+   - scd: Show the holder and the key of a PIV card in the PIN prompt.
+     [rG52c687ba11]
+
    - tpm2d: Add GETINFO command to support concurrent requests.
      [T8470]
 
@@ -47,9 +56,12 @@ Noteworthy changes in version 2.5.25 (unreleased)
    - gpg: Fix import of unprotected ECDH keys.  [T8469]
 
    - gpg: Fill the curve field of a --with-colons key listing also for
-     the RFC9980 algos.  [rG1ff3bd0394]
+     the RFC-9980 algos.  [rG1ff3bd0394]
 
    - gpg: Fix colon listing for ietf25 and ietf27 curves.  [T8521]
+
+   - gpg: Fix a memory leak in the error path of the reading code.
+     [T8581]
 
    - gpgv: Fix partial file handling.  [T8540]
 
@@ -57,6 +69,9 @@ Noteworthy changes in version 2.5.25 (unreleased)
 
    - gpgsm: Allow a certificate using ECDSA P-521 with SHA-384.
      [T8306]
+
+   - agent: Make protection of the Kyber part work again after the
+     introduction of the seed parameter.  [T8599]
 
    - scd: Fix pinpad handling for macOS.  [rG50680d54ea]
 
@@ -68,7 +83,14 @@ Noteworthy changes in version 2.5.25 (unreleased)
    - dirmngr: Fix a possible hang on parsing a malicious DNS name.
      [T8558]
 
+   - gpg-auth: Use the SSH names of NIST curves in SSH key blobs.
+     [rG66a4457001]
+
+
  * Other changes:
+
+   - gpg: Change the default 'pqc' algo from kyber768_bp256 to
+     kyber768_bp384.  [rG5a15b8e961]
 
    - gpg,gpgsm: Enable --pinentry-mode=loopback if --passphrase is
      used.  [rG53e207a15f]
@@ -90,8 +112,11 @@ Noteworthy changes in version 2.5.25 (unreleased)
    - scd: Support the PIV administration key of the Nitrokey 3.
      [rGab9c746e91]
 
+   - dirmngr: Use internal validate_chain for OCSP.  [rG6abd4abcb4]
+
    - gpgconf: Make gpg option --throw-keyids available.
      [rG19a52ebcff]
+
 
  Release-info: https://dev.gnupg.org/T8466
 
