@@ -1,17 +1,17 @@
-# Copyright (C) 2020 Free Software Foundation, Inc.
+# Copyright (C) 2026 Free Software Foundation, Inc.
 # This file is distributed under the same license as the GnuPG package.
 # Maxim Britov <maxim.britov@gmail.com>, 2006.
 #              !-- no such user (2011-01-11)
 # Thanks Pawel I. Shajdo <pshajdo@gmail.com>.
 # Thanks Cmecb for the inspiration.
-# Ineiev <ineiev@gnu.org>, 2014, 2015, 2016, 2017, 2018, 2019, 2020
+# Ineiev <ineiev@gnu.org>, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2026
 #
 # Designated-Translator: none
 msgid ""
 msgstr ""
-"Project-Id-Version: GnuPG 2.2.0\n"
+"Project-Id-Version: GnuPG 2.5.24\n"
 "Report-Msgid-Bugs-To: translations@gnupg.org\n"
-"PO-Revision-Date: 2020-07-20 17:41+0100\n"
+"PO-Revision-Date: 2026-12-04 17:41+0100\n"
 "Last-Translator: Ineiev <ineiev@gnu.org>\n"
 "Language-Team: Russian <gnupg-ru@gnupg.org>\n"
 "Language: ru\n"
@@ -59,12 +59,12 @@ msgid "|pinentry-tt|Hide passphrase"
 msgstr "|pinentry-tt|Скрывать фразу-пароль"
 
 msgid "Caps Lock is on"
-msgstr ""
+msgstr "Включен Caps Lock"
 
 #. TRANSLATORS: This string is displayed by Pinentry as the label
 #. for generating a passphrase.
 msgid "Suggest"
-msgstr ""
+msgstr "Предложить"
 
 #. TRANSLATORS: This string is a tooltip, shown by pinentry when
 #. hovering over the generate button.  Please use an appropriate
@@ -73,26 +73,20 @@ msgstr ""
 #. translate this entry, a default English text (see source)
 #. will be used.  The strcmp thingy is there to detect a
 #. non-translated string.
-#, fuzzy
-#| msgid "pinentry.qualitybar.tooltip"
 msgid "pinentry.genpin.tooltip"
-msgstr ""
-"Стойкость введенного выше текста. Проконсультируйтесь у администратора о "
-"критериях оценки стойкости."
+msgstr "Предложить случайную фразу-пароль."
 
 #. TRANSLATORS: This is a text shown by pinentry if the option
 #. for formatted passphrase is enabled.  The length is
 #. limited to about 900 characters.
 msgid "Note: The blanks are not part of the passphrase."
-msgstr ""
+msgstr "Замечание: пробелы во фразу-пароль не входят."
 
 #. TRANSLATORS: This is a text shown by pinentry as title of a dialog
 #. telling the user that the entered new passphrase does not satisfy
 #. the passphrase constraints.  Please keep it short.
-#, fuzzy
-#| msgid "Passphrase too long"
 msgid "Passphrase Not Allowed"
-msgstr "Слишком длинная фраза-пароль"
+msgstr "Недопустимая фраза-пароль"
 
 #. TRANSLATORS: This string is displayed by Pinentry as the label
 #. for the quality bar.
@@ -130,10 +124,8 @@ msgstr "Фраза-пароль:"
 msgid "does not match - try again"
 msgstr "не подходит - попробуйте еще раз"
 
-#, fuzzy
-#| msgid "Passphrase Entry"
 msgid "Passphrases match."
-msgstr "Ввод фраз-паролей"
+msgstr "Фразы-пароли совпадают."
 
 #. TRANSLATORS: The string is appended to an error message in
 #. the pinentry.  The %s is the actual error message, the
@@ -164,10 +156,10 @@ msgid "Bad Passphrase"
 msgstr "Неверная фраза-пароль"
 
 msgid "Note: Request from the web browser."
-msgstr ""
+msgstr "Замечание: Запрос от браузера."
 
 msgid "Note: Request from a remote site."
-msgstr ""
+msgstr "Замечание: Запрос с удаленного сайта."
 
 #, c-format
 msgid "error getting serial number of card: %s\n"
@@ -176,20 +168,18 @@ msgstr "ошибка получения серийного номера карт
 msgid "Please re-enter this passphrase"
 msgstr "Повторите фразу-пароль:"
 
-#, fuzzy, c-format
-#| msgid ""
-#| "Please enter the passphrase to protect the imported object within the "
-#| "GnuPG system."
+#, c-format
 msgid ""
 "Please enter the passphrase to protect the imported object within the %s "
 "system."
-msgstr ""
-"Введите фразу-пароль для защиты импортированных объектов в системе GnuPG."
+msgstr "Введите фразу-пароль для защиты импортированных объектов в системе %s."
 
 msgid ""
 "This key (or subkey) is not protected with a passphrase.  Please enter a new "
 "passphrase to export it."
 msgstr ""
+"Этот ключ (или подключ) не защищен фразой-паролем. Введите новую фразу-"
+"пароль, чтобы его экспортировать."
 
 #, c-format
 msgid "ssh keys greater than %d bits are not supported\n"
@@ -241,10 +231,9 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "сбой создания потока из сокета: %s\n"
 
-#, fuzzy, c-format
-#| msgid "error writing to %s: %s\n"
+#, c-format
 msgid "error writing to pipe: %s\n"
-msgstr "ошибка записи в %s: %s\n"
+msgstr "ошибка записи в конвейер: %s\n"
 
 msgid "Enter new passphrase"
 msgstr "Введите новую фразу-пароль"
@@ -305,10 +294,8 @@ msgstr "Введите фразу-пароль%0Aдля защиты новог�
 msgid "Please enter the new passphrase"
 msgstr "Введите новую фразу-пароль"
 
-#, fuzzy
-#| msgid "Options useful for debugging"
 msgid "Options used for startup"
-msgstr "Параметры, полезные для отладки"
+msgstr "Параметры, используемые для запуска"
 
 msgid "run in daemon mode (background)"
 msgstr "запуск в режиме демона (фоновый режим)"
@@ -349,10 +336,8 @@ msgstr "не использовать демон криптографическ�
 msgid "|PGM|use PGM as the SCdaemon program"
 msgstr "|PGM|использовать программу PGM как демон криптографических карт"
 
-#, fuzzy
-#| msgid "|PGM|use PGM as the SCdaemon program"
 msgid "|PGM|use PGM as the tpm2daemon program"
-msgstr "|PGM|использовать программу PGM как демон криптографических карт"
+msgstr "|PGM|использовать программу PGM как tpm2daemon"
 
 msgid "|NAME|accept some commands via NAME"
 msgstr "|NAME|принимать некоторые команды по NAME"
@@ -372,10 +357,8 @@ msgstr "|ALGO|использовать для отображения отпеч�
 msgid "enable putty support"
 msgstr "включить поддержку putty"
 
-#, fuzzy
-#| msgid "enable putty support"
 msgid "enable Win32-OpenSSH support"
-msgstr "включить поддержку putty"
+msgstr "включить поддержку Win32-OpenSSH"
 
 msgid "Options controlling the security"
 msgstr "Параметры, управляющие безопасностью"
@@ -425,22 +408,18 @@ msgstr "|N|считать фразу-пароль устаревшей чере�
 msgid "do not allow the reuse of old passphrases"
 msgstr "не разрешать повторное использование старых фраз-паролей"
 
-#, fuzzy
-#| msgid "Options controlling the security"
 msgid "Options controlling the PIN-Entry"
-msgstr "Параметры, управляющие безопасностью"
+msgstr "Параметры, управляющие программой ввода паролей"
 
 msgid "never use the PIN-entry"
-msgstr ""
+msgstr "никонда не применять программу ввода паролей"
 
 msgid "disallow caller to override the pinentry"
 msgstr ""
 "не позволять вызывающей программе замещать собой программу ввода пароля"
 
-#, fuzzy
-#| msgid "do not grab keyboard and mouse"
 msgid "let PIN-Entry grab keyboard and mouse"
-msgstr "не захватывать клавиатуру и мышь"
+msgstr "позволить программе ввода паролей захватывать клавиатуру и мышь"
 
 msgid "|PGM|use PGM as the PIN-Entry program"
 msgstr "|PGM|использовать программу PGM для ввода паролей"
@@ -497,16 +476,15 @@ msgstr "слишком длинное имя сокета '%s'\n"
 
 #, c-format
 msgid "trying to steal socket from running %s\n"
-msgstr ""
+msgstr "попытка отнять сокет у работающего %s\n"
 
 #, c-format
 msgid "a gpg-agent is already running - not starting a new one\n"
 msgstr "агент gpg уже запущен - еще один, новый, запущен не будет\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: removed multiple subkey binding\n"
+#, c-format
 msgid "socket file removed - retrying binding\n"
-msgstr "ключ %s: удалена многократная связь подключей\n"
+msgstr "файл сокета удален - пытаюсь связать снова\n"
 
 #, c-format
 msgid "error getting nonce for the socket\n"
@@ -735,22 +713,16 @@ msgstr "Сменить фразу-пароль"
 msgid "I'll change it later"
 msgstr "Сменю позже"
 
-#, fuzzy, c-format
-#| msgid "receiving line failed: %s\n"
+#, c-format
 msgid "Unprotecting key failed: %s\n"
-msgstr "сбой получения строки: %s\n"
+msgstr "Сбой незащищенного ключа: %s\n"
 
 msgid "Please insert the card with serial number"
 msgstr "Вставьте карту с серийным номером"
 
-#, fuzzy, c-format
-#| msgid ""
-#| "An ssh process requested the use of key%%0A  %s%%0A  (%s)%%0ADo you want "
-#| "to allow this?"
+#, c-format
 msgid "Requested the use of key%%0A  %s%%0A  %s%%0ADo you want to allow this?"
-msgstr ""
-"Процесс ssh запросил доступ к ключу%%0A  %s%%0A  (%s)%%0AВы хотите это "
-"позволить?"
+msgstr "Запрошен доступ к ключу%%0A  %s%%0A  %s%%0AВы хотите это позволить?"
 
 #, c-format
 msgid ""
@@ -765,7 +737,7 @@ msgid ""
 "Warning: This key is also listed for use with SSH!\n"
 "Deleting the key might remove your ability to access remote machines."
 msgstr ""
-"Внимание: этот ключ также находится в списке для применения с SSH!\n"
+"Внимание: Этот ключ также находится в списке для применения с SSH!\n"
 "Удаление его может лишить Вас возможности доступа к удаленным машинам."
 
 #, c-format
@@ -895,43 +867,35 @@ msgstr "Внимание: параметр \"%s%s\" устарел - он игн
 msgid "unknown debug flag '%s' ignored\n"
 msgstr "неизвестный отладочный флаг '%s' игнорируется\n"
 
-#, fuzzy, c-format
-#| msgid "waiting for the %s to come up ... (%ds)\n"
+#, c-format
 msgid "waiting for the dirmngr to come up ... (%ds)\n"
-msgstr "ожидаю подключения %s ... (%iс)\n"
+msgstr "ожидаю подключения dirmngr ... (%iс)\n"
 
-#, fuzzy, c-format
-#| msgid "waiting for the %s to come up ... (%ds)\n"
+#, c-format
 msgid "waiting for the keyboxd to come up ... (%ds)\n"
-msgstr "ожидаю подключения %s ... (%iс)\n"
+msgstr "ожидаю подключения keyboxd ... (%iс)\n"
 
-#, fuzzy, c-format
-#| msgid "waiting for the %s to come up ... (%ds)\n"
+#, c-format
 msgid "waiting for the agent to come up ... (%ds)\n"
-msgstr "ожидаю подключения %s ... (%iс)\n"
+msgstr "ожидаю подключения агента ... (%iс)\n"
 
-#, fuzzy, c-format
-#| msgid "connection to %s established\n"
+#, c-format
 msgid "connection to the dirmngr established\n"
-msgstr "соединение с %s установлено\n"
+msgstr "соединение с dirmngr установлено\n"
 
-#, fuzzy, c-format
-#| msgid "connection to %s established\n"
+#, c-format
 msgid "connection to the keyboxd established\n"
-msgstr "соединение с %s установлено\n"
+msgstr "соединение с keyboxd установлено\n"
 
-#, fuzzy, c-format
-#| msgid "connection to %s established\n"
+#, c-format
 msgid "connection to the agent established\n"
-msgstr "соединение с %s установлено\n"
+msgstr "соединение с агентом установлено\n"
 
-#, fuzzy, c-format
-#| msgid "no running Dirmngr - starting '%s'\n"
+#, c-format
 msgid "no running %s - starting '%s'\n"
-msgstr "Dirmngr не выполняется - запуск '%s'\n"
+msgstr "%s не выполняется - запуск '%s'\n"
 
-#, fuzzy, c-format
-#| msgid "connection to agent is in restricted mode\n"
+#, c-format
 msgid "connection to the agent is in restricted mode\n"
 msgstr "соединение с агентом в ограниченном режиме\n"
 
@@ -1110,19 +1074,19 @@ msgstr "недопустимый символ radix64 %02x пропущен\n"
 
 #, c-format
 msgid "Sorry, we are in batchmode - can't get input\n"
-msgstr ""
+msgstr "Мы в пакетном режиме - ввести данные невозможно\n"
 
 #, c-format
 msgid "Sorry, no terminal at all requested - can't get input\n"
-msgstr ""
+msgstr "Терминал не затребован - ввести данные невозможно\n"
 
 #, c-format
 msgid "too many errors; giving up\n"
-msgstr ""
+msgstr "слишком много ошибок; прекращаю дальнейшие попытки\n"
 
 #, c-format
 msgid "Control-D detected\n"
-msgstr ""
+msgstr "Обнаружен Control-D\n"
 
 #, c-format
 msgid "conversion from '%s' to '%s' not available\n"
@@ -1297,10 +1261,9 @@ msgstr "Введите фразу-пароль:"
 msgid "%s is not compliant with %s mode\n"
 msgstr "%s не совместим с режимом %s\n"
 
-#, fuzzy, c-format
-#| msgid "error reading from %s: %s\n"
+#, c-format
 msgid "error from TPM: %s\n"
-msgstr "ошибка чтения из %s: %s\n"
+msgstr "ошибка из TPM: %s\n"
 
 #, c-format
 msgid "problem with the agent: %s\n"
@@ -1310,10 +1273,11 @@ msgstr "проблема с агентом: %s\n"
 msgid "no dirmngr running in this session\n"
 msgstr "в этом сеансе dirmngr не работает\n"
 
-#, fuzzy, c-format
-#| msgid "keyserver option \"%s\" may not be used in %s mode\n"
+#, c-format
 msgid "keyserver option \"honor-keyserver-url\" may not be used in Tor mode\n"
-msgstr "параметр сервера ключей \"%s\" нельзя использовать в режиме %s\n"
+msgstr ""
+"параметр сервера ключей \"honor-keyserver-url\" нельзя использовать в режиме "
+"Tor\n"
 
 msgid "WKD uses a cached result"
 msgstr "WKD пользуется сохраненным результатом"
@@ -1380,7 +1344,7 @@ msgstr "требуется"
 
 #, c-format
 msgid "Please try command \"%s\" if the listing does not look correct\n"
-msgstr ""
+msgstr "Если список выглядит неверным, попробуйте ввести команду \"%s\"\n"
 
 #, c-format
 msgid ""
@@ -1466,20 +1430,16 @@ msgstr "ошибка при считывании информации ключа
 msgid "Replace existing key? (y/N) "
 msgstr "Заменить существующий ключ? (y/N) "
 
-#, fuzzy
-#| msgid ""
-#| "Note: There is no guarantee that the card supports the requested size.\n"
-#| "      If the key generation does not succeed, please check the\n"
-#| "      documentation of your card to see what sizes are allowed.\n"
 msgid ""
 "Note: There is no guarantee that the card supports the requested\n"
 "      key type or size.  If the key generation does not succeed,\n"
 "      please check the documentation of your card to see which\n"
 "      key types and sizes are supported.\n"
 msgstr ""
-"Замечание: Нет никакой гарантии, что карта поддерживает запрошенный размер.\n"
-"           Если создать ключ не удастся, сверьтесь с документацией\n"
-"           на карту и выясните, какие размеры допустимы.\n"
+"Замечание: Нет никакой гарантии, что карта поддерживает запрошенный\n"
+"    тип ключа или размер. Если создать ключ не удастся, сверьтесь\n"
+"    с документацией на карту и выясните, какие типы и размеры размеры\n"
+"    допустимы.\n"
 
 #, c-format
 msgid "What keysize do you want? (%u) "
@@ -1582,10 +1542,9 @@ msgstr "Подтвердите сброс к заводским установк
 msgid "error for setup KDF: %s\n"
 msgstr "ошибка при настройке KDF: %s\n"
 
-#, fuzzy, c-format
-#| msgid "error for setup KDF: %s\n"
+#, c-format
 msgid "error for setup UIF: %s\n"
-msgstr "ошибка при настройке KDF: %s\n"
+msgstr "ошибка при настройке UIF: %s\n"
 
 msgid "quit this menu"
 msgstr "выйти из этого меню"
@@ -1638,21 +1597,17 @@ msgstr "разблокировать PIN с помощью кода сброса
 msgid "destroy all keys and data"
 msgstr "уничтожить все ключи и данные"
 
-#, fuzzy
-#| msgid "setup KDF for PIN authentication"
 msgid "setup KDF for PIN authentication (on/single/off)"
-msgstr "настроить KDF для проверки по PIN"
+msgstr "настроить KDF для проверки по PIN (вкл/однажды/выкл)"
 
 msgid "change the key attribute"
 msgstr "изменить атрибут ключа"
 
-#, fuzzy
-#| msgid "change the ownertrust"
 msgid "change the User Interaction Flag"
-msgstr "изменить уровень доверия владельцу"
+msgstr "изменить признак взаимодействия с пользователем"
 
 msgid "switch to the OpenPGP app"
-msgstr ""
+msgstr "переключиться на приложение OpenPGP"
 
 msgid "gpg/card> "
 msgstr "gpg/card> "
@@ -1670,15 +1625,12 @@ msgstr "Команды администрирования не разрешен�
 msgid "Invalid command  (try \"help\")\n"
 msgstr "Недопустимая команда (список команд: \"help\")\n"
 
-#, fuzzy, c-format
-#| msgid "key operation not possible: %s\n"
+#, c-format
 msgid "modifying the recipients is not possible: %s\n"
-msgstr "операция с ключом невозможна: %s\n"
+msgstr "изменение получателей невозможно: %s\n"
 
-#, fuzzy
-#| msgid "decryption failed: %s\n"
 msgid "decryption failed"
-msgstr "сбой расшифровки: %s\n"
+msgstr "сбой расшифрования"
 
 #, c-format
 msgid "--output doesn't work for this command\n"
@@ -1759,10 +1711,9 @@ msgstr "имеется секретный ключ для открытого к�
 msgid "use option \"--delete-secret-keys\" to delete it first.\n"
 msgstr "сначала удалите его командой \"--delete-secret-keys\".\n"
 
-#, fuzzy, c-format
-#| msgid "%s/%s encrypted for: \"%s\"\n"
+#, c-format
 msgid "%s/%s.%s encrypted for: \"%s\"\n"
-msgstr "%s/%s зашифровано для пользователя \"%s\"\n"
+msgstr "%s/%s.%s зашифровано для пользователя \"%s\"\n"
 
 #, c-format
 msgid ""
@@ -1771,14 +1722,15 @@ msgstr ""
 "Внимание: принудительное использование симметричного шифра %s (%d)\n"
 "          нарушает предпочтения получателя\n"
 
-#, fuzzy, c-format
-#| msgid "cipher algorithm '%s' may not be used in %s mode\n"
+#, c-format
 msgid "cipher algorithm '%s' may not be used for encryption\n"
-msgstr "алгоритм шифрования '%s' нельзя использовать в режиме %s\n"
+msgstr ""
+"алгоритм шифрования '%s' нельзя использовать для шифрования с открытым "
+"ключом\n"
 
 #, c-format
 msgid "(use option \"%s\" to override)\n"
-msgstr ""
+msgstr "(для отмены примените параметр \"%s\")\n"
 
 #, c-format
 msgid "cipher algorithm '%s' may not be used in %s mode\n"
@@ -1792,15 +1744,13 @@ msgstr "Внимание: ключ %s не подходит для шифров�
 msgid "error creating passphrase: %s\n"
 msgstr "ошибка при создании фразы-пароля: %s\n"
 
-#, fuzzy, c-format
-#| msgid "can't use a symmetric ESK packet due to the S2K mode\n"
+#, c-format
 msgid "can't use a SKESK packet due to the S2K mode\n"
-msgstr "не могу использовать симметричный пакет ESK из-за режима S2K\n"
+msgstr "не могу использовать пакет SKESK из-за режима S2K\n"
 
-#, fuzzy, c-format
-#| msgid "using cipher %s\n"
+#, c-format
 msgid "using cipher %s.%s\n"
-msgstr "используется симметричный шифр %s\n"
+msgstr "используется симметричный шифр %s.%s\n"
 
 #, c-format
 msgid "WARNING: '%s' is an empty file\n"
@@ -1818,10 +1768,9 @@ msgstr "хеш-функцию '%s' нельзя использовать в ре
 msgid "reading from '%s'\n"
 msgstr "чтение из '%s'\n"
 
-#, fuzzy, c-format
-#| msgid "problem handling encrypted packet\n"
+#, c-format
 msgid "Note: Using the %s encryption packet\n"
-msgstr "проблема обработки зашифрованного пакета\n"
+msgstr "Замечание: используется пакет шифрования %s\n"
 
 #, c-format
 msgid ""
@@ -1829,22 +1778,19 @@ msgid ""
 "preferences\n"
 msgstr "Внимание: сжатие алгоритмом %s (%d) нарушает предпочтения получателя\n"
 
-#, fuzzy, c-format
-#| msgid "Number of recipients"
+#, c-format
 msgid "number of removed recipients: %u\n"
-msgstr "Количество получателей"
+msgstr "удалено получателей: %u\n"
 
 #, c-format
 msgid "option '%s' may not be used in %s mode\n"
 msgstr "параметр '%s' нельзя использовать в режиме %s\n"
 
-#, fuzzy, c-format
-#| msgid "can't encrypt to '%s'\n"
+#, c-format
 msgid "already encrypted to %08lX\n"
-msgstr "не могу зашифровать для '%s'\n"
+msgstr "уже зашифровано для %08lX\n"
 
-#, fuzzy, c-format
-#| msgid "%s encrypted data\n"
+#, c-format
 msgid "%s encrypted data\n"
 msgstr "данные зашифрованы алгоритмом %s\n"
 
@@ -1879,18 +1825,14 @@ msgstr "удалить при экспорте непригодные части
 msgid "remove as much as possible from key during export"
 msgstr "при экспорте удалить из ключа как можно больше"
 
-#, fuzzy
-#| msgid "generate a revocation certificate"
 msgid "export only revocation certificates"
-msgstr "создать сертификат отзыва"
+msgstr "экспортировать только сертификаты отзыва"
 
 msgid "use the GnuPG key backup format"
 msgstr "пользоваться архивным форматом ключей GnuPG"
 
-#, fuzzy
-#| msgid "exporting secret keys not allowed\n"
 msgid "export secret keys using the GnuPG format"
-msgstr "экспорт секретных ключей не разрешен\n"
+msgstr "экспортировать секретные ключи в формате GnuPG"
 
 msgid " - skipped"
 msgstr " - пропущено"
@@ -2037,15 +1979,11 @@ msgstr "быстро подписать ключ"
 msgid "quickly sign a key locally"
 msgstr "быстро подписать ключ локально"
 
-#, fuzzy
-#| msgid "sign selected user IDs with a trust signature"
 msgid "quickly sign a key with a trust signature"
-msgstr "подписать выбранные идентификаторы пользователя подписью доверия"
+msgstr "быстро подписать ключ подписью доверия"
 
-#, fuzzy
-#| msgid "quickly revoke a user-id"
 msgid "quickly revoke a key signature"
-msgstr "быстро отозвать идентификатор пользователя"
+msgstr "быстро отозвать подпись на ключе"
 
 msgid "sign a key"
 msgstr "подписать ключ"
@@ -2116,15 +2054,11 @@ msgstr "не делать никаких изменений"
 msgid "prompt before overwriting"
 msgstr "спросить перед перезаписью"
 
-#, fuzzy
-#| msgid "Options controlling the security"
 msgid "Options controlling the input"
-msgstr "Параметры, управляющие безопасностью"
+msgstr "Параметры, управляющие вводом"
 
-#, fuzzy
-#| msgid "Options controlling the diagnostic output"
 msgid "Options controlling the output"
-msgstr "Параметры, управляющие выводом диагностики"
+msgstr "Параметры, управляющие выводом"
 
 msgid "create ascii armored output"
 msgstr "вывод в текстовом формате"
@@ -2135,10 +2069,8 @@ msgstr "|FILE|выводить данные в файл FILE"
 msgid "|N|set compress level to N (0 disables)"
 msgstr "|N|установить уровень сжатия N (0 - без сжатия)"
 
-#, fuzzy
-#| msgid "Options controlling the interactivity and enforcement"
 msgid "Options controlling key import and export"
-msgstr "Параметры, управляющие интерактивностью и принудительными действиями"
+msgstr "Параметры, управляющие импортом и экспортом ключей"
 
 msgid "|MECHANISMS|use MECHANISMS to locate keys by mail address"
 msgstr ""
@@ -2154,15 +2086,11 @@ msgstr "вносить открытый ключ в подписи"
 msgid "disable all access to the dirmngr"
 msgstr "полностью запретить доступ к dirmngr"
 
-#, fuzzy
-#| msgid "Options controlling the configuration"
 msgid "Options controlling key listings"
-msgstr "Параметры, управляющие настройками"
+msgstr "Параметры, управляющие выводом списков ключей"
 
-#, fuzzy
-#| msgid "list secret keys"
 msgid "Options to specify keys"
-msgstr "вывести список секретных ключей"
+msgstr "Параметры для указания ключей"
 
 msgid "|USER-ID|encrypt for USER-ID"
 msgstr "|USER-ID|зашифровать для пользователя USER-ID"
@@ -2171,10 +2099,10 @@ msgid "|USER-ID|use USER-ID to sign or decrypt"
 msgstr "|USER-ID|использовать ключ USER-ID для подписи и расшифровки"
 
 msgid "Options for unattended use"
-msgstr ""
+msgstr "Параметры для применения в отсутствие пользователя"
 
 msgid "Other options"
-msgstr ""
+msgstr "Другие параметры"
 
 msgid ""
 "@\n"
@@ -2342,10 +2270,8 @@ msgstr ""
 msgid "show revoked and expired subkeys in key listings"
 msgstr "показывать в списке ключей отозванные и просроченные подключи"
 
-#, fuzzy
-#| msgid "show expiration dates during signature listings"
 msgid "show signatures with invalid algorithms during signature listings"
-msgstr "показывать в списке подписей сроки действия"
+msgstr "показывать в списке подписей подписи с неверными алгоритмами"
 
 msgid "show the keyring name in key listings"
 msgstr "показывать в списке ключей название таблицы ключей"
@@ -2353,20 +2279,14 @@ msgstr "показывать в списке ключей название та�
 msgid "show expiration dates during signature listings"
 msgstr "показывать в списке подписей сроки действия"
 
-#, fuzzy
-#| msgid "list preferences (expert)"
 msgid "show preferences"
-msgstr "список предпочтений (экспертам)"
+msgstr "показывать предпочтения"
 
-#, fuzzy
-#| msgid "change the ownertrust"
 msgid "show ownertrust"
-msgstr "изменить уровень доверия владельцу"
+msgstr "показывать уровень доверия владельцу"
 
-#, fuzzy
-#| msgid "Unknown critical signature notation: "
 msgid "show trust signature information"
-msgstr "Неизвестное критическое замечание к подписи: "
+msgstr "показывать информацию подписи доверия"
 
 #, c-format
 msgid "unknown TOFU policy '%s'\n"
@@ -2499,10 +2419,9 @@ msgstr "недопустимый список auto-key-locate\n"
 msgid "invalid argument for option \"%.50s\"\n"
 msgstr "недопустимый аргумент для параметра \"%.50s\"\n"
 
-#, fuzzy, c-format
-#| msgid "error parsing key specification '%s': %s\n"
+#, c-format
 msgid "error parsing value for option '%s': %s\n"
-msgstr "ошибка синтаксического анализа спецификации ключа '%s': %s\n"
+msgstr "ошибка синтаксического значения параметра '%s': %s\n"
 
 #, c-format
 msgid "WARNING: program may create a core file!\n"
@@ -2584,10 +2503,9 @@ msgstr "недопустимые личные предпочтения хеш-ф
 msgid "invalid personal compress preferences\n"
 msgstr "недопустимые личные предпочтения алгоритмов сжатия\n"
 
-#, fuzzy, c-format
-#| msgid "keysize invalid; using %u bits\n"
+#, c-format
 msgid "chunk size invalid - using %d\n"
-msgstr "неверный размер ключа; использую %u бит\n"
+msgstr "неверный размер отрывка; использую %d\n"
 
 #, c-format
 msgid "%s does not yet work with %s\n"
@@ -2705,7 +2623,7 @@ msgid "|ALGO|reject signatures made with ALGO"
 msgstr "|ALGO|отвергать подписи, сделанные по данному алгоритму"
 
 msgid "|NAME|print the notation NAME to stdout"
-msgstr ""
+msgstr "|NAME|выводить замечание NAME в stdout"
 
 msgid "Usage: gpgv [options] [files] (-h for help)"
 msgstr "Вызов: gpgv [параметры] [файлы] (-h - подсказка)"
@@ -2736,18 +2654,14 @@ msgstr "не сбрасывать уровни доверия владельца
 msgid "do not update the trustdb after import"
 msgstr "не обновлять таблицу доверия после импорта"
 
-#, fuzzy
-#| msgid "enable putty support"
 msgid "enable bulk import mode"
-msgstr "включить поддержку putty"
+msgstr "включить режим массового импорта"
 
 msgid "show key during import"
 msgstr "показывать ключ во время импорта"
 
-#, fuzzy
-#| msgid "show key during import"
 msgid "show key but do not actually import"
-msgstr "показывать ключ во время импорта"
+msgstr "показывать ключ, но в действительности не импортировать"
 
 msgid "only accept updates to existing keys"
 msgstr "обновлять только существующие ключи"
@@ -2771,12 +2685,10 @@ msgid "repair keys on import"
 msgstr "исправлять ключи при импорте"
 
 msgid "update even unchanged keys"
-msgstr ""
+msgstr "обновлять даже ключи без изменений"
 
-#, fuzzy
-#| msgid "list secret keys"
 msgid "do not import secret keys"
-msgstr "вывести список секретных ключей"
+msgstr "не импортировать секретные ключи"
 
 #, c-format
 msgid "skipping block of type %d\n"
@@ -2862,10 +2774,9 @@ msgstr ""
 msgid "         \"%s\": preference for cipher algorithm %s\n"
 msgstr "         \"%s\": предпочитает шифр %s\n"
 
-#, fuzzy, c-format
-#| msgid "         \"%s\": preference for cipher algorithm %s\n"
+#, c-format
 msgid "         \"%s\": preference for AEAD algorithm %s\n"
-msgstr "         \"%s\": предпочитает шифр %s\n"
+msgstr "         \"%s\": предпочитает алгоритм AEAD %s\n"
 
 #, c-format
 msgid "         \"%s\": preference for digest algorithm %s\n"
@@ -2999,7 +2910,7 @@ msgstr "ключ %s: ошибка отправки в агент: %s\n"
 
 #, c-format
 msgid "key %s: card reference is overridden by key material\n"
-msgstr ""
+msgstr "Кюч %s: ссылка на карту переопределена материалом ключа\n"
 
 #. TRANSLATORS: For a smartcard, each private key on host has a
 #. * reference (stub) to a smartcard and actual private key data
@@ -3044,15 +2955,13 @@ msgstr "Идентификатор пользователя больше не д
 msgid "reason for revocation: "
 msgstr "причина отзыва: "
 
-#, fuzzy, c-format
-#| msgid "key %s: can't locate original keyblock: %s\n"
+#, c-format
 msgid "key %s: can't locate keyblock: %s\n"
-msgstr "ключ %s: оригинальный блок ключей не найден: %s\n"
+msgstr "ключ %s: не могу найти блок ключей: %s\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: can't read original keyblock: %s\n"
+#, c-format
 msgid "key %s: can't read keyblock: %s\n"
-msgstr "ключ %s: оригинальный блок ключей не читается: %s\n"
+msgstr "ключ %s: не могу прочесть блок ключей: %s\n"
 
 #, c-format
 msgid "key %s: no public key - can't apply revocation certificate\n"
@@ -3154,11 +3063,9 @@ msgid "key %s: duplicated user ID detected - merged\n"
 msgstr ""
 "ключ %s: обнаружено дублирование идентификатора пользователя - объединены\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: duplicated user ID detected - merged\n"
+#, c-format
 msgid "key %s: duplicated subkeys detected - merged\n"
-msgstr ""
-"ключ %s: обнаружено дублирование идентификатора пользователя - объединены\n"
+msgstr "ключ %s: обнаружено дублирование подключей - объединены\n"
 
 #, c-format
 msgid "WARNING: key %s may be revoked: fetching revocation key %s\n"
@@ -3513,7 +3420,7 @@ msgid "move a key to a smartcard"
 msgstr "переместить ключ на криптографическую карту"
 
 msgid "convert a key to TPM form using the local TPM"
-msgstr ""
+msgstr "преобразовать ключ в форму TPM с помощью локального TPM"
 
 msgid "move a backup key to a smartcard"
 msgstr "переместить архивный ключ на криптографическую карту"
@@ -3524,10 +3431,8 @@ msgstr "удалить выбранные подключи"
 msgid "add a revocation key"
 msgstr "добавить ключ отзыва"
 
-#, fuzzy
-#| msgid "Data decryption succeeded"
 msgid "add an additional decryption subkey"
-msgstr "Данные успешно расшифрованы"
+msgstr "добавить дополнительный подключ расшифрования"
 
 msgid "delete signatures from the selected user IDs"
 msgstr "удалить подписи с выбранных идентификаторов пользователя"
@@ -3595,12 +3500,11 @@ msgstr "Секретный ключ доступен.\n"
 msgid "Secret subkeys are available.\n"
 msgstr "Секретные подключи доступны.\n"
 
-#, fuzzy
-#| msgid "Note: Only the secret part of the shown subkey will be deleted.\n"
 msgid ""
 "Note: the local copy of the secret key will only be deleted with \"save\".\n"
 msgstr ""
-"Замечание: Будет удалена только секретная часть показанного подключа.\n"
+"Замечание: локальная копия секретного ключа будет удалена только по "
+"\"save\".\n"
 
 msgid "Need the secret key to do this.\n"
 msgstr "Для данного действия нужен секретный ключ.\n"
@@ -3657,10 +3561,9 @@ msgstr "Команде нужен аргумент-имя файла\n"
 msgid "Can't open '%s': %s\n"
 msgstr "Не могу открыть '%s': %s\n"
 
-#, fuzzy, c-format
-#| msgid "Error reading backup key from '%s': %s\n"
+#, c-format
 msgid "Error reading key from '%s': %s\n"
-msgstr "Ошибка чтения архивного ключа из '%s': %s\n"
+msgstr "Ошибка чтения ключа из '%s': %s\n"
 
 #. TRANSLATORS: Please take care: This is about
 #. moving the key and not about removing it.
@@ -3721,10 +3624,9 @@ msgstr "Сохранить изменения? (y/N) "
 msgid "Quit without saving? (y/N) "
 msgstr "Выйти без сохранения? (y/N) "
 
-#, fuzzy, c-format
-#| msgid "deleting secret %s failed: %s\n"
+#, c-format
 msgid "deleting copy of secret key failed: %s\n"
-msgstr "сбой при удалении секретного %s: %s\n"
+msgstr "сбой при удалении копии секретного ключа: %s\n"
 
 #, c-format
 msgid "Key not changed so no update needed.\n"
@@ -3742,10 +3644,9 @@ msgstr "сбой отзыва идентификатора пользовате�
 msgid "setting the primary user ID failed: %s\n"
 msgstr "сбой установки первичного идентификатора пользователя: %s\n"
 
-#, fuzzy, c-format
-#| msgid "checking the trust list failed: %s\n"
+#, c-format
 msgid "setting the ownertrust to '%s' failed: %s\n"
-msgstr "сбой проверки списка доверия: %s\n"
+msgstr "сбой установки уровня доверия владельцу '%s': %s\n"
 
 #, c-format
 msgid "\"%s\" is not a fingerprint\n"
@@ -3765,19 +3666,17 @@ msgstr "Нет подходящих идентификаторов пользо�
 msgid "Nothing to sign.\n"
 msgstr "Подписывать нечего.\n"
 
-#, fuzzy, c-format
-#| msgid "checking created signature failed: %s\n"
+#, c-format
 msgid "creating key signature failed: %s\n"
-msgstr "сбой проверки созданной подписи: %s\n"
+msgstr "сбой создания подписи ключа: %s\n"
 
 #, c-format
 msgid "Not signed by you.\n"
 msgstr "Вами не подписано.\n"
 
-#, fuzzy, c-format
-#| msgid "checking created signature failed: %s\n"
+#, c-format
 msgid "revoking the key signature failed: %s\n"
-msgstr "сбой проверки созданной подписи: %s\n"
+msgstr "сбой отзыва подписи ключа: %s\n"
 
 #, c-format
 msgid "'%s' is not a valid expiration time\n"
@@ -3880,10 +3779,9 @@ msgstr "Внимание: Срок действия Вашего подключ�
 msgid "You may want to change its expiration date too.\n"
 msgstr "Возможно, надо поменять также срок действия.\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: Your encryption subkey expires soon.\n"
+#, c-format
 msgid "WARNING: No valid encryption subkey left over.\n"
-msgstr "Внимание: Срок действия Вашего подключа для шифрования истекает.\n"
+msgstr "Внимание: Не осталось ни одного пригодного для шифрования подключа.\n"
 
 msgid ""
 "WARNING: This is a PGP2-style key.  Adding a photo ID may cause some "
@@ -3899,10 +3797,8 @@ msgstr "Вы уверены, что хотите добавить это? (y/N) 
 msgid "You may not add a photo ID to a PGP2-style key.\n"
 msgstr "Нельзя добавить фотоидентификатор в ключ типа PGP2.\n"
 
-#, fuzzy
-#| msgid "Such a user ID already exists on this key!\n"
 msgid "Such a user ID already exists on this key!"
-msgstr "Такой идентификатор пользователя на этом ключе уже есть!\n"
+msgstr "Такой идентификатор пользователя на этом ключе уже есть!"
 
 msgid "Delete this good signature? (y/N/q)"
 msgstr "Удалить данную действительную подпись? (y/N/q)"
@@ -3982,17 +3878,15 @@ msgid ""
 msgstr "Вы уверены, что хотите назначить данный ключ отзывающим? (y/N) "
 
 msgid "Enter the fingerprint of the additional decryption subkey: "
-msgstr ""
+msgstr "Введите отпечаток дополнительного подключа расшифрования: "
 
-#, fuzzy, c-format
-#| msgid "(unless you specify the key by fingerprint)\n"
+#, c-format
 msgid "Did you specify the fingerprint of a subkey?\n"
-msgstr "(если только ключ не задан отпечатком)\n"
+msgstr "Вы указали отпечаток подключа?\n"
 
-#, fuzzy, c-format
-#| msgid "Subkey %s is already revoked.\n"
+#, c-format
 msgid "key \"%s\" is already on this keyblock\n"
-msgstr "Подключ %s уже отозван.\n"
+msgstr "Подключ \"%s\" в этом блоке ключей уже есть.\n"
 
 msgid ""
 "Are you sure you want to change the expiration time for multiple subkeys? (y/"
@@ -4157,10 +4051,9 @@ msgstr "слишком много предпочтений хеш-функций
 msgid "too many compression preferences\n"
 msgstr "слишком много предпочтений методов сжатия\n"
 
-#, fuzzy, c-format
-#| msgid "too many cipher preferences\n"
+#, c-format
 msgid "too many AEAD preferences\n"
-msgstr "слишком много предпочтений шифров\n"
+msgstr "слишком много предпочтений AEAD\n"
 
 #, c-format
 msgid "invalid item '%s' in preference string\n"
@@ -4218,10 +4111,9 @@ msgstr "Удостоверить личность"
 msgid "SsEeAaQq"
 msgstr "11223300"
 
-#, fuzzy, c-format
-#| msgid "Possible actions for a %s key: "
+#, c-format
 msgid "Possible actions for this %s key: "
-msgstr "Возможные действия для ключа %s: "
+msgstr "Возможные действия для этого ключа %s: "
 
 msgid "Current allowed actions: "
 msgstr "Допустимы действия: "
@@ -4242,87 +4134,72 @@ msgstr "   (%c) Переключить возможность удостовер
 msgid "   (%c) Finished\n"
 msgstr "   (%c) Завершено\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) RSA and RSA (default)\n"
+#, c-format
 msgid "   (%d) RSA and RSA%s\n"
-msgstr "   (%d) RSA и RSA (по умолчанию)\n"
+msgstr "   (%d) RSA и RSA%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) DSA and Elgamal\n"
+#, c-format
 msgid "   (%d) DSA and Elgamal%s\n"
-msgstr "   (%d) DSA и Elgamal\n"
+msgstr "   (%d) DSA и Elgamal%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) DSA (sign only)\n"
+#, c-format
 msgid "   (%d) DSA (sign only)%s\n"
-msgstr "   (%d) DSA (только для подписи)\n"
+msgstr "   (%d) DSA (только для подписи)%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) RSA (sign only)\n"
+#, c-format
 msgid "   (%d) RSA (sign only)%s\n"
-msgstr "   (%d) RSA (только для подписи)\n"
+msgstr "   (%d) RSA (только для подписи)%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) Elgamal (encrypt only)\n"
+#, c-format
 msgid "   (%d) Elgamal (encrypt only)%s\n"
-msgstr "   (%d) Elgamal (только для шифрования)\n"
+msgstr "   (%d) Elgamal (только для шифрования)%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) RSA (encrypt only)\n"
+#, c-format
 msgid "   (%d) RSA (encrypt only)%s\n"
-msgstr "   (%d) RSA (только для шифрования)\n"
+msgstr "   (%d) RSA (только для шифрования)%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) DSA (set your own capabilities)\n"
+#, c-format
 msgid "   (%d) DSA (set your own capabilities)%s\n"
-msgstr "   (%d) DSA (задать возможности)\n"
+msgstr "   (%d) DSA (задать возможности)%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) RSA (set your own capabilities)\n"
+#, c-format
 msgid "   (%d) RSA (set your own capabilities)%s\n"
-msgstr "   (%d) RSA (задать возможности)\n"
+msgstr "   (%d) RSA (задать возможности)%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) sign, encrypt\n"
+#, c-format
 msgid "   (%d) ECC (sign and encrypt)%s\n"
-msgstr "   (%d) подпись, шифрование\n"
+msgstr "   (%d) ECC (подпись и шифрование)%s\n"
 
 msgid " *default*"
-msgstr ""
+msgstr " *по умолчанию*"
 
 #, c-format
 msgid "  (%d) ECC (sign only)\n"
 msgstr "  (%d) ECC (только для подписи)\n"
 
-#, fuzzy, c-format
-#| msgid "  (%d) ECC (set your own capabilities)\n"
+#, c-format
 msgid "  (%d) ECC (set your own capabilities)%s\n"
-msgstr "  (%d) ECC (задать возможности)\n"
+msgstr "  (%d) ECC (задать возможности)%s\n"
 
-#, fuzzy, c-format
-#| msgid "  (%d) ECC (encrypt only)\n"
+#, c-format
 msgid "  (%d) ECC (encrypt only)%s\n"
-msgstr "  (%d) ECC (только для шифрования)\n"
+msgstr "  (%d) ECC (только для шифрования)%s\n"
 
-#, fuzzy, c-format
-#| msgid "  (%d) Existing key\n"
+#, c-format
 msgid "  (%d) Existing key%s\n"
-msgstr "  (%d) Имеющийся ключ\n"
+msgstr "  (%d) Имеющийся ключ%s\n"
 
-#, fuzzy, c-format
-#| msgid "  (%d) Existing key from card\n"
+#, c-format
 msgid "  (%d) Existing key from card%s\n"
-msgstr "  (%d) Имеющийся на карте ключ\n"
+msgstr "  (%d) Имеющийся ключ с карты%s\n"
 
-#, fuzzy, c-format
-#| msgid "   (%d) ECC and ECC\n"
+#, c-format
 msgid "  (%d) ECC and Kyber%s\n"
-msgstr "   (%d) ECC и ECC\n"
+msgstr "   (%d) ECC и Kyber\n"
 
-#, fuzzy, c-format
-#| msgid "  (%d) ECC (encrypt only)\n"
+#, c-format
 msgid "  (%d) Kyber (encrypt only)%s\n"
-msgstr "  (%d) ECC (только для шифрования)\n"
+msgstr "  (%d) Kyber (только для шифрования)%s\n"
 
 msgid "Enter the keygrip: "
 msgstr "Введите код ключа:"
@@ -4364,10 +4241,9 @@ msgstr "Запрошенный размер ключа - %u бит\n"
 msgid "Please select which elliptic curve you want:\n"
 msgstr "Выберите эллиптическую кривую:\n"
 
-#, fuzzy, c-format
-#| msgid "Please select what kind of key you want:\n"
+#, c-format
 msgid "Please select the %s variant you want:\n"
-msgstr "Выберите тип ключа:\n"
+msgstr "Выберите нужный вам вариант вариант ключа %s:\n"
 
 msgid ""
 "Please specify how long the key should be valid.\n"
@@ -4547,7 +4423,7 @@ msgstr ""
 
 #, c-format
 msgid "WARNING: v4 is specified, but overridden by v5.\n"
-msgstr ""
+msgstr "Внимание: указано v4, но переопределено как v5.\n"
 
 #, c-format
 msgid "Key generation failed: %s\n"
@@ -4599,6 +4475,9 @@ msgid ""
 "         not properly written to the disk.  You may want to repeat the\n"
 "         entire operation or just create a new encryption key on the card.\n"
 msgstr ""
+"Внимание: Хотя ключ записан на карту, резервный файл не был записан\n"
+"    на диск должным образом. Возможно, имеет смысл повторить всю операцию\n"
+"    или создать только новый ключ шифрования на карте.\n"
 
 #, c-format
 msgid "writing public key to '%s'\n"
@@ -4622,10 +4501,9 @@ msgstr ""
 "Учтите, что данный ключ не может использоваться для шифрования. Можно\n"
 "воспользоваться командой \"--edit-key\" и создать подключ для этих целей.\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: This key has been revoked by its owner!\n"
+#, c-format
 msgid "Note: The key has been created with one or more ADSK!\n"
-msgstr "Внимание: Данный ключ отозван его владельцем!\n"
+msgstr "Замечание: Данный ключ создан с одним или более ADSK!\n"
 
 #, c-format
 msgid ""
@@ -4715,7 +4593,7 @@ msgid "revocation comment: "
 msgstr "пояснение к отзыву: "
 
 msgid "Revocable by: "
-msgstr ""
+msgstr "Может отозвать: "
 
 #, c-format
 msgid "error writing to stdout: %s\n"
@@ -4789,7 +4667,7 @@ msgid "honor the preferred keyserver URL set on the key"
 msgstr "учитывать набор URL предпочтительных серверов ключей для этого ключа"
 
 msgid "update a key before sending it"
-msgstr ""
+msgstr "обновлять ключ перед его отправкой"
 
 msgid "disabled"
 msgstr "отключен"
@@ -4805,10 +4683,9 @@ msgstr "недопустимый протокол сервера ключей (�
 msgid "\"%s\" not a key ID: skipping\n"
 msgstr "\"%s\" - не идентификатор ключа: пропущен\n"
 
-#, fuzzy, c-format
-#| msgid "\"%s\" is not a fingerprint\n"
+#, c-format
 msgid "\"%s\" not a fingerprint: skipping\n"
-msgstr "\"%s\" - не отпечаток\n"
+msgstr "\"%s\" - не отпечаток; пропускаю\n"
 
 #, c-format
 msgid "refreshing %d key from %s\n"
@@ -4839,7 +4716,7 @@ msgstr "не известно ни одного сервера ключей\n"
 
 #, c-format
 msgid "upload skipped due to non-LDAP keyserver\n"
-msgstr ""
+msgstr "отправка отменена, посколько сервер ключей - не LDAP\n"
 
 #, c-format
 msgid "skipped \"%s\": %s\n"
@@ -4861,20 +4738,17 @@ msgstr "Внимание: невозможно получить URI %s: %s\n"
 msgid "weird size for an encrypted session key (%d)\n"
 msgstr "странный размер зашифрованного сеансового ключа (%d)\n"
 
-#, fuzzy, c-format
-#| msgid "%s encrypted session key\n"
+#, c-format
 msgid "%s.%s encrypted session key\n"
-msgstr "сеансовый ключ зашифрован по %s\n"
+msgstr "сеансовый ключ зашифрован по %s.%s\n"
 
-#, fuzzy, c-format
-#| msgid "%s encrypted data\n"
+#, c-format
 msgid "%s.%s encrypted data\n"
-msgstr "данные зашифрованы алгоритмом %s\n"
+msgstr "данные зашифрованы алгоритмом %s.%s\n"
 
-#, fuzzy, c-format
-#| msgid "encrypted with unknown algorithm %d\n"
+#, c-format
 msgid "encrypted with unknown algorithm %d.%s\n"
-msgstr "зашифровано неизвестным алгоритмом %d\n"
+msgstr "зашифровано неизвестным алгоритмом %d.%s\n"
 
 #, c-format
 msgid "passphrase generated with unknown digest algorithm %d\n"
@@ -4884,10 +4758,9 @@ msgstr "фраза-пароль создана с незнакомой хеш-ф
 msgid "public key is %s\n"
 msgstr "открытый ключ - %s\n"
 
-#, fuzzy, c-format
-#| msgid "encrypted with %u-bit %s key, ID %s, created %s\n"
+#, c-format
 msgid "encrypted with %s key, ID %s, created %s\n"
-msgstr "зашифровано %u-битным ключом %s с идентификатором %s, созданным %s\n"
+msgstr "зашифровано ключом %s с идентификатором %s, созданным %s\n"
 
 #, c-format
 msgid "      \"%s\"\n"
@@ -4899,7 +4772,7 @@ msgstr "зашифровано ключом %s с идентификатором
 
 #, c-format
 msgid "WARNING: key is not quantum-resistant\n"
-msgstr ""
+msgstr "Внимание: ключ не стоек к квантовым вычислениям\n"
 
 #, c-format
 msgid "WARNING: multiple plaintexts seen\n"
@@ -4964,7 +4837,7 @@ msgstr "сбой расшифровки: %s\n"
 
 #, c-format
 msgid "operation forced to fail due to unfulfilled compliance rules\n"
-msgstr ""
+msgstr "операция принудительно отменена из-за нарушения правил\n"
 
 #, c-format
 msgid "Note: sender requested \"for-your-eyes-only\"\n"
@@ -5172,10 +5045,8 @@ msgstr "без сжатия|без|none"
 msgid "this message may not be usable by %s\n"
 msgstr "данное сообщение может быть непригодно для %s\n"
 
-#, fuzzy
-#| msgid "enable key"
 msgid "enabled"
-msgstr "подключить ключ"
+msgstr "подключен"
 
 #, c-format
 msgid "ambiguous option '%s'\n"
@@ -5193,10 +5064,9 @@ msgstr "Открытый ключ ECDSA бывает в кодировке SEC, 
 msgid "unknown weak digest '%s'\n"
 msgstr "неизвестный слабый хеш '%s'\n"
 
-#, fuzzy, c-format
-#| msgid "Note: old default options file '%s' ignored\n"
+#, c-format
 msgid "Note: partial file '%s' removed\n"
-msgstr "Замечание: старый основной файл параметров '%s' проигнорирован\n"
+msgstr "Замечание: частичный файл '%s' удален\n"
 
 #, c-format
 msgid "File '%s' exists. "
@@ -5238,10 +5108,8 @@ msgstr "Неизвестное критическое замечание к по
 msgid "subpacket of type %d has critical bit set\n"
 msgstr "в подпакете типа %d установлен критический бит\n"
 
-#, fuzzy
-#| msgid "Please enter the new passphrase"
 msgid "Please enter the passphrase for decryption."
-msgstr "Введите новую фразу-пароль"
+msgstr "Введите фразу-пароль для расшифрования."
 
 msgid "Enter passphrase\n"
 msgstr "Введите фразу-пароль\n"
@@ -5272,10 +5140,8 @@ msgstr "Вы действительно хотите навсегда удали
 msgid "Do you really want to permanently delete the OpenPGP secret key:"
 msgstr "Вы действительно хотите навсегда удалить секретный ключ OpenPGP:"
 
-#, fuzzy
-#| msgid "Please enter the passphrase to export the OpenPGP secret key:"
 msgid "Please enter the passphrase to export the secret key with keygrip:"
-msgstr "Введите фразу-пароль для экспорта секретного ключа OpenPGP:"
+msgstr "Введите фразу-пароль для экспорта секретного ключа с кодом:"
 
 #, c-format
 msgid ""
@@ -5480,25 +5346,24 @@ msgstr "Внимание: Использование недоверенного 
 msgid "WARNING: this key might be revoked (revocation key not present)\n"
 msgstr "Внимание: возможно, данный ключ отозван (ключ отзыва отсутствует)\n"
 
-#, fuzzy, c-format
-#| msgid "user ID: \"%s\"\n"
+#, c-format
 msgid "checking User ID \"%s\"\n"
-msgstr "Идентификатор пользователя: \"%s\"\n"
+msgstr "проверка идентификатора пользователя: \"%s\"\n"
 
-#, fuzzy, c-format
-#| msgid "option '%s' given, but option '%s' not given\n"
+#, c-format
 msgid "option %s given but issuer \"%s\" does not match\n"
-msgstr "задан параметр '%s', но параметр '%s' не задан\n"
+msgstr "задан параметр '%s', но издатель \"%s\" не совпадает\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: doesn't match our copy\n"
+#, c-format
 msgid "issuer \"%s\" does not match any User ID\n"
-msgstr "ключ %s: не совпадает с нашей копией\n"
+msgstr ""
+"издатель \"%s\": не совпадает ни с каким идентификатором пользователя\n"
 
-#, fuzzy, c-format
-#| msgid "option '%s' given, but option '%s' not given\n"
+#, c-format
 msgid "option %s given but no matching User ID found\n"
-msgstr "задан параметр '%s', но параметр '%s' не задан\n"
+msgstr ""
+"задан параметр '%s', но соответствующий идентификатор пользователя не "
+"найден\n"
 
 #, c-format
 msgid "WARNING: This key has been revoked by its designated revoker!\n"
@@ -5524,10 +5389,11 @@ msgstr "Замечание: Данный ключ отключен.\n"
 msgid "Note: This key has expired!\n"
 msgstr "Замечание: Данный ключ просрочен!\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: This key is not certified with a trusted signature!\n"
+#, c-format
 msgid "WARNING: The key's User ID is not certified with a trusted signature!\n"
-msgstr "Внимание: Данный ключ не заверен доверенной подписью!\n"
+msgstr ""
+"Внимание: Идентификатор пользователя данного ключа не заверен доверенной "
+"подписью!\n"
 
 #, c-format
 msgid "WARNING: This key is not certified with a trusted signature!\n"
@@ -5546,14 +5412,13 @@ msgstr "Внимание: НЕТ ДОВЕРИЯ данному ключу!\n"
 msgid "         The signature is probably a FORGERY.\n"
 msgstr "          Возможно, что подпись ПОДДЕЛАНА.\n"
 
-#, fuzzy, c-format
-#| msgid ""
-#| "WARNING: This key is not certified with sufficiently trusted signatures!\n"
+#, c-format
 msgid ""
 "WARNING: The key's User ID is not certified with sufficiently trusted "
 "signatures!\n"
 msgstr ""
-"Внимание: Этот ключ не заверен достаточным количеством доверенных подписей!\n"
+"Внимание: Идентификатор пользователя этого ключа не заверен достаточно "
+"доверенными подписями!\n"
 
 #, c-format
 msgid ""
@@ -5666,19 +5531,18 @@ msgstr "ключ %s не пригоден для расшифрования в �
 msgid "anonymous recipient; trying secret key %s ...\n"
 msgstr "анонимный получатель; пробую секретный ключ %s ...\n"
 
-#, fuzzy, c-format
-#| msgid "key %s is not suitable for decryption in %s mode\n"
+#, c-format
 msgid "used key is not marked for encryption use.\n"
-msgstr "ключ %s не пригоден для расшифрования в режиме %s\n"
+msgstr "используемый ключ не помечен для применения в режиме шифрования.\n"
 
 #, c-format
 msgid "okay, we are the anonymous recipient.\n"
 msgstr "отлично, мы - анонимный получатель.\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: signing subkey %s is not cross-certified\n"
+#, c-format
 msgid "WARNING: session key is not quantum-resistant\n"
-msgstr "Внимание: подписывающий подключ %s не был перекрестно заверен\n"
+msgstr ""
+"Внимание: сеансовый ключ не стоек к квантовым вычислениям\n"
 
 #, c-format
 msgid "old encoding of the DEK is not supported\n"
@@ -5697,10 +5561,9 @@ msgstr ""
 msgid "Note: secret key %s expired at %s\n"
 msgstr "Замечание: секретный ключ %s просрочен с %s\n"
 
-#, fuzzy, c-format
-#| msgid "certificate should not have been used for encryption\n"
+#, c-format
 msgid "Note: ADSK key has been used for decryption"
-msgstr "сертификат не следовало использовать для шифрования\n"
+msgstr "Замечание: ключ ADSK использован для расшифрования"
 
 #, c-format
 msgid "Note: key has been revoked"
@@ -5937,10 +5800,9 @@ msgid "assuming bad signature from key %s due to an unknown critical bit\n"
 msgstr ""
 "подпись ключа %s считается плохой из-за неизвестного критического бита\n"
 
-#, fuzzy, c-format
-#| msgid "key %s: no public key - can't apply revocation certificate\n"
+#, c-format
 msgid "key %s: no public key - can't check revocation signature.\n"
-msgstr "ключ %s: нет открытого ключа - не могу применить сертификат отзыва\n"
+msgstr "ключ %s: нет открытого ключа - не могу проверить сертификат отзыва\n"
 
 #, c-format
 msgid "key %s: no subkey for subkey revocation signature\n"
@@ -5986,10 +5848,9 @@ msgstr ""
 msgid "signing:"
 msgstr "подпись:"
 
-#, fuzzy, c-format
-#| msgid "%s encryption will be used\n"
+#, c-format
 msgid "%s.%s encryption will be used\n"
-msgstr "будет использовано шифрование по %s\n"
+msgstr "будет использовано шифрование по %s.%s\n"
 
 #, c-format
 msgid "key is not flagged as insecure - can't use it with the faked RNG!\n"
@@ -6582,15 +6443,13 @@ msgstr[0] " (сброшен %d счетчик достоверности)\n"
 msgstr[1] " (сброшены %d счетчика достоверности)\n"
 msgstr[2] " (сброшено %d счетчиков достоверности)\n"
 
-#, fuzzy, c-format
-#| msgid "no ultimately trusted keys found\n"
+#, c-format
 msgid "Note: ultimately trusted key %s not found\n"
-msgstr "абсолютно доверенных ключей не найдено\n"
+msgstr "Замечание: абсолютно доверенный ключ %s не найден\n"
 
-#, fuzzy, c-format
-#| msgid "no ultimately trusted keys found\n"
+#, c-format
 msgid "Note: ultimately trusted key %s expired\n"
-msgstr "абсолютно доверенных ключей не найдено\n"
+msgstr "Замечание: абсолютно доверенный ключ %s просрочен\n"
 
 #, c-format
 msgid "no ultimately trusted keys found\n"
@@ -6676,15 +6535,13 @@ msgstr "слишком длинная входная строка %u или пр
 msgid "can't open fd %d: %s\n"
 msgstr "не могу открыть fd %d: %s\n"
 
-#, fuzzy, c-format
-#| msgid "WARNING: message was not integrity protected\n"
+#, c-format
 msgid "WARNING: encrypting without integrity protection is dangerous\n"
-msgstr "Внимание: целостность сообщения не защищена\n"
+msgstr "Внимание: шифровать без проверки целостности опасно\n"
 
-#, fuzzy, c-format
-#| msgid "ambiguous option '%s'\n"
+#, c-format
 msgid "Hint: Do not use option %s\n"
-msgstr "неоднозначный параметр '%s'\n"
+msgstr "Подсказка: не вводите параметр '%s'\n"
 
 msgid "set debugging flags"
 msgstr "установить отладочные признаки"
@@ -6704,10 +6561,8 @@ msgstr ""
 
 #. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
 #. * in the PIN prompt.
-#, fuzzy
-#| msgid "key"
 msgid "Key"
-msgstr "ключа"
+msgstr "Ключ"
 
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
@@ -6722,53 +6577,39 @@ msgstr "%sНомер: %s%%0AДержатель: %s%s"
 msgid "Remaining attempts: %d"
 msgstr "Осталось попыток: %d"
 
-#, fuzzy
-#| msgid "||Please enter the PIN"
 msgid "|N|Please enter the new Global-PIN"
-msgstr "||Введите PIN"
+msgstr "||Введите глобальный PIN"
 
-#, fuzzy
-#| msgid "||Please enter the Reset Code for the card"
 msgid "||Please enter the Global-PIN of your PIV card"
-msgstr "||Введите код сброса для карты"
+msgstr "||Введите глобальный PIN своей карты PIV"
 
-#, fuzzy
-#| msgid "||Please enter the PIN"
 msgid "|N|Please enter the new PIN"
-msgstr "||Введите PIN"
+msgstr "||Введите новый PIN"
 
-#, fuzzy
-#| msgid "||Please enter the Reset Code for the card"
 msgid "||Please enter the PIN of your PIV card"
-msgstr "||Введите код сброса для карты"
+msgstr "||Введите PIN своей карты PIV"
 
-#, fuzzy
-#| msgid "|A|Please enter the Admin PIN"
 msgid "|N|Please enter the new Unblocking Key"
-msgstr "|A|Введите административный PIN"
+msgstr "|A|Введите новый ключ разблокировки"
 
-#, fuzzy
-#| msgid "|P|Please enter the PIN Unblocking Code (PUK) for the standard keys."
 msgid "||Please enter the Unblocking Key of your PIV card"
-msgstr "|P|Введите код разблокировки PIN (PUK) для стандартных ключей."
+msgstr "|P|Введите код разблокировки своей карты PIV"
 
 #, c-format
 msgid "PIN callback returned error: %s\n"
 msgstr "Функция обработки PIN возвратила ошибку: %s\n"
 
-#, fuzzy, c-format
-#| msgid "PIN for CHV%d is too short; minimum length is %d\n"
+#, c-format
 msgid "PIN is too short; minimum length is %d\n"
-msgstr "PIN для CHV%d слишком короток, минимальная длина %d\n"
+msgstr "PIN  слишком короток, минимальная длина - %d\n"
 
-#, fuzzy, c-format
-#| msgid "PIN for CHV%d is too short; minimum length is %d\n"
+#, c-format
 msgid "PIN is too long; maximum length is %d\n"
-msgstr "PIN для CHV%d слишком короток, минимальная длина %d\n"
+msgstr "PIN длинен, максимальная длина - %d\n"
 
 #, c-format
 msgid "PIN has invalid characters; only digits are allowed\n"
-msgstr ""
+msgstr "В PIN содержатся недопустимые символы; допустимы только цифры\n"
 
 #, c-format
 msgid "key already exists\n"
@@ -6843,10 +6684,8 @@ msgstr "Модули RSA пропущены, или их размер не ра�
 msgid "RSA public exponent missing or larger than %d bits\n"
 msgstr "отсутствует открытая экспонента RSA, или ее размер превышает %d бит\n"
 
-#, fuzzy
-#| msgid "the NullPIN has not yet been changed\n"
 msgid "Note: PIN has not yet been enabled."
-msgstr "пустой PIN до сих пор не изменен\n"
+msgstr "Замечание: PIN до сих пор не активирован."
 
 #, c-format
 msgid "the NullPIN has not yet been changed\n"
@@ -6938,27 +6777,23 @@ msgstr ""
 "не удалось применить основной PIN как %s: %s - далее применяться\n"
 "как основной не будет\n"
 
-#, fuzzy, c-format
-#| msgid "PIN callback returned error: %s\n"
+#, c-format
 msgid "pinpad_prompt returned error: %s\n"
-msgstr "Функция обработки PIN возвратила ошибку: %s\n"
+msgstr "Функция pinpad_prompt ошибку: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "доступ к командам управления не настроен\n"
 
-#, fuzzy, c-format
-#| msgid "PIN callback returned error: %s\n"
+#, c-format
 msgid "askpin returned error: %s\n"
-msgstr "Функция обработки PIN возвратила ошибку: %s\n"
+msgstr "Функция askpin возвратила ошибку: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Введите PIN"
 
-#, fuzzy
-#| msgid "||Please enter the Reset Code for the card"
 msgid "|R|Please enter the Reset Code for the card"
-msgstr "||Введите код сброса для карты"
+msgstr "|R|Введите код сброса для карты"
 
 #, c-format
 msgid "Reset Code is too short; minimum length is %d\n"
@@ -7068,7 +6903,7 @@ msgid "use variable length input for pinpad"
 msgstr "использовать входные данные переменой длины для клавиатуры считывателя"
 
 msgid "|LIST|change the application priority to LIST"
-msgstr ""
+msgstr "|LIST|изменить приоритет приложения на список LIST"
 
 msgid "deny the use of admin card commands"
 msgstr "не позволять использовать административные команды карты"
@@ -7101,7 +6936,7 @@ msgid "error getting key usage information: %s\n"
 msgstr "ошибка получения информации применимости ключа: %s\n"
 
 msgid "Tor might be in use - network access is limited"
-msgstr ""
+msgstr "Возможно, применяется Tor - доступ к сети ограничен"
 
 #, c-format
 msgid "validation model requested by certificate: %s"
@@ -7381,10 +7216,9 @@ msgstr "сертификат не пригоден для шифрования\n
 msgid "certificate is not usable for signing\n"
 msgstr "сертификат не пригоден для подписи\n"
 
-#, fuzzy, c-format
-#| msgid "lookup a certificate"
+#, c-format
 msgid "looking for another certificate\n"
-msgstr "искать сертификат"
+msgstr "поиск другого сертификата\n"
 
 #, c-format
 msgid "line %d: invalid algorithm\n"
@@ -7526,10 +7360,8 @@ msgstr " (необязательно; завершите пустой строк
 msgid "Enter URIs"
 msgstr "Введите URI"
 
-#, fuzzy
-#| msgid "Enter the notation: "
 msgid "Enter extensions"
-msgstr "Введите замечание: "
+msgstr "Введите расширения"
 
 msgid "Create self-signed certificate? (y/N) "
 msgstr "Создать самозаверенный сертификат? (y/N) "
@@ -7569,10 +7401,9 @@ msgstr "(это алгоритм RC2)\n"
 msgid "(this does not seem to be an encrypted message)\n"
 msgstr "(это не похоже на зашифрованное сообщение)\n"
 
-#, fuzzy, c-format
-#| msgid "encrypted with %s key, ID %s\n"
+#, c-format
 msgid "encrypted to %s key %s\n"
-msgstr "зашифровано ключом %s с идентификатором %s\n"
+msgstr "зашифровано для ключа %s с идентификатором %s\n"
 
 #, c-format
 msgid "certificate '%s' not found: %s\n"
@@ -7702,10 +7533,9 @@ msgstr "Замечание: не могу зашифровать для '%s': %s
 msgid "unknown validation model '%s'\n"
 msgstr "неизвестная схема проверки '%s'\n"
 
-#, fuzzy, c-format
-#| msgid "cipher algorithm %d%s is unknown or disabled\n"
+#, c-format
 msgid "given cipher algorithm '%s' is unknown - using '%s'\n"
-msgstr "алгоритм шифрования %d%s неизвестен или отключен\n"
+msgstr "данный алгоритм шифрования %s неизвестен - использую '%s'\n"
 
 #, c-format
 msgid "importing common certificates '%s'\n"
@@ -7715,10 +7545,9 @@ msgstr "импорт общих сертификатов '%s'\n"
 msgid "can't sign using '%s': %s\n"
 msgstr "невозможно подписать с помощью '%s': %s\n"
 
-#, fuzzy, c-format
-#| msgid "can't open fd %d: %s\n"
+#, c-format
 msgid "can't open outputfile: %s\n"
-msgstr "не могу открыть fd %d: %s\n"
+msgstr "не могу открыть выходной файл %d: %s\n"
 
 #, c-format
 msgid "invalid command (there is no implicit command)\n"
@@ -7748,10 +7577,9 @@ msgstr "ошибка импорта сертификата: %s\n"
 msgid "error reading input: %s\n"
 msgstr "ошибка чтения ввода: %s\n"
 
-#, fuzzy, c-format
-#| msgid "no dirmngr running in this session\n"
+#, c-format
 msgid "no keyboxd running in this session\n"
-msgstr "в этом сеансе dirmngr не работает\n"
+msgstr "в этом сеансе keyboxd не работает\n"
 
 #, c-format
 msgid "error opening key DB: %s\n"
@@ -7780,10 +7608,9 @@ msgstr "проблема повторного поиска сертификат�
 msgid "Error - "
 msgstr "Ошибка - "
 
-#, fuzzy, c-format
-#| msgid "error writing to stdout: %s\n"
+#, c-format
 msgid "error writing to output: %s\n"
-msgstr "ошибка записи в stdout: %s\n"
+msgstr "ошибка записи в выходной файл: %s\n"
 
 #, c-format
 msgid "invalid formatted fingerprint in '%s', line %d\n"
@@ -7840,10 +7667,9 @@ msgstr "хеш-функция для пользователя %d: %s (%s)\n"
 msgid "checking for qualified certificate failed: %s\n"
 msgstr "сбой при проверке квалифицированной подписи: %s\n"
 
-#, fuzzy, c-format
-#| msgid "Signature made %s using %s key ID %s\n"
+#, c-format
 msgid "%s/%s signature using %s key %s\n"
-msgstr "Подпись сделана %s ключом %s с идентификатором %s\n"
+msgstr "Подпись %s/%s сделана ключом %s с идентификатором %s\n"
 
 #, c-format
 msgid "Signature made "
@@ -8380,12 +8206,10 @@ msgstr "сбой crl_cache_insert через издателя: %s\n"
 msgid "reader to file mapping table full - waiting\n"
 msgstr "ожидание ресурсов для объекта чтения\n"
 
-#, fuzzy
-#| msgid "CRL access not possible due to Tor mode\n"
 msgid "CRL access not possible due to Tor mode"
 msgstr ""
 "Доступ к списку отозванных сертификатов невозможен\n"
-"из-за режима Tor\n"
+"из-за режима Tor"
 
 #, c-format
 msgid "CRL access not possible due to disabled %s\n"
@@ -8540,7 +8364,7 @@ msgid "|N|do not return more than N items in one query"
 msgstr "|N|не возвращать более чем N результатов одного поиска"
 
 msgid "Network related options"
-msgstr ""
+msgstr "Сетевые параметры"
 
 msgid "route all network traffic via Tor"
 msgstr "проводить весь сетевой обмен через Tor"
@@ -8561,10 +8385,8 @@ msgstr "|URL|перенаправлять все запросы HTTP на URL"
 msgid "use system's HTTP proxy setting"
 msgstr "использовать системные настройки промежуточного сервера HTTP"
 
-#, fuzzy
-#| msgid "Configuration for HTTP servers"
 msgid "Configuration for OpenPGP servers"
-msgstr "Настройки серверов HTTP"
+msgstr "Настройки серверов OpenPGP"
 
 msgid "|URL|use keyserver at URL"
 msgstr "|URL|использовать север ключей по URL"
@@ -8574,10 +8396,8 @@ msgstr ""
 "|FILE|использовать сертификаты удостоверяющего центра из файла FILE для HKP "
 "по TLS"
 
-#, fuzzy
-#| msgid "Configuration for HTTP servers"
 msgid "Configuration for X.509 servers"
-msgstr "Настройки серверов HTTP"
+msgstr "Настройки серверов X.509"
 
 msgid "inhibit the use of LDAP"
 msgstr "запретить использование LDAP"
@@ -8784,7 +8604,7 @@ msgstr "%s:%u: задан пароль, но не задан пользоват�
 
 #, c-format
 msgid "%s:%u: ignoring unknown flag '%s'\n"
-msgstr ""
+msgstr "%s:%u: неизвестный признак '%s' игнорируется\n"
 
 #, c-format
 msgid "%s:%u: skipping this line\n"
@@ -8814,10 +8634,8 @@ msgstr "ошибка чтения из ответчика: %s\n"
 msgid "response from server too large; limit is %d bytes\n"
 msgstr "слишком длинный ответ сервера; предел - %d байт\n"
 
-#, fuzzy
-#| msgid "OCSP request not possible due to Tor mode\n"
 msgid "OCSP request not possible due to Tor mode"
-msgstr "запрос OCSP невозможен из-за режима Tor\n"
+msgstr "запрос OCSP невозможен из-за режима Tor"
 
 #, c-format
 msgid "OCSP request not possible due to disabled HTTP\n"
@@ -8865,6 +8683,12 @@ msgid "error checking validity of OCSP responder certificate: %s\n"
 msgstr ""
 "ошибка проверки достоверности сертификата издателя списка отозванных "
 "сертификатов: %s\n"
+
+#, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr ""
+"ошибка проверки достоверности сертификата ответчика OCSP: %s\n"
 
 #, c-format
 msgid "allocating list item failed: %s\n"
@@ -9033,10 +8857,8 @@ msgstr "декодировать полученные строки данных"
 msgid "connect to the dirmngr"
 msgstr "подключиться к dirmngr"
 
-#, fuzzy
-#| msgid "connect to the dirmngr"
 msgid "connect to the keyboxd"
-msgstr "подключиться к dirmngr"
+msgstr "подключиться к keyboxd"
 
 msgid "|NAME|connect to Assuan socket NAME"
 msgstr "|NAME|подключиться к сокету Assuan NAME"
@@ -9094,10 +8916,9 @@ msgstr "неизвестная команда '%s'\n"
 msgid "sending line failed: %s\n"
 msgstr "сбой отправки строки: %s\n"
 
-#, fuzzy, c-format
-#| msgid "no dirmngr running in this session\n"
+#, c-format
 msgid "no keybox daemon running in this session\n"
-msgstr "в этом сеансе dirmngr не работает\n"
+msgstr "в этом сеансе демон щита с ключами не работает\n"
 
 #, c-format
 msgid "error sending standard options: %s\n"
@@ -9109,10 +8930,8 @@ msgstr "OpenPGP"
 msgid "S/MIME"
 msgstr "S/MIME"
 
-#, fuzzy
-#| msgid "public key is %s\n"
 msgid "Public Keys"
-msgstr "открытый ключ - %s\n"
+msgstr "Открытые ключи"
 
 msgid "Private Keys"
 msgstr "Закрытые ключи"
@@ -9121,7 +8940,7 @@ msgid "Smartcards"
 msgstr "Криптографические карты"
 
 msgid "TPM"
-msgstr ""
+msgstr "TPM"
 
 msgid "Network"
 msgstr "Сеть"
@@ -9232,75 +9051,69 @@ msgstr ""
 "Синтаксис: gpg-check-pattern [параметры] файл_образцов\n"
 "Проверить фразу-пароль, поступающую из stdin, по файлу образцов\n"
 
-#, fuzzy, c-format
-#| msgid "Note: keys are already stored on the card!\n"
+#, c-format
 msgid "Note: key %s is already stored on the card!\n"
-msgstr "Замечание: ключи уже хранятся на карте!\n"
+msgstr "Замечание: ключ %s уже хранятся на карте!\n"
 
-#, fuzzy, c-format
-#| msgid "Note: keys are already stored on the card!\n"
+#, c-format
 msgid "Note: Keys are already stored on the card!\n"
 msgstr "Замечание: ключи уже хранятся на карте!\n"
 
-#, fuzzy, c-format
-#| msgid "Replace existing keys? (y/N) "
+#, c-format
 msgid "Replace existing key %s ? (y/N) "
-msgstr "Заменить существующие ключи? (y/N) "
+msgstr "Заменить существующий ключ %s? (y/N) "
 
-#, fuzzy, c-format
-#| msgid "OpenPGP card no. %s detected\n"
+#, c-format
 msgid "%s card no. %s detected\n"
-msgstr "Обнаружена карта OpenPGP номер %s\n"
+msgstr "Обнаружена карта %s номер %s\n"
 
 #, c-format
 msgid "User Interaction Flag is set to \"%s\" - can't change\n"
 msgstr ""
+"Признак взаимодействия с пользователем установлен в \"%s\" - не могу "
+"изменить\n"
 
 #, c-format
 msgid ""
 "Warning: Setting the User Interaction Flag to \"%s\"\n"
 "         can only be reverted using a factory reset!\n"
 msgstr ""
+"Внимание: Установка флага взаимодействия с пользователем в \"%s\"\n"
+"    может быть отменена только сбросом к заводским настройкам!\n"
 
 #, c-format
 msgid "Please use \"uif --yes %d %s\"\n"
-msgstr ""
+msgstr "Примените \"uif --yes %d %s\"\n"
 
-#, fuzzy
-#| msgid "add a certificate to the cache"
 msgid "authenticate to the card"
-msgstr "добавить сертификат в буфер"
+msgstr "взаимно удостовериться с картой"
 
 msgid "send a reset to the card daemon"
-msgstr ""
+msgstr "послать сброс демону карты"
 
 msgid "setup KDF for PIN authentication"
 msgstr "настроить KDF для проверки по PIN"
 
 msgid "change a private data object"
-msgstr ""
+msgstr "изменить секретный объект данных"
 
-#, fuzzy
-#| msgid "add a certificate to the cache"
 msgid "read a certificate from a data object"
-msgstr "добавить сертификат в буфер"
+msgstr "читать сертификат из объекта данных"
 
-#, fuzzy
-#| msgid "add a certificate to the cache"
 msgid "store a certificate to a data object"
-msgstr "добавить сертификат в буфер"
+msgstr "сохранить сертификат в объекте данных"
 
 msgid "store a private key to a data object"
-msgstr ""
+msgstr "сохранить секретный ключ в объекте данных"
 
 msgid "run various checks on the keys"
-msgstr ""
+msgstr "провести различные проверки ключей"
 
 msgid "Yubikey management commands"
-msgstr ""
+msgstr "команды управления Yubikey"
 
 msgid "manage the command history"
-msgstr ""
+msgstr "управление историей команд"
 
 #~ msgid "Admin PIN"
 #~ msgstr "Административный PIN"
@@ -9340,23 +9153,8 @@ msgstr ""
 #~ msgstr "Введите PIN%s%s%s для доступа к карте"
 
 #, c-format
-#~ msgid "GPG_TTY has not been set - using maybe bogus default\n"
-#~ msgstr ""
-#~ "GPG_TTY не задан - пользуюсь установками по умолчанию (возможно, "
-#~ "несуразными)\n"
-
-#, c-format
-#~ msgid "public key of ultimately trusted key %s not found\n"
-#~ msgstr "открытый ключ для абсолютно доверенного ключа %s не найден\n"
-
-#, c-format
 #~ msgid "waiting for process %d to terminate failed: %s\n"
 #~ msgstr "сбой при ожидании завершения процесса %d: %s\n"
-
-#, fuzzy, c-format
-#~| msgid "waiting for processes to terminate failed: %s\n"
-#~ msgid "waiting for process to terminate failed: ec=%d\n"
-#~ msgstr "сбой при ожидании завершения процесса: %s\n"
 
 #, c-format
 #~ msgid "error running '%s': probably not installed\n"
@@ -9371,26 +9169,25 @@ msgstr ""
 #~ msgstr "ошибка выполнения '%s': прервано\n"
 
 #, c-format
+#~ msgid "waiting for processes to terminate failed: %s\n"
+#~ msgstr "сбой при ожидании завершения процесса: %s\n"
+
+#, c-format
 #~ msgid "error getting exit code of process %d: %s\n"
 #~ msgstr "ошибка получения кода возврата процесса %d: %s\n"
 
+#, c-format
+#~ msgid "GPG_TTY has not been set - using maybe bogus default\n"
+#~ msgstr ""
+#~ "GPG_TTY не задан - пользуюсь установками по умолчанию (возможно, "
+#~ "несуразными)\n"
+
+#, c-format
+#~ msgid "public key of ultimately trusted key %s not found\n"
+#~ msgstr "открытый ключ для абсолютно доверенного ключа %s не найден\n"
+
 #~ msgid "use canonical text mode"
 #~ msgstr "использовать канонический текстовый режим"
-
-#, fuzzy
-#~| msgid "selected digest algorithm is invalid\n"
-#~ msgid "selected AEAD algorithm is invalid\n"
-#~ msgstr "выбрана недопустимая хеш-функция\n"
-
-#, fuzzy
-#~| msgid "invalid personal cipher preferences\n"
-#~ msgid "invalid personal AEAD preferences\n"
-#~ msgstr "недопустимые личные предпочтения шифра\n"
-
-#, fuzzy
-#~| msgid "cipher algorithm '%s' may not be used in %s mode\n"
-#~ msgid "AEAD algorithm '%s' may not be used in %s mode\n"
-#~ msgstr "алгоритм шифрования '%s' нельзя использовать в режиме %s\n"
 
 #~ msgid "forcing symmetric cipher %s (%d) violates recipient preferences\n"
 #~ msgstr ""
@@ -9520,16 +9317,6 @@ msgstr ""
 #~ msgid "LDAP init to '%s:%d' failed: %s\n"
 #~ msgstr "сбой при инициализации LDAP в '%s:%d': %s\n"
 
-#, fuzzy
-#~| msgid "LDAP init to '%s:%d' failed: %s\n"
-#~ msgid "LDAP init to '%s' failed: %s\n"
-#~ msgstr "сбой при инициализации LDAP в '%s:%d': %s\n"
-
-#, fuzzy
-#~| msgid "LDAP init to '%s:%d' failed: %s\n"
-#~ msgid "LDAP init to '%s' done\n"
-#~ msgstr "сбой при инициализации LDAP в '%s:%d': %s\n"
-
 #~ msgid "binding to '%s:%d' failed: %s\n"
 #~ msgstr "сбой при привязке к '%s:%d': %s\n"
 
@@ -9541,11 +9328,6 @@ msgstr ""
 
 #~ msgid "ldapserver missing"
 #~ msgstr "нет сервера LDAP"
-
-#, fuzzy
-#~| msgid "change a passphrase"
-#~ msgid "Suggest a random passphrase."
-#~ msgstr "сменить фразу-пароль"
 
 #~ msgid "detected card with S/N: %s\n"
 #~ msgstr "обнаружена карта, серийный номер: %s\n"
@@ -9585,21 +9367,6 @@ msgstr ""
 
 #~ msgid "out of core"
 #~ msgstr "нехватка выделенной памяти"
-
-#, fuzzy
-#~| msgid "invalid command"
-#~ msgid "invalid meta command"
-#~ msgstr "недопустимая команда"
-
-#, fuzzy
-#~| msgid "unknown command '%s'\n"
-#~ msgid "unknown meta command"
-#~ msgstr "неизвестная команда '%s'\n"
-
-#, fuzzy
-#~| msgid "unexpected armor: "
-#~ msgid "unexpected meta command"
-#~ msgstr "неожиданный текстовый формат: "
 
 #~ msgid "invalid option"
 #~ msgstr "недопустимый параметр"
