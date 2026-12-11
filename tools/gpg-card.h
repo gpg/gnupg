@@ -192,7 +192,7 @@ struct card_info_s
     unsigned int mcl3:16;  /* Max. length for a OpenPGP card cert.3  */
   } extcap;
   unsigned int status_indicator;
-  int kdf_do_enabled;      /* True if card has a KDF object.  */
+  int kdf_do_enabled;      /* True if the card's KDF object enables it.  */
   int uif[3];              /* True if User Interaction Flag is on.   */
                            /* 1 = on, 2 = permanent on.              */
   strlist_t supported_keyalgo[3];

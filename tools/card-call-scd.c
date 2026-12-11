@@ -680,7 +680,12 @@ learn_status_cb (void *opaque, const char *line)
     case 3:
       if (!memcmp (keyword, "KDF", 3))
         {
-          parm->kdf_do_enabled = 1;
+          unsigned char *data = unescape_status_string (line);
+
+          /* The KDF DO may exist with algorithm 0 (none); only 3
+           * (iterated and salted S2K) enables the KDF.  */
+          parm->kdf_do_enabled = (strlen (data) > 2 && data[2] == 0x03);
+          xfree (data);
         }
       break;
 
