@@ -2861,7 +2861,6 @@ pincheck_cb (void *arg, const char *pin)
 }
 
 
-#undef USE_ASKPIN_INQUIRY /* <-- Remove this macro when ready.  */
 /* Verify a CHV either using the pinentry or if possible by using a
    pinpad.  CHVNO must be either 1 or 2. SIGCOUNT is only used with
    CHV1.  PINVALUE is the address of a pointer which will receive a
@@ -2957,15 +2956,7 @@ verify_a_chv (app_t app, ctrl_t ctrl,
   if (remaining >= 3 && pin_from_cache (app, ctrl, chvno, &pin))
     rc = pincheck_cb (&v, pin);
   else
-    {
-#ifdef USE_ASKPIN_INQUIRY
-      rc = askpin_inquiry (ctrl, prompt, pincheck_cb, &v);
-#else
-      rc = askpin (ctrl, prompt, &pin);
-      if (!rc)
-        rc = pincheck_cb (&v, pin);
-#endif
-    }
+    rc = askpin_inquiry (ctrl, prompt, pincheck_cb, &v);
   xfree (prompt);
   prompt = NULL;
   if (rc)
