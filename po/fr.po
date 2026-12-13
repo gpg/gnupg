@@ -231,47 +231,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "échec de création du flux à partir de ce socket : %s\n"
 
-msgid "Admin PIN"
-msgstr "Code personnel d'administration"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "CDP"
-
-msgid "Reset Code"
-msgstr "Code de réinitialisation"
-
-msgid "Push ACK button on card/token."
-msgstr "Appuyez sur le bouton ACK de la carte/jeton."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Utilisez le pavé numérique du lecteur en entrée."
-
-msgid "Repeat this Reset Code"
-msgstr "Répétez ce code de réinitialisation"
-
-msgid "Repeat this PUK"
-msgstr "Répétez ce code de déblocage personnel"
-
-msgid "Repeat this PIN"
-msgstr "Répétez ce code personnel"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr ""
-"Les codes de réinitialisation ne correspondent pas ; veuillez réessayer"
-
-msgid "PUK not correctly repeated; try again"
-msgstr ""
-"les codes de déblocage personnels ne correspondent pas ; veuillez réessayer"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "Les codes personnels ne correspondent pas ; veuillez réessayer"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Veuillez entrer le code personnel%s%s%s pour déverrouiller la carte"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "erreur d'écriture sur le tube  : %s\n"
@@ -3968,8 +3927,8 @@ msgstr ""
 
 msgid "You may not add a designated revoker to a PGP 2.x-style key.\n"
 msgstr ""
-"Vous ne pouvez pas ajouter de révocateur désigné à une clef de type PGP 2."
-"x.\n"
+"Vous ne pouvez pas ajouter de révocateur désigné à une clef de type "
+"PGP 2.x.\n"
 
 msgid "Enter the user ID of the designated revoker: "
 msgstr "Entrez l'identité du révocateur désigné : "
@@ -6747,6 +6706,13 @@ msgstr ""
 "Syntaxe : kbxutil [options] [fichiers]\n"
 "Afficher, exporter, importer les données de trousseau local\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "clef"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6952,6 +6918,16 @@ msgstr[1] ""
 "il reste %d tentatives de code personnel d'administration\n"
 "avant que la carte ne soit irrémédiablement bloquée\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+"le code personnel pour CHV%d est trop court ; la taille minimale\n"
+"est %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "échec de vérification CHV%d : %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Veuillez déverrouiller la carte"
 
@@ -6965,19 +6941,19 @@ msgstr ""
 "impossible d'utiliser le code personnel par défaut en tant que %s :\n"
 "%s — désactivation de la prochaine utilisation par défaut\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-"le code personnel pour CHV%d est trop court ; la taille minimale\n"
-"est %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "échec de vérification CHV%d : %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "le rappel du code personnel a renvoyé une erreur : %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "l'accès aux commandes d'administration n'est pas configuré\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "le rappel du code personnel a renvoyé une erreur : %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Veuillez entrer le code personnel"
@@ -8922,6 +8898,13 @@ msgstr "échec de hachage de la réponse OCSP pour « %s » : %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "non signée par un certificat de signataire OCSP par défaut"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr ""
+"erreur de vérification de la validité du certificat d'émetteur de liste de "
+"révocations : %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "erreur d'allocation d'élément de liste : %s\n"
@@ -9354,6 +9337,46 @@ msgstr "commandes de gestion de Yubikey"
 
 msgid "manage the command history"
 msgstr "gérer l'historique des commandes"
+
+#~ msgid "Admin PIN"
+#~ msgstr "Code personnel d'administration"
+
+#~ msgid "PUK"
+#~ msgstr "CDP"
+
+#~ msgid "Reset Code"
+#~ msgstr "Code de réinitialisation"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Appuyez sur le bouton ACK de la carte/jeton."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Utilisez le pavé numérique du lecteur en entrée."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Répétez ce code de réinitialisation"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "Répétez ce code de déblocage personnel"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "Répétez ce code personnel"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr ""
+#~ "Les codes de réinitialisation ne correspondent pas ; veuillez réessayer"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr ""
+#~ "les codes de déblocage personnels ne correspondent pas ; veuillez "
+#~ "réessayer"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "Les codes personnels ne correspondent pas ; veuillez réessayer"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Veuillez entrer le code personnel%s%s%s pour déverrouiller la carte"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"

@@ -341,12 +341,7 @@ add_system_attribute (ksba_cms_t cms, ksba_cert_t cert, int signer,
     }
 
   /* Store the data in the CMS object for all signers.  */
-#if KSBA_VERSION_NUMBER >= 0x010700  /* 1.7.0 */
   err = ksba_cms_add_attribute (cms, signer, oid, uattr, der, derlen);
-#else
-  (void)cms;
-  err = gpg_error (GPG_ERR_NOT_IMPLEMENTED);
-#endif
   if (err)
     {
       log_error ("error setting system attribute '_%s': %s\n",
@@ -452,12 +447,7 @@ add_attribute (ksba_cms_t cms, ksba_cert_t cert, int signer,
     }
 
   /* Store the data in the CMS object for all signers.  */
-#if KSBA_VERSION_NUMBER >= 0x010700  /* 1.7.0 */
   err = ksba_cms_add_attribute (cms, -1, fields[0], uattr, der, derlen);
-#else
-  (void)cms;
-  err = gpg_error (GPG_ERR_NOT_IMPLEMENTED);
-#endif
   if (err)
     {
       log_error ("invalid attribute specification '%s': %s\n",

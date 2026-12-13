@@ -29,7 +29,7 @@ min_automake_version="1.16.3"
 m4_define([mym4_package],[gnupg])
 m4_define([mym4_major], [2])
 m4_define([mym4_minor], [5])
-m4_define([mym4_micro], [25])
+m4_define([mym4_micro], [26])
 
 # To start a new development series, i.e a new major or minor number
 # you need to mark an arbitrary commit before the first beta release
@@ -66,7 +66,7 @@ NEED_LIBASSUAN_API=3
 NEED_LIBASSUAN_VERSION=3.0.0
 
 NEED_KSBA_API=1
-NEED_KSBA_VERSION=1.6.3
+NEED_KSBA_VERSION=1.8.0
 
 NEED_NTBTLS_API=1
 NEED_NTBTLS_VERSION=0.2.0

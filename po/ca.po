@@ -254,52 +254,6 @@ msgstr "Introduïu la contrasenya; aquesta ha de ser una frase secreta \n"
 msgid "failed to create stream from socket: %s\n"
 msgstr "%s: no s'ha pogut crear la taula de dispersió: %s\n"
 
-#, fuzzy
-msgid "Admin PIN"
-msgstr "Introduïu el nom d'usuari: "
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr ""
-
-msgid "Reset Code"
-msgstr ""
-
-msgid "Push ACK button on card/token."
-msgstr ""
-
-msgid "Use the reader's pinpad for input."
-msgstr ""
-
-#, fuzzy
-msgid "Repeat this Reset Code"
-msgstr "Repetiu la contrasenya: "
-
-#, fuzzy
-msgid "Repeat this PUK"
-msgstr "Repetiu la contrasenya: "
-
-#, fuzzy
-msgid "Repeat this PIN"
-msgstr "Repetiu la contrasenya: "
-
-#, fuzzy
-msgid "Reset Code not correctly repeated; try again"
-msgstr "la contrasenya no s'ha repetit correctament; torneu a intentar-ho"
-
-#, fuzzy
-msgid "PUK not correctly repeated; try again"
-msgstr "la contrasenya no s'ha repetit correctament; torneu a intentar-ho"
-
-#, fuzzy
-msgid "PIN not correctly repeated; try again"
-msgstr "la contrasenya no s'ha repetit correctament; torneu a intentar-ho"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr ""
-
 #, fuzzy, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "error mentre s'escrivia l'anell «%s»: %s\n"
@@ -7033,6 +6987,13 @@ msgid ""
 "List, export, import Keybox data\n"
 msgstr "Forma d'ús: gpg [opcions] [fitxers] (-h per a veure l'ajuda)"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "clau"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -7230,6 +7191,14 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr ""
+
+#, fuzzy, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "l'enviament al servidor de claus ha fallat: %s\n"
+
 #, fuzzy
 msgid "||Please unlock the card"
 msgstr "canvia la contrasenya"
@@ -7242,17 +7211,17 @@ msgstr ""
 msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr ""
-
 #, fuzzy, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "l'enviament al servidor de claus ha fallat: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "error de lectura: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr ""
+
+#, fuzzy, c-format
+msgid "askpin returned error: %s\n"
+msgstr "error de lectura: %s\n"
 
 #, fuzzy
 msgid "||Please enter the PIN"
@@ -9210,6 +9179,10 @@ msgid "not signed by a default OCSP signer's certificate"
 msgstr ""
 
 #, fuzzy, c-format
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "no s'ha pogut comprovar la signatura creada: %s\n"
+
+#, fuzzy, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "no s'ha pogut eliminar el bloc de claus: %s\n"
 
@@ -9648,6 +9621,34 @@ msgstr ""
 
 msgid "manage the command history"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Admin PIN"
+#~ msgstr "Introduïu el nom d'usuari: "
+
+#, fuzzy
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Repetiu la contrasenya: "
+
+#, fuzzy
+#~ msgid "Repeat this PUK"
+#~ msgstr "Repetiu la contrasenya: "
+
+#, fuzzy
+#~ msgid "Repeat this PIN"
+#~ msgstr "Repetiu la contrasenya: "
+
+#, fuzzy
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "la contrasenya no s'ha repetit correctament; torneu a intentar-ho"
+
+#, fuzzy
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "la contrasenya no s'ha repetit correctament; torneu a intentar-ho"
+
+#, fuzzy
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "la contrasenya no s'ha repetit correctament; torneu a intentar-ho"
 
 #, fuzzy, c-format
 #~ msgid "public key of ultimately trusted key %s not found\n"
@@ -11028,8 +11029,8 @@ msgstr ""
 
 #~ msgid "can't put a policy URL into v3 (PGP 2.x style) signatures\n"
 #~ msgstr ""
-#~ "no es pot ficar una URL de política dins de signatures v3 (estil PGP 2."
-#~ "x)\n"
+#~ "no es pot ficar una URL de política dins de signatures v3 (estil PGP "
+#~ "2.x)\n"
 
 #~ msgid "can't put a policy URL into v3 key (PGP 2.x style) signatures\n"
 #~ msgstr ""

@@ -232,45 +232,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "soketten akım oluşturulamadı: %s\n"
 
-msgid "Admin PIN"
-msgstr "Yönetici PIN'i"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK"
-
-msgid "Reset Code"
-msgstr "Sıfırlama Kodu"
-
-msgid "Push ACK button on card/token."
-msgstr "Kart/jeton üzerinde ACK düğmesine basın."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Girdi için okuyucunun düğme takımını kullan."
-
-msgid "Repeat this Reset Code"
-msgstr "Bu Sıfırlama Kodunu yinele"
-
-msgid "Repeat this PUK"
-msgstr "Bu PUK'u yinele"
-
-msgid "Repeat this PIN"
-msgstr "Bu PIN'i yinele"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Sıfırlama Kodu doğru yinelenmedi; yeniden deneyin"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK doğru yinelenmedi; yeniden deneyin"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN doğru yinelenmedi; yeniden deneyin"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Kartın kilidini açmak için lütfen PIN%s%s%s girin"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "veri yoluna yazılırken hata: %s\n"
@@ -6574,6 +6535,13 @@ msgstr ""
 "Sözdizim: kbxutil [seçenekler] [dosyalar]\n"
 "Anahtar kutusu verisini listele, içe ve dışa aktar\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "anahtar"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6763,6 +6731,14 @@ msgstr[0] ""
 msgstr[1] ""
 "kart kalıcı olarak kilitlenmeden önce %d Yönetici PIN denemesi kaldı\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "CHV%d için PIN çok kısa; gereken en kısa uzunluk %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "CHV%d doğrulaması başarısız oldu: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Lütfen kart kilidini açın"
 
@@ -6776,17 +6752,19 @@ msgstr ""
 "öntanımlı PIN olarak %s kullanılamadı: %s - sonrası için öntanımlı kullanım "
 "devre dışı bırakılıyor\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "CHV%d için PIN çok kısa; gereken en kısa uzunluk %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "CHV%d doğrulaması başarısız oldu: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "PIN geri çağrımı hata döndürdü: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "yönetici komutlarına erişim yapılandırılmamış\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "PIN geri çağrımı hata döndürdü: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Lütfen PIN'i girin"
@@ -8640,6 +8618,11 @@ msgstr "'%s' için OCSP yanıtı sağlaması başarısız: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "bir öntanımlı OCSP imzalayıcısının sertifikasi ile imzalanmamış"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "CRL vereni sertifikasının geçerliliği denetlenirken hata: %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "list ögesinin ayrılması başarısız: %s\n"
@@ -9060,6 +9043,43 @@ msgstr "Yubikey yönetim konsolu"
 
 msgid "manage the command history"
 msgstr "komut geçmişini yönet"
+
+#~ msgid "Admin PIN"
+#~ msgstr "Yönetici PIN'i"
+
+#~ msgid "PUK"
+#~ msgstr "PUK"
+
+#~ msgid "Reset Code"
+#~ msgstr "Sıfırlama Kodu"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Kart/jeton üzerinde ACK düğmesine basın."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Girdi için okuyucunun düğme takımını kullan."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Bu Sıfırlama Kodunu yinele"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "Bu PUK'u yinele"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "Bu PIN'i yinele"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Sıfırlama Kodu doğru yinelenmedi; yeniden deneyin"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK doğru yinelenmedi; yeniden deneyin"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN doğru yinelenmedi; yeniden deneyin"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Kartın kilidini açmak için lütfen PIN%s%s%s girin"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"

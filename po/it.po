@@ -232,45 +232,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "impossibile creare il flusso dal socket: %s\n"
 
-msgid "Admin PIN"
-msgstr "PIN amministratore"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK"
-
-msgid "Reset Code"
-msgstr "Resetta codice"
-
-msgid "Push ACK button on card/token."
-msgstr "Premere il pulsante ACK sulla scheda/token."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Utilizzare il pinpad del lettore per l'input."
-
-msgid "Repeat this Reset Code"
-msgstr "Ripeti questo codice di reimpostazione"
-
-msgid "Repeat this PUK"
-msgstr "Ripeti questo PUK"
-
-msgid "Repeat this PIN"
-msgstr "Ripeti questo PIN"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Reimpostare il codice non ripetuto correttamente; Riprova"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK non ripetuto correttamente; Riprova"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN non ripetuto correttamente; Riprova"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Immettere il PIN%s%s%s per sbloccare la scheda"
-
 #, fuzzy, c-format
 #| msgid "error writing to %s: %s\n"
 msgid "error writing to pipe: %s\n"
@@ -6680,6 +6641,13 @@ msgstr ""
 "Sintassi: kbxutil [opzioni] [files]\n"
 "Elencare, esportare, importare i dati di Keybox\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "key"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6875,6 +6843,14 @@ msgstr[1] ""
 "%d tentativi di PIN di amministrazione rimanenti prima che la schede vengano "
 "bloccate in modo permanente\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "Il PIN per CHV%d è troppo breve; la lunghezza minima è %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "verifica CHV%d non riuscita: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Si prega di sbloccare la carta"
 
@@ -6888,17 +6864,19 @@ msgstr ""
 "impossibile utilizzare il PIN predefinito come %s: %s - disabilitazione "
 "dell'ulteriore utilizzo predefinito\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "Il PIN per CHV%d è troppo breve; la lunghezza minima è %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "verifica CHV%d non riuscita: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "Errore di richiamata PIN: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "l'accesso ai comandi di amministrazione non è configurato\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "Errore di richiamata PIN: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Inserisci il PIN"
@@ -8814,6 +8792,13 @@ msgstr "hash della risposta OCSP per '%s' non riuscito: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "non firmato da un certificato del firmatario OCSP predefinito"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr ""
+"errore durante il controllo della validità del certificato dell'autorità "
+"emittente CRL: %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "allocazione della voce di elenco non riuscita: %s\n"
@@ -9240,6 +9225,43 @@ msgstr "Comandi di gestione Yubikey"
 
 msgid "manage the command history"
 msgstr "gestire la cronologia dei comandi"
+
+#~ msgid "Admin PIN"
+#~ msgstr "PIN amministratore"
+
+#~ msgid "PUK"
+#~ msgstr "PUK"
+
+#~ msgid "Reset Code"
+#~ msgstr "Resetta codice"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Premere il pulsante ACK sulla scheda/token."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Utilizzare il pinpad del lettore per l'input."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Ripeti questo codice di reimpostazione"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "Ripeti questo PUK"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "Ripeti questo PIN"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Reimpostare il codice non ripetuto correttamente; Riprova"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK non ripetuto correttamente; Riprova"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN non ripetuto correttamente; Riprova"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Immettere il PIN%s%s%s per sbloccare la scheda"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"

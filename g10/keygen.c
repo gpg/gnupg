@@ -56,7 +56,7 @@
 #define DEFAULT_STD_KEY_PARAM  "ed25519/cert,sign+cv25519/encr"
 #define FUTURE_STD_KEY_PARAM   "ed25519/cert,sign+cv25519/encr"
 #define PQC_STD_KEY_PARAM_PRI  "bp384/cert,sign"
-#define PQC_STD_KEY_PARAM_SUB  "kyber768_bp256/encr"
+#define PQC_STD_KEY_PARAM_SUB  "kyber768_bp384/encr"
 #define PQC_STD_KEY_PARAM      PQC_STD_KEY_PARAM_PRI "+" PQC_STD_KEY_PARAM_SUB
 #define PQC9980_STD_KEY_PARAM_PRI  "mld65/cert,sign"
 #define PQC9980_STD_KEY_PARAM_SUB  "mlk768/encr"
@@ -1946,8 +1946,8 @@ common_gen (const char *keyparms, const char *keyparms2,
       char hexgrip1[2*KEYGRIP_LEN+1];
       char hexgrip2[2*KEYGRIP_LEN+1];
 
-      err = agent_genkey (NULL, NULL, NULL, keyparms2,
-                          1 /* No protection */,
+      err = agent_genkey (NULL, cache_nonce_addr, passwd_nonce_addr, keyparms2,
+                          !!(keygen_flags & KEYGEN_FLAG_NO_PROTECTION),
                           NULL, timestamp,
                           &s_key2);
       if (err)
@@ -7327,7 +7327,7 @@ generate_subkeypair (ctrl_t ctrl, kbnode_t keyblock, const char *algostr,
     }
   else /* Unattended mode.  */
     {
-      int flags, version;
+      int flags;
 
       err = parse_algo_usage_expire (ctrl, 1, algostr, usagestr, expirestr,
                                      &algo, &use, &expire, &nbits, &curve,

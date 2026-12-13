@@ -267,45 +267,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "ze socketu se nepodařilo se vytvořit proud (stream): %s\n"
 
-msgid "Admin PIN"
-msgstr "PIN správce"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK"
-
-msgid "Reset Code"
-msgstr "Resetační kód"
-
-msgid "Push ACK button on card/token."
-msgstr "Potvrďte tlačítkem na kartě nebo bezpečnostním zařízení."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Pro vstup použijte klávesnici čtečky."
-
-msgid "Repeat this Reset Code"
-msgstr "Zopakujte resetační kód"
-
-msgid "Repeat this PUK"
-msgstr "Zopakujte tento PUK"
-
-msgid "Repeat this PIN"
-msgstr "Zopakujte tento PIN"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Resetační kód nebyl správně zopakován; zkuste to znovu"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK nebyl zopakován správně; zkuste to znovu"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN nebyl zopakován správně; zkuste to znovu"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Prosím, zadejte PIN%s%s%s, abyste odemkli kartu"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "chyba při zápisu do roury: %s\n"
@@ -554,7 +515,8 @@ msgstr "gpg-agent již běží – nový nebude spuštěn\n"
 
 #, c-format
 msgid "socket file removed - retrying binding\n"
-msgstr "pojmenovaný socket byl odstraněn – znovu se zkouší přivlastnění socketu\n"
+msgstr ""
+"pojmenovaný socket byl odstraněn – znovu se zkouší přivlastnění socketu\n"
 
 #, c-format
 msgid "error getting nonce for the socket\n"
@@ -795,8 +757,8 @@ msgstr "Vyžádáno použití klíče%%0A  %s%%0A  %s%%0APřejete si to povolit?
 
 #, c-format
 msgid ""
-"Do you really want to delete the key identified by keygrip%%0A  %s%%0A  %%C"
-"%%0A?"
+"Do you really want to delete the key identified by keygrip%%0A  %s%%0A  "
+"%%C%%0A?"
 msgstr ""
 "Opravdu chcete smazat klíč určený pomocí keygripu%%0A  %s%%0A  %%C%%0A?"
 
@@ -6597,6 +6559,14 @@ msgstr ""
 "Syntaxe: kbxutil [volby] [soubory]\n"
 "Vypisuje, exportuje, importuje schránku na klíče (keybox).\n"
 
+# deleting secret %s failed
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "klíče"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6793,6 +6763,14 @@ msgstr[1] ""
 msgstr[2] ""
 "Do trvalého uzamčení karty zůstává %d pokusů na zadání PINu správce\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "PIN pro CHV%d je příliš krátký; minimální délka je %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "ověření CHV%d se nezdařilo: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Prosím, odemkněte kartu"
 
@@ -6805,17 +6783,19 @@ msgid "failed to use default PIN as %s: %s - disabling further default use\n"
 msgstr ""
 "použití výchozího PINu jako %s selhalo: %s – vypínám jeho budoucí použití\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "PIN pro CHV%d je příliš krátký; minimální délka je %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "ověření CHV%d se nezdařilo: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "funkce PIN callback skončila chybou: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "přístup k příkazům správce není nakonfigurován\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "funkce PIN callback skončila chybou: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Prosím, zadejte PIN"
@@ -8689,6 +8669,11 @@ msgstr "hašování OCSP odpovědi pro „%s“ selhalo: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "nepodepsáno výchozím OCSP certifikátem podepisovatele"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "chyba při kontrole platnosti certifikátu vydavatele CRL: %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "alokování prvku seznamu selhalo: %s\n"
@@ -9110,6 +9095,43 @@ msgstr "Příkazy pro správu Yubikey"
 
 msgid "manage the command history"
 msgstr "spravuje historii příkazů"
+
+#~ msgid "Admin PIN"
+#~ msgstr "PIN správce"
+
+#~ msgid "PUK"
+#~ msgstr "PUK"
+
+#~ msgid "Reset Code"
+#~ msgstr "Resetační kód"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Potvrďte tlačítkem na kartě nebo bezpečnostním zařízení."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Pro vstup použijte klávesnici čtečky."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Zopakujte resetační kód"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "Zopakujte tento PUK"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "Zopakujte tento PIN"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Resetační kód nebyl správně zopakován; zkuste to znovu"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK nebyl zopakován správně; zkuste to znovu"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN nebyl zopakován správně; zkuste to znovu"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Prosím, zadejte PIN%s%s%s, abyste odemkli kartu"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"
@@ -10519,8 +10541,8 @@ msgstr "spravuje historii příkazů"
 #~ msgid ""
 #~ "you can only clearsign with PGP 2.x style keys while in --pgp2 mode\n"
 #~ msgstr ""
-#~ "v módu --pgp2 můžete vytvářet jen čitelné podpisy s klíči formátu PGP-2."
-#~ "x\n"
+#~ "v módu --pgp2 můžete vytvářet jen čitelné podpisy s klíči formátu "
+#~ "PGP-2.x\n"
 
 #~ msgid " - probably dead - removing lock"
 #~ msgstr " – asi mrtvý – odstraňuji zámek"
@@ -10726,8 +10748,8 @@ msgstr "spravuje historii příkazů"
 #~ "\n"
 #~ "Note that the examples given above for levels 2 and 3 are *only* "
 #~ "examples.\n"
-#~ "In the end, it is up to you to decide just what \"casual\" and \"extensive"
-#~ "\"\n"
+#~ "In the end, it is up to you to decide just what \"casual\" and "
+#~ "\"extensive\"\n"
 #~ "mean to you when you sign other keys.\n"
 #~ "\n"
 #~ "If you don't know what the right answer is, answer \"0\"."
@@ -10774,8 +10796,8 @@ msgstr "spravuje historii příkazů"
 #~ "Answer \"yes\" if you really want to delete this user ID.\n"
 #~ "All certificates are then also lost!"
 #~ msgstr ""
-#~ "Pokud opravdu chcete smazat tento identifikátor uživatele, odpovězte \"ano"
-#~ "\".\n"
+#~ "Pokud opravdu chcete smazat tento identifikátor uživatele, odpovězte "
+#~ "\"ano\".\n"
 #~ "Všechny certifikáty budou také ztraceny!"
 
 #~ msgid "Answer \"yes\" if it is okay to delete the subkey"
@@ -11148,8 +11170,8 @@ msgstr "spravuje historii příkazů"
 #~ msgid ""
 #~ "please see http://www.gnupg.org/why-not-idea.html for more information\n"
 #~ msgstr ""
-#~ "více informací naleznete v dokumentu http://www.gnupg.cz/why-not-idea."
-#~ "html\n"
+#~ "více informací naleznete v dokumentu http://www.gnupg.cz/why-not-"
+#~ "idea.html\n"
 
 #~ msgid "expired: %s)"
 #~ msgstr "platnost skončila: %s)"

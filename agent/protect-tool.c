@@ -311,11 +311,13 @@ read_key (const char *fname)
   char *buf;
   size_t buflen;
   unsigned char *key;
+  const char *s;
 
   buf = read_file (fname, &buflen);
   if (!buf)
     return NULL;
-  if (buflen >= 4 && !memcmp (buf, "Key:", 4))
+  if (memistr (buf, buflen, "\nKey:")
+      || (buflen >= 4 && !ascii_strncasecmp (buf, "Key:", 4)))
     {
       log_error ("Extended key format is not supported by this tool\n");
       xfree (buf);

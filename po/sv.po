@@ -240,45 +240,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "misslyckades med att skapa flöde från uttag: %s\n"
 
-msgid "Admin PIN"
-msgstr "Admin PIN-kod"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK-kod"
-
-msgid "Reset Code"
-msgstr "Nollställ kod"
-
-msgid "Push ACK button on card/token."
-msgstr "Tryck på ACK-knappen på kortet/token."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Använd läsarens knappsats för inmatning."
-
-msgid "Repeat this Reset Code"
-msgstr "Upprepa denna nollställningskod"
-
-msgid "Repeat this PUK"
-msgstr "Upprepa denna PUK-kod"
-
-msgid "Repeat this PIN"
-msgstr "Upprepa denna PIN-kod"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Nollställningskoden repeterades inte korrekt; försök igen"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK-koden repeterades inte korrekt; försök igen"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "PIN-kod repeterades inte korrekt; försök igen"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Ange PIN-koden%s%s%s för att låsa upp kortet"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "fel vid skrivning till rör: %s\n"
@@ -6661,6 +6622,13 @@ msgstr ""
 "Syntax: kbxutil [flaggor] [filer]\n"
 "Lista, exportera, importera Keybox-data\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "nyckel"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6853,6 +6821,14 @@ msgstr[1] ""
 "%d återstående försök att ange PIN-kod för administratör innan kortet låses "
 "permanent\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "PIN-kod för CHV%d är för kort; minimumlängd är %d\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "validering av CHV%d misslyckades: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Lås upp kortet"
 
@@ -6866,17 +6842,19 @@ msgstr ""
 "misslyckades med att använda standard-PIN som %s: %s - inaktiverar "
 "ytterligare standardanvändning\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "PIN-kod för CHV%d är för kort; minimumlängd är %d\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "validering av CHV%d misslyckades: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "PIN-återanrop returnerade fel: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "åtkomst till administrationskommandon är inte konfigurerat\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "PIN-återanrop returnerade fel: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Ange PIN-koden"
@@ -8742,6 +8720,11 @@ msgstr "hashning av OCSP-svaret för '%s' misslyckades: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "inte signerad av ett standardcertifikat för OCSP-signatur"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr "fel vid kontroll av giltigheten för CRL-utfärdarens certifikat: %s\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "allokering av listobjekt misslyckades: %s\n"
@@ -9162,6 +9145,43 @@ msgstr "Hanteringskommandon för Yubikey"
 
 msgid "manage the command history"
 msgstr "hantera kommandohistoriken"
+
+#~ msgid "Admin PIN"
+#~ msgstr "Admin PIN-kod"
+
+#~ msgid "PUK"
+#~ msgstr "PUK-kod"
+
+#~ msgid "Reset Code"
+#~ msgstr "Nollställ kod"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Tryck på ACK-knappen på kortet/token."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Använd läsarens knappsats för inmatning."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Upprepa denna nollställningskod"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "Upprepa denna PUK-kod"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "Upprepa denna PIN-kod"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Nollställningskoden repeterades inte korrekt; försök igen"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK-koden repeterades inte korrekt; försök igen"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "PIN-kod repeterades inte korrekt; försök igen"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Ange PIN-koden%s%s%s för att låsa upp kortet"
 
 #, c-format
 #~ msgid "GPG_TTY has not been set - using maybe bogus default\n"

@@ -254,45 +254,6 @@ msgstr ""
 msgid "failed to create stream from socket: %s\n"
 msgstr "een gegevensstroom vanuit de socket doen ontstaan is mislukt: %s\n"
 
-msgid "Admin PIN"
-msgstr "Pincode van de beheerder"
-
-#. TRANSLATORS: A PUK is the Personal Unblocking Code
-#. used to unblock a PIN.
-msgid "PUK"
-msgstr "PUK-code"
-
-msgid "Reset Code"
-msgstr "Reset-Code"
-
-msgid "Push ACK button on card/token."
-msgstr "Druk op knop BEVESTIGEN op kaart/token."
-
-msgid "Use the reader's pinpad for input."
-msgstr "Gebruik het numeriek pad van de kaartlezer als invoer."
-
-msgid "Repeat this Reset Code"
-msgstr "Herhaal deze Reset-Code"
-
-msgid "Repeat this PUK"
-msgstr "Herhaal deze PUK-code"
-
-msgid "Repeat this PIN"
-msgstr "Herhaal deze pincode"
-
-msgid "Reset Code not correctly repeated; try again"
-msgstr "Reset-Code was niet tweemaal hetzelfde; probeer opnieuw"
-
-msgid "PUK not correctly repeated; try again"
-msgstr "PUK-code was niet tweemaal hetzelfde; probeer opnieuw"
-
-msgid "PIN not correctly repeated; try again"
-msgstr "Pincode was niet tweemaal hetzelfde; probeer opnieuw"
-
-#, c-format
-msgid "Please enter the PIN%s%s%s to unlock the card"
-msgstr "Gelieve de pincode%s%s%s in te voeren om de kaart te ontgrendelen"
-
 #, c-format
 msgid "error writing to pipe: %s\n"
 msgstr "fout bij het schrijven naar pijp: %s\n"
@@ -4010,8 +3971,8 @@ msgstr ""
 
 msgid "You may not add a designated revoker to a PGP 2.x-style key.\n"
 msgstr ""
-"U mag geen bevoegde intrekker toevoegen aan een sleutel van het type PGP 2."
-"x.\n"
+"U mag geen bevoegde intrekker toevoegen aan een sleutel van het type PGP "
+"2.x.\n"
 
 msgid "Enter the user ID of the designated revoker: "
 msgstr "Voer de gebruikers-ID in van de bevoegde intrekker: "
@@ -6776,6 +6737,13 @@ msgstr ""
 "Syntaxis: kbxutil [opties] [bestanden]\n"
 "Tonen, exporteren, importeren van Keybox-gegevens (sleutelkistje-data)\n"
 
+#. TRANSLATORS: This labels the key reference (e.g. "PIV.9A")
+#. * in the PIN prompt.
+#, fuzzy
+#| msgid "key"
+msgid "Key"
+msgstr "sleutel"
+
 #. TRANSLATORS: Put a \x1f right before a colon.  This can be
 #. * used by pinentry to nicely align the names and values.  Keep
 #. * the %s at the start and end of the string.
@@ -6975,6 +6943,14 @@ msgstr[1] ""
 "De beheerder heeft %d resterende pogingen om de pincode in te voeren\n"
 "voordat de kaart permanent vergrendeld wordt\n"
 
+#, c-format
+msgid "PIN for CHV%d is too short; minimum length is %d\n"
+msgstr "Pincode voor CHV%d is te kort; die moet minimaal %d lang zijn\n"
+
+#, c-format
+msgid "verify CHV%d failed: %s\n"
+msgstr "controle van CHV%d is mislukt: %s\n"
+
 msgid "||Please unlock the card"
 msgstr "||Gelieve de kaart te ontgrendelen"
 
@@ -6988,17 +6964,19 @@ msgstr ""
 "de standaardpincode gebruiken voor %s is mislukt: %s - standaard\n"
 "wordt in het vervolg niet meer gebruikt\n"
 
-#, c-format
-msgid "PIN for CHV%d is too short; minimum length is %d\n"
-msgstr "Pincode voor CHV%d is te kort; die moet minimaal %d lang zijn\n"
-
-#, c-format
-msgid "verify CHV%d failed: %s\n"
-msgstr "controle van CHV%d is mislukt: %s\n"
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "pinpad_prompt returned error: %s\n"
+msgstr "Herroepen van de pincode gaf een fout: %s\n"
 
 #, c-format
 msgid "access to admin commands is not configured\n"
 msgstr "toegang tot beheerderscommando's is niet ingesteld\n"
+
+#, fuzzy, c-format
+#| msgid "PIN callback returned error: %s\n"
+msgid "askpin returned error: %s\n"
+msgstr "Herroepen van de pincode gaf een fout: %s\n"
 
 msgid "||Please enter the PIN"
 msgstr "||Gelieve de pincode in te voeren"
@@ -8947,6 +8925,14 @@ msgstr "het hashen van het OCSP-antwoord voor '%s' is mislukt: %s\n"
 msgid "not signed by a default OCSP signer's certificate"
 msgstr "niet ondertekend door een standaard OCSP-ondertekenaarscertificaat"
 
+#, fuzzy, c-format
+#| msgid "error checking validity of CRL issuer certificate: %s\n"
+msgid "error checking validity of OCSP responder certificate: %s\n"
+msgstr ""
+"fout bij het controleren van de geldigheid van het certificaat van de "
+"uitgever van de lijst met intrekkingen: %s\n"
+"\n"
+
 #, c-format
 msgid "allocating list item failed: %s\n"
 msgstr "lijstitem toewijzen is mislukt: %s\n"
@@ -9378,6 +9364,43 @@ msgstr "Beheercommando's voor Yubikey"
 
 msgid "manage the command history"
 msgstr "de commandogeschiedenis beheren"
+
+#~ msgid "Admin PIN"
+#~ msgstr "Pincode van de beheerder"
+
+#~ msgid "PUK"
+#~ msgstr "PUK-code"
+
+#~ msgid "Reset Code"
+#~ msgstr "Reset-Code"
+
+#~ msgid "Push ACK button on card/token."
+#~ msgstr "Druk op knop BEVESTIGEN op kaart/token."
+
+#~ msgid "Use the reader's pinpad for input."
+#~ msgstr "Gebruik het numeriek pad van de kaartlezer als invoer."
+
+#~ msgid "Repeat this Reset Code"
+#~ msgstr "Herhaal deze Reset-Code"
+
+#~ msgid "Repeat this PUK"
+#~ msgstr "Herhaal deze PUK-code"
+
+#~ msgid "Repeat this PIN"
+#~ msgstr "Herhaal deze pincode"
+
+#~ msgid "Reset Code not correctly repeated; try again"
+#~ msgstr "Reset-Code was niet tweemaal hetzelfde; probeer opnieuw"
+
+#~ msgid "PUK not correctly repeated; try again"
+#~ msgstr "PUK-code was niet tweemaal hetzelfde; probeer opnieuw"
+
+#~ msgid "PIN not correctly repeated; try again"
+#~ msgstr "Pincode was niet tweemaal hetzelfde; probeer opnieuw"
+
+#, c-format
+#~ msgid "Please enter the PIN%s%s%s to unlock the card"
+#~ msgstr "Gelieve de pincode%s%s%s in te voeren om de kaart te ontgrendelen"
 
 #, c-format
 #~ msgid "waiting for process %d to terminate failed: %s\n"
