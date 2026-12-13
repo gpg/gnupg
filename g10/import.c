@@ -40,6 +40,7 @@
 #include "../common/membuf.h"
 #include "../common/init.h"
 #include "../common/mbox-util.h"
+#include "../common/slhdsa.h"
 #include "key-check.h"
 #include "key-clean.h"
 
@@ -1393,9 +1394,9 @@ check_prefs (ctrl_t ctrl, kbnode_t keyblock)
 		  if(openpgp_md_test_algo(prefs->value))
 		    {
 		      const char *algo =
-                        (gcry_md_test_algo (prefs->value)
+                        (openpgp_md_test_algo (prefs->value)
                          ? num
-                         : gcry_md_algo_name (prefs->value));
+                         : openpgp_md_algo_name (prefs->value));
 		      if(!problem)
 			check_prefs_warning(pk);
 		      log_info(_("         \"%s\": preference for digest"
@@ -2664,6 +2665,61 @@ build_sexp_from_mlk (gcry_sexp_t *r_skey, PKT_public_key *pk,
 }
 
 
+/* Expand the RFC 9980 ML-DSA seed and build a pair for the agent.  */
+static gpg_error_t
+build_sexp_from_mld (gcry_sexp_t *r_skey, PKT_public_key *pk)
+{
+  gpg_error_t err;
+  gcry_sexp_t edkey = NULL;
+  gcry_sexp_t params = NULL;
+  gcry_sexp_t mldkey = NULL;
+  gcry_sexp_t mldpriv = NULL;
+  gcry_mpi_t mldpub = NULL;
+  const int is_mld65 = pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519;
+
+  *r_skey = NULL;
+
+  err = gcry_sexp_build (&edkey, NULL,
+                         "(private-key(ecc(curve %s)(flags eddsa)(q%m)(d%m)))",
+                         is_mld65? "Ed25519" : "Ed448",
+                         pk->pkey[0], pk->pkey[2]);
+  if (!err)
+    err = gcry_pk_testkey (edkey);
+  if (!err)
+    err = gcry_sexp_build (&params, NULL, "(genkey(%s(S%m)))",
+                           is_mld65? "dilithium3" : "dilithium5",
+                           pk->pkey[3]);
+  if (!err)
+    err = gcry_pk_genkey (&mldkey, params);
+  if (!err)
+    err = gcry_sexp_extract_param (mldkey, "public-key", "/p", &mldpub, NULL);
+  if (err)
+    goto leave;
+
+  if (gcry_mpi_cmp (pk->pkey[1], mldpub))
+    {
+      err = gpg_error (GPG_ERR_BAD_PUBKEY);
+      log_error ("key import failed: public key does not match private key\n");
+      goto leave;
+    }
+
+  mldpriv = gcry_sexp_find_token (mldkey, "private-key", 0);
+  if (!mldpriv)
+    err = gpg_error (GPG_ERR_INV_DATA);
+  else
+    err = gcry_sexp_build (r_skey, NULL, "(composite-key%S%S)",
+                           edkey, mldpriv);
+
+ leave:
+  gcry_mpi_release (mldpub);
+  gcry_sexp_release (mldpriv);
+  gcry_sexp_release (mldkey);
+  gcry_sexp_release (params);
+  gcry_sexp_release (edkey);
+  return err;
+}
+
+
 /* Return a malloced string with the canonical name of the curve
  * represented by MPI A.  If no canonical name is known the OID in
  * dotted-decimal form is returned.  On error NULL is returned. */
@@ -2791,6 +2847,21 @@ build_mode1003_sexp (PKT_public_key *pk, gcry_sexp_t *result)
       err = gcry_sexp_build
         (&skey, NULL,"(private-key(ecc(curve Ed25519)(flags eddsa)(q%m)(d%m)))",
          pk->pkey[0], pk->pkey[1]);
+      break;
+
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448:
+      err = build_sexp_from_mld (&skey, pk);
+      break;
+
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
+      err = gnupg_slhdsa_test_algo (pk->pubkey_algo);
+      if (!err)
+        err = gcry_sexp_build
+          (&skey, NULL, "(private-key(%s(p %m)(s %m)))",
+           gnupg_slhdsa_algo_name (pk->pubkey_algo), pk->pkey[0], pk->pkey[1]);
       break;
 
     case PUBKEY_ALGO_MLK768_25519:

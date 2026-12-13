@@ -58,6 +58,7 @@ static const struct {
   const char *parmlist;
   int prot_from, prot_to;
   int ecc_hack;
+  const char *seed_name;
 } protect_info[] = {
   { "rsa",  "nedpqu", 2, 5 },
   { "dsa",  "pqgyx", 4, 4 },
@@ -65,9 +66,15 @@ static const struct {
   { "ecdsa","pabgnqd", 6, 6, 1 },
   { "ecdh", "pabgnqd", 6, 6, 1 },
   { "ecc",  "pabgnqd", 6, 6, 1 },
-  { "kyber512", "ps", 1, 1 },
-  { "kyber768", "ps", 1, 1 },
-  { "kyber1024", "ps", 1, 1 },
+  { "kyber512", "ps", 1, 1, 0, "seed" },
+  { "kyber768", "ps", 1, 1, 0, "seed" },
+  { "kyber1024", "ps", 1, 1, 0, "seed" },
+  { "dilithium2", "ps", 1, 1, 0, "S" },
+  { "dilithium3", "ps", 1, 1, 0, "S" },
+  { "dilithium5", "ps", 1, 1, 0, "S" },
+  { "SLH-DSA-SHAKE-128s", "ps", 1, 1 },
+  { "SLH-DSA-SHAKE-128f", "ps", 1, 1 },
+  { "SLH-DSA-SHAKE-256s", "ps", 1, 1 },
   { NULL }
 };
 
@@ -661,6 +668,21 @@ agent_protect (const unsigned char *plainkey, const char *passphrase,
       if (i == prot_to_idx)
         prot_end = s;
       s++;
+    }
+  /* Protect an optional seed together with the expanded private key.  */
+  if (*s == '(' && protect_info[infidx].seed_name)
+    {
+      s++;
+      n = snext (&s);
+      if (!n || !smatch (&s, n, protect_info[infidx].seed_name))
+        return gpg_error (GPG_ERR_INV_SEXP);
+      n = snext (&s);
+      if (!n)
+        return gpg_error (GPG_ERR_INV_SEXP);
+      s += n;
+      if (*s != ')')
+        return gpg_error (GPG_ERR_INV_SEXP);
+      prot_end = s++;
     }
   if (*s != ')' || !prot_begin || !prot_end )
     return gpg_error (GPG_ERR_INV_SEXP);

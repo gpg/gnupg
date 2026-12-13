@@ -565,7 +565,8 @@ print_sesenc_list (ctrl_t ctrl, struct seskey_enc_list *list)
                   keystr (list->u.pub.keyid));
 
       if (opt.flags.require_pqc_encryption
-          && pk->pubkey_algo != PUBKEY_ALGO_KYBER)
+          && list->u.pub.pubkey_algo != PUBKEY_ALGO_KYBER
+          && !IS_PUBKEY_ALGO_MLK (list->u.pub.pubkey_algo))
         log_info (_("WARNING: key is not quantum-resistant\n"));
 
       free_public_key (pk);
@@ -595,6 +596,19 @@ proc_encrypted (CTX c, PACKET *pkt)
     }
   else /* No PKT indicates the add-recipients mode.  */
     log_assert (c->ctrl->modify_recipients);
+
+  if (pkt && pkt->pkttype == PKT_ENCRYPTED)
+    {
+      struct seskey_enc_list *el;
+
+      for (el = c->sesenc_list; el; el = el->next)
+        if (!el->u_sym && IS_PUBKEY_ALGO_RFC9980_KEM (el->u.pub.pubkey_algo))
+          {
+            log_error (_("obsolete encrypted data packet with an ML-KEM recipient\n"));
+            write_status_errcode ("decryption", GPG_ERR_BAD_DATA);
+            return;
+          }
+    }
 
   if (early_plaintext)
     {
@@ -1034,7 +1048,8 @@ proc_plaintext( CTX c, PACKET *pkt )
           if (ops->digest_algo)
             {
               if (!opt.skip_verify)
-                gcry_md_enable (c->mfx.md, ops->digest_algo);
+                gcry_md_enable (c->mfx.md,
+                                map_md_openpgp_to_gcry (ops->digest_algo));
 
               any = 1;
 
@@ -1062,7 +1077,7 @@ proc_plaintext( CTX c, PACKET *pkt )
           clearsig = (*data == 0x01);
           for (data++, datalen--; datalen; datalen--, data++)
             if (!opt.skip_verify)
-              gcry_md_enable (c->mfx.md, *data);
+              gcry_md_enable (c->mfx.md, map_md_openpgp_to_gcry (*data));
           any = 1;
           break;  /* Stop here as one-pass signature packets are not
                      expected.  */
@@ -1071,7 +1086,8 @@ proc_plaintext( CTX c, PACKET *pkt )
         {
           /* The SIG+LITERAL case that PGP used to use.  */
           if (!opt.skip_verify)
-            gcry_md_enable (c->mfx.md, n->pkt->pkt.signature->digest_algo);
+            gcry_md_enable (c->mfx.md, map_md_openpgp_to_gcry
+                            (n->pkt->pkt.signature->digest_algo));
           any = 1;
         }
     }
@@ -1343,7 +1359,7 @@ do_check_sig (CTX c, kbnode_t node, const void *extrahash, size_t extrahashlen,
 
   if (md_good)
     {
-      unsigned char *buffer = gcry_md_read (md_good, sig->digest_algo);
+      unsigned char *buffer = gcry_md_read (md_good, map_md_openpgp_to_gcry (algo));
       sig->digest_len = gcry_md_get_algo_dlen (map_md_openpgp_to_gcry (algo));
       memcpy (sig->digest, buffer, sig->digest_len);
     }
@@ -1932,7 +1948,8 @@ issuer_fpr_raw (PKT_signature *sig, size_t *r_len)
   size_t n;
 
   p = parse_sig_subpkt (sig, 1, SIGSUBPKT_ISSUER_FPR, &n);
-  if (p && ((n == 21 && p[0] == 4) || (n == 33 && p[0] == 5)))
+  if (p && ((n == 21 && p[0] == 4) || (n == 33 && p[0] == 5)
+            || (n == 33 && p[0] == 6 && sig->version == 6)))
     {
       *r_len = n - 1;
       return p+1;
@@ -2071,10 +2088,17 @@ check_sig_and_print (CTX c, kbnode_t node)
       }
     else if (n->pkt->pkttype == PKT_ONEPASS_SIG)
       {
+        PKT_onepass_sig *ops = n->pkt->pkt.onepass_sig;
+        int have_v6 = ops->version == 6;
+
         /* This is the "O{1,n} P S{1,n}" case (standard signature). */
         for (n_onepass=1, n = n->next;
              n && n->pkt->pkttype == PKT_ONEPASS_SIG; n = n->next)
-          n_onepass++;
+          {
+            n_onepass++;
+            if (n->pkt->pkt.onepass_sig->version == 6)
+              have_v6 = 1;
+          }
         if (!n || !(n->pkt->pkttype == PKT_GPG_CONTROL
                     && (n->pkt->pkt.gpg_control->control
                         == CTRLPKT_PLAINTEXT_MARK)))
@@ -2101,6 +2125,33 @@ check_sig_and_print (CTX c, kbnode_t node)
             log_info ("number of one-pass packets does not match "
                       "number of signature packets\n");
             goto ambiguous;
+          }
+
+        if (have_v6 || sig->version == 6)
+          {
+            size_t fprlen;
+            const byte *fpr = issuer_fpr_raw (sig, &fprlen);
+
+            if (n_onepass != 1)
+              {
+                log_error (_("cannot verify multiple one-pass signatures "
+                             "with a version 6 signature\n"));
+                rc = gpg_error (GPG_ERR_NOT_SUPPORTED);
+                goto leave;
+              }
+            if (ops->version != 6 || sig->version != 6
+                || ops->sig_class != sig->sig_class
+                || ops->digest_algo != sig->digest_algo
+                || ops->pubkey_algo != sig->pubkey_algo
+                || !ops->salt || !sig->salt
+                || gcry_mpi_cmp (ops->salt, sig->salt)
+                || (fpr && (fprlen != sizeof ops->fpr
+                            || memcmp (fpr, ops->fpr, fprlen))))
+              {
+                log_error (_("one-pass packet does not match signature\n"));
+                rc = gpg_error (GPG_ERR_INV_PACKET);
+                goto leave;
+              }
           }
       }
     else if (n->pkt->pkttype == PKT_GPG_CONTROL
@@ -2640,7 +2691,7 @@ check_sig_and_print (CTX c, kbnode_t node)
           log_info (_("%s signature, digest algorithm %s%s%s\n"),
                     sig->sig_class==0x00?_("binary"):
                     sig->sig_class==0x01?_("textmode"):_("unknown"),
-                    gcry_md_algo_name (sig->digest_algo),
+                    openpgp_md_algo_name (sig->digest_algo),
                     *pkstrbuf?_(", key algorithm "):"", pkstrbuf);
         }
 
@@ -2788,7 +2839,8 @@ proc_tree (CTX c, kbnode_t node)
           /* Fixme: why looking for the signature packet and not the
              one-pass packet?  */
           for (n1 = node; (n1 = find_next_kbnode (n1, PKT_SIGNATURE));)
-            gcry_md_enable (c->mfx.md, n1->pkt->pkt.signature->digest_algo);
+            gcry_md_enable (c->mfx.md, map_md_openpgp_to_gcry
+                            (n1->pkt->pkt.signature->digest_algo));
 
           if (n1 && n1->pkt->pkt.onepass_sig->sig_class == 0x01)
             use_textmode = 1;
@@ -2901,9 +2953,33 @@ proc_tree (CTX c, kbnode_t node)
         {
           /* Detached signature */
           free_md_filter_context (&c->mfx);
-          rc = gcry_md_open (&c->mfx.md, sig->digest_algo, 0);
+          rc = openpgp_md_test_algo (sig->digest_algo);
+          if (!rc)
+            rc = gcry_md_open (&c->mfx.md,
+                               map_md_openpgp_to_gcry (sig->digest_algo), 0);
           if (rc)
             goto detached_hash_err;
+
+          if (sig->version == 6)
+            {
+              const void *salt;
+              unsigned int saltbits;
+
+              if (!sig->salt
+                  || !gcry_mpi_get_flag (sig->salt, GCRYMPI_FLAG_OPAQUE)
+                  || !(salt = gcry_mpi_get_opaque (sig->salt, &saltbits))
+                  || !saltbits || saltbits % 8)
+                {
+                  rc = gpg_error (GPG_ERR_INV_PACKET);
+                  goto detached_hash_err;
+                }
+              if (find_next_kbnode (node, PKT_SIGNATURE))
+                {
+                  rc = gpg_error (GPG_ERR_NOT_SUPPORTED);
+                  goto detached_hash_err;
+                }
+              gcry_md_write (c->mfx.md, salt, saltbits / 8);
+            }
 
           if (multiple_ok)
             {

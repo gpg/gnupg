@@ -1438,7 +1438,7 @@ algo_available( preftype_t preftype, int algo, const struct pref_hint *hint)
     {
       if (hint && hint->digest_length)
 	{
-          unsigned int n = gcry_md_get_algo_dlen (algo);
+          unsigned int n = gcry_md_get_algo_dlen (map_md_openpgp_to_gcry (algo));
 
           if (hint->exact)
             {
@@ -1596,6 +1596,13 @@ select_algo_from_prefs(PK_LIST pk_list, int preftype,
 	  scores[0]=2; /* Uncompressed is second choice */
 	  mask[0]|=3;
 	}
+
+      if (preftype == PREFTYPE_SYM && pkr->pk->flags.pq_cert
+          && !(mask[CIPHER_ALGO_AES256 / 32] & (1u << (CIPHER_ALGO_AES256 % 32))))
+        {
+          scores[CIPHER_ALGO_AES256] += rank++;
+          mask[CIPHER_ALGO_AES256 / 32] |= 1u << (CIPHER_ALGO_AES256 % 32);
+        }
 
       /* If the key didn't have the implicit algorithm listed
 	 explicitly, add it here at the tail of the list. */

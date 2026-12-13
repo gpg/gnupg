@@ -278,9 +278,12 @@ encode_md_value (PKT_public_key *pk, gcry_md_hd_t md, int hash_algo)
 
   log_assert (hash_algo);
   log_assert (pk);
+  hash_algo = map_md_openpgp_to_gcry (hash_algo);
 
   if (pk->pubkey_algo == PUBKEY_ALGO_EDDSA
-      || pk->pubkey_algo == PUBKEY_ALGO_ED25519)
+      || pk->pubkey_algo == PUBKEY_ALGO_ED25519
+      || IS_PUBKEY_ALGO_MLD (pk->pubkey_algo)
+      || PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo))
     {
       /* EdDSA signs data of arbitrary length.  Thus no special
          treatment is required.  */

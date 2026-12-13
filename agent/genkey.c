@@ -28,6 +28,7 @@
 #include "agent.h"
 #include "../common/i18n.h"
 #include "../common/sysutils.h"
+#include "../common/slhdsa.h"
 
 
 void
@@ -60,7 +61,11 @@ store_key (ctrl_t ctrl, gcry_sexp_t private,
   size_t len;
   unsigned char grip[KEYGRIP_LEN];
 
-  if ( !gcry_pk_get_keygrip (private, grip) )
+  if (gnupg_slhdsa_key_algo (private))
+    err = gnupg_slhdsa_private_keygrip (private, grip);
+  else
+    err = gcry_pk_get_keygrip (private, grip) ? 0 : gpg_error (GPG_ERR_BAD_SECKEY);
+  if (err)
     {
       log_error ("can't calculate keygrip\n");
       return gpg_error (GPG_ERR_GENERAL);
@@ -521,6 +526,45 @@ agent_ask_new_passphrase (ctrl_t ctrl, const char *prompt,
 
 
 
+/* Older Libgcrypt versions require an explicit ML-DSA seed.  Generate
+ * it here so the private seed never crosses the agent connection. */
+static gpg_error_t
+generate_key (gcry_sexp_t *r_key, gcry_sexp_t params)
+{
+  gpg_error_t err;
+  gcry_sexp_t genkey, algo, seed_params = NULL;
+  char *name;
+  unsigned char *seed;
+  pubkey_algo_t slh_algo = gnupg_slhdsa_key_algo (params);
+
+  if (slh_algo)
+    return gnupg_slhdsa_generate (slh_algo, r_key);
+  err = gcry_pk_genkey (r_key, params);
+  if (gpg_err_code (err) != GPG_ERR_MISSING_VALUE
+      && gpg_err_code (err) != GPG_ERR_NO_OBJ)
+    return err;
+
+  genkey = gcry_sexp_find_token (params, "genkey", 0);
+  algo = gcry_sexp_cadr (genkey);
+  gcry_sexp_release (genkey);
+  name = gcry_sexp_nth_string (algo, 0);
+  if (name && gcry_sexp_length (algo) == 1
+      && gcry_pk_map_name (name) == GCRY_PK_MLDSA)
+    {
+      seed = gcry_random_bytes_secure (32, GCRY_STRONG_RANDOM);
+      err = gcry_sexp_build (&seed_params, NULL, "(genkey(%s(S%b)))",
+                             name, 32, seed);
+      gcry_free (seed);
+      if (!err)
+        err = gcry_pk_genkey (r_key, seed_params);
+    }
+  gcry_free (name);
+  gcry_sexp_release (algo);
+  gcry_sexp_release (seed_params);
+  return err;
+}
+
+
 /* Generate a new keypair according to the parameters given in
  * KEYPARAM.  If CACHE_NONCE is given first try to lookup a passphrase
  * using the cache nonce.  If NO_PROTECTION is true the key will not
@@ -577,7 +621,7 @@ agent_genkey (ctrl_t ctrl, unsigned int flags,
       passphrase = passphrase_buffer;
     }
 
-  rc = gcry_pk_genkey (&s_key, s_keyparam );
+  rc = generate_key (&s_key, s_keyparam);
   gcry_sexp_release (s_keyparam);
   if (rc)
     {
@@ -631,7 +675,9 @@ agent_genkey (ctrl_t ctrl, unsigned int flags,
         {
           unsigned char grip[20];
           char hexgrip[40+1];
-          if (gcry_pk_get_keygrip (s_private, grip))
+          if (gnupg_slhdsa_key_algo (s_private)
+              ? !gnupg_slhdsa_private_keygrip (s_private, grip)
+              : !!gcry_pk_get_keygrip (s_private, grip))
             {
               bin2hex(grip, 20, hexgrip);
               rc = agent_put_cache (ctrl, hexgrip,

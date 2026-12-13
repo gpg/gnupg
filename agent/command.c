@@ -41,6 +41,7 @@
 #include "../common/ssh-utils.h"
 #include "../common/asshelp.h"
 #include "../common/server-help.h"
+#include "../common/slhdsa.h"
 
 
 /* Maximum allowed size of the inquired ciphertext.  */
@@ -2953,6 +2954,13 @@ cmd_import_key (assuan_context_t ctx, char *line)
     keydata_type = KEYDATA_PGP_TRANSFER;
   else if (tag && taglen == 13 && !memcmp (tag, "composite-key", 13))
     keydata_type = KEYDATA_COMPOSITE;
+  else if (mode1003 && gnupg_slhdsa_key_algo (keydata))
+    {
+      err = gnupg_slhdsa_private_keygrip (keydata, grip1);
+      if (err)
+        goto leave;
+      keydata_type = KEYDATA_NORMAL;
+    }
   else if (gcry_pk_get_keygrip (keydata, grip1))
     keydata_type = KEYDATA_NORMAL;
   else /* get_keygrip failed */

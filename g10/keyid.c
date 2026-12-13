@@ -37,6 +37,7 @@
 #include "../common/i18n.h"
 #include "rmd160.h"
 #include "../common/host2net.h"
+#include "../common/slhdsa.h"
 
 
 #define KEYID_STR_SIZE 19
@@ -129,6 +130,11 @@ pubkey_string (PKT_public_key *pk, char *buffer, size_t bufsize)
     case PUBKEY_ALGO_EDDSA:     prefix = "";    break;
     case PUBKEY_ALGO_X25519:       fixed = "ietf25";     break;
     case PUBKEY_ALGO_ED25519:      fixed = "ietf27";     break;
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
+      fixed = gnupg_slhdsa_algo_name (pk->pubkey_algo);
+      break;
     case PUBKEY_ALGO_MLD65_25519:  fixed = "mld65";      break;
     case PUBKEY_ALGO_MLD87_448:    fixed = "mld87";      break;
     case PUBKEY_ALGO_MLK768_25519: fixed = "mlk768";        break;
@@ -1360,8 +1366,22 @@ keygrip_from_pk (PKT_public_key *pk, unsigned char *array, int get_second)
                get_second?" (second)":"", pk->version, pk->pubkey_algo);
 
   if (get_second && !(pk->pubkey_algo == PUBKEY_ALGO_KYBER
-                      || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)))
+                      || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)
+                      || IS_PUBKEY_ALGO_MLD (pk->pubkey_algo)))
     return gpg_error (GPG_ERR_FALSE);
+
+  if (PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo))
+    {
+      const unsigned char *key;
+      unsigned int bits;
+
+      if (!pk->pkey[0] || !gcry_mpi_get_flag (pk->pkey[0], GCRYMPI_FLAG_OPAQUE))
+        return gpg_error (GPG_ERR_BAD_PUBKEY);
+      key = gcry_mpi_get_opaque (pk->pkey[0], &bits);
+      if (bits % 8)
+        return gpg_error (GPG_ERR_BAD_PUBKEY);
+      return gnupg_slhdsa_keygrip (pk->pubkey_algo, key, bits / 8, array);
+    }
 
   switch (pk->pubkey_algo)
     {
@@ -1420,6 +1440,21 @@ keygrip_from_pk (PKT_public_key *pk, unsigned char *array, int get_second)
       err = gcry_sexp_build (&s_pkey, NULL,
                              "(public-key(ecc(curve Ed25519)"
                              "(flags eddsa)(q%m)))", pk->pkey[0]);
+      break;
+
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448:
+      if (get_second)
+        err = gcry_sexp_build (&s_pkey, NULL,
+                               "(public-key(%s(p%m)))",
+                               pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519?
+                               "dilithium3" : "dilithium5", pk->pkey[1]);
+      else
+        err = gcry_sexp_build (&s_pkey, NULL,
+                               "(public-key(ecc(curve %s)"
+                               "(flags eddsa)(q%m)))",
+                               pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519?
+                               "Ed25519" : "Ed448", pk->pkey[0]);
       break;
 
     case PUBKEY_ALGO_KYBER:
@@ -1563,7 +1598,8 @@ hexkeygrip_from_pk (PKT_public_key *pk, char **r_grip)
   if (!err)
     {
       if (pk->pubkey_algo == PUBKEY_ALGO_KYBER
-          || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo))
+          || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)
+          || IS_PUBKEY_ALGO_MLD (pk->pubkey_algo))
         {
           err = keygrip_from_pk (pk, grip2, 1);
           if (err)

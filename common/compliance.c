@@ -217,6 +217,13 @@ gnupg_pk_is_compliant (enum gnupg_compliance_mode compliance, int algo,
     case PUBKEY_ALGO_ELGAMAL:
       return 0; /* Signing with Elgamal is not at all supported.  */
 
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448:
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
+      return compliance == CO_GNUPG;
+
     case PUBKEY_ALGO_KYBER:
     case PUBKEY_ALGO_MLK768_25519:
     case PUBKEY_ALGO_MLK1024_448:

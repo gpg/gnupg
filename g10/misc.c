@@ -69,6 +69,7 @@
 #include "call-agent.h"
 #include "../common/i18n.h"
 #include "../common/zb32.h"
+#include "../common/slhdsa.h"
 
 
 /* FIXME: Libgcrypt 1.9 will support EAX.  Until we name this a
@@ -726,6 +727,15 @@ openpgp_pk_test_algo2 (pubkey_algo_t algo, unsigned int use)
   enum gcry_pk_algos ga = 0;
   size_t use_buf = use;
 
+  if (PUBKEY_ALGO_IS_SLH_DSA (algo))
+    {
+      if (!RFC9980)
+        return gpg_error (GPG_ERR_PUBKEY_ALGO);
+      if (use & ~(PUBKEY_USAGE_CERT | PUBKEY_USAGE_SIG))
+        return gpg_error (GPG_ERR_WRONG_PUBKEY_ALGO);
+      return gnupg_slhdsa_test_algo (algo);
+    }
+
   switch (algo)
     {
 #ifdef GPG_USE_RSA
@@ -770,6 +780,12 @@ openpgp_pk_test_algo2 (pubkey_algo_t algo, unsigned int use)
     case PUBKEY_ALGO_ED25519:
       if (RFC9980)
         ga = GCRY_PK_EDDSA;
+      break;
+
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448:
+      if (RFC9980)
+        ga = GCRY_PK_MLDSA;
       break;
 
     case PUBKEY_ALGO_X25519:
@@ -856,6 +872,9 @@ openpgp_pk_algo_usage ( int algo )
           use = PUBKEY_USAGE_ENC | PUBKEY_USAGE_RENC;
           break;
 
+      case PUBKEY_ALGO_SLH_DSA_128S:
+      case PUBKEY_ALGO_SLH_DSA_128F:
+      case PUBKEY_ALGO_SLH_DSA_256S:
       case PUBKEY_ALGO_MLD65_25519:
       case PUBKEY_ALGO_MLD87_448:
           use = PUBKEY_USAGE_CERT | PUBKEY_USAGE_SIG;
@@ -873,6 +892,9 @@ openpgp_pk_algo_usage ( int algo )
 const char *
 openpgp_pk_algo_name (pubkey_algo_t algo)
 {
+  if (PUBKEY_ALGO_IS_SLH_DSA (algo))
+    return gnupg_slhdsa_algo_name (algo);
+
   switch (algo)
     {
     case PUBKEY_ALGO_RSA:
@@ -887,6 +909,8 @@ openpgp_pk_algo_name (pubkey_algo_t algo)
     case PUBKEY_ALGO_KYBER:     return "Kyber";
     case PUBKEY_ALGO_X25519:    return "ietf25";
     case PUBKEY_ALGO_ED25519:   return "ietf27";
+    case PUBKEY_ALGO_MLD65_25519: return "mld65";
+    case PUBKEY_ALGO_MLD87_448:   return "mld87";
     case PUBKEY_ALGO_MLK768_25519: return "mlk768";
     case PUBKEY_ALGO_MLK768_NP384: return "mlk768_np384";
     case PUBKEY_ALGO_MLK768_BP384: return "mlk768_bp384";
@@ -895,6 +919,18 @@ openpgp_pk_algo_name (pubkey_algo_t algo)
     case PUBKEY_ALGO_MLK1024_BP512:return "mlk1024_bp512";
     default: return "?";
     }
+}
+
+
+/* RFC 9980 section 7.2 applies to the subkey's algorithm.  */
+int
+rfc9980_binding_hash_allowed (pubkey_algo_t algo, digest_algo_t digest)
+{
+  if (IS_PUBKEY_ALGO_RFC9980_KEM (algo) || IS_PUBKEY_ALGO_MLD (algo)
+      || PUBKEY_ALGO_IS_SLH_DSA (algo))
+    return digest != DIGEST_ALGO_MD5 && digest != DIGEST_ALGO_SHA1
+           && digest != DIGEST_ALGO_RMD160;
+  return 1;
 }
 
 
@@ -938,6 +974,8 @@ map_md_openpgp_to_gcry (digest_algo_t algo)
 #else
     case DIGEST_ALGO_SHA512: return 0;
 #endif
+    case DIGEST_ALGO_SHA3_256: return GCRY_MD_SHA3_256;
+    case DIGEST_ALGO_SHA3_512: return GCRY_MD_SHA3_512;
     default: return 0;
     }
 }
@@ -973,6 +1011,8 @@ openpgp_md_algo_name (int algo)
     case DIGEST_ALGO_SHA384: return "SHA384";
     case DIGEST_ALGO_SHA512: return "SHA512";
     case DIGEST_ALGO_SHA224: return "SHA224";
+    case DIGEST_ALGO_SHA3_256: return "SHA3-256";
+    case DIGEST_ALGO_SHA3_512: return "SHA3-512";
     }
   return "?";
 }
@@ -1356,6 +1396,10 @@ string_to_digest_algo (const char *string)
   /* FIXME: We should make use of our wrapper function and not assume
      that there is a 1 to 1 mapping between OpenPGP and Libgcrypt.  */
   val = gcry_md_map_name (string);
+  if (val == GCRY_MD_SHA3_256)
+    return DIGEST_ALGO_SHA3_256;
+  if (val == GCRY_MD_SHA3_512)
+    return DIGEST_ALGO_SHA3_512;
   if (!val && string && (string[0]=='H' || string[0]=='h'))
     {
       char *endptr;
@@ -1803,7 +1847,12 @@ pubkey_get_npkey (pubkey_algo_t algo)
     case PUBKEY_ALGO_EDDSA:     return 2;
     case PUBKEY_ALGO_KYBER:     return 3;
     case PUBKEY_ALGO_X25519:       return 1;
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
     case PUBKEY_ALGO_ED25519:      return 1;
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448: return 2;
     default:
       if (IS_PUBKEY_ALGO_MLK (algo))
         return 2;
@@ -1829,7 +1878,12 @@ pubkey_get_nskey (pubkey_algo_t algo)
     case PUBKEY_ALGO_EDDSA:     return 3;
     case PUBKEY_ALGO_KYBER:     return 5;
     case PUBKEY_ALGO_X25519:    return 2;
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
     case PUBKEY_ALGO_ED25519:   return 2;
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448: return 4;
     default:
       if (IS_PUBKEY_ALGO_MLK (algo))
         return 4;
@@ -1852,7 +1906,12 @@ pubkey_get_nsig (pubkey_algo_t algo)
     case PUBKEY_ALGO_ECDSA:     return 2;
     case PUBKEY_ALGO_ELGAMAL:   return 2;
     case PUBKEY_ALGO_EDDSA:     return 2;
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
     case PUBKEY_ALGO_ED25519:   return 1;
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448: return 2;
     default: return 0;
     }
 }

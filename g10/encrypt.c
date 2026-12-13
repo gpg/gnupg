@@ -42,9 +42,11 @@
 #include "../common/compliance.h"
 
 
+static int use_rfc9980_seipdv2 (pk_list_t pk_list);
+static int has_rfc9580_fixed_pkesk_recipient (pk_list_t pk_list);
 static int encrypt_simple( const char *filename, int mode, int use_seskey );
 static int write_pubkey_enc_from_list (ctrl_t ctrl, pk_list_t pk_list,
-                                       DEK *dek, iobuf_t out,
+                                       DEK *dek, iobuf_t out, int seipdv2,
                                        struct pubkey_enc_info_item *restrct);
 
 
@@ -152,15 +154,36 @@ create_dek_with_warnings (pk_list_t pk_list)
         dek->algo = CIPHER_ALGO_AES256;
       else if (!opt.def_cipher_algo)
         {
-          int non_kyber_pk = 0;
-          for ( ; pk_list; pk_list = pk_list->next)
-            if (!(pk_list->pk->pubkey_algo == PUBKEY_ALGO_KYBER
-                  || (RFC9980
-                      && IS_PUBKEY_ALGO_MLK (pk_list->pk->pubkey_algo))))
-              non_kyber_pk += 1;
-          if (!non_kyber_pk)
+          int have_pq_cert = 0, non_kyber_pk = 0;
+          pk_list_t pkr;
+
+          for (pkr = pk_list; pkr; pkr = pkr->next)
+            {
+              if (pkr->pk->flags.pq_cert)
+                have_pq_cert = 1;
+              if (!(pkr->pk->pubkey_algo == PUBKEY_ALGO_KYBER
+                    || (RFC9980
+                        && IS_PUBKEY_ALGO_MLK (pkr->pk->pubkey_algo))))
+                non_kyber_pk = 1;
+            }
+          if (!non_kyber_pk
+              || (have_pq_cert
+                  && select_algo_from_prefs (pk_list, PREFTYPE_SYM,
+                                             CIPHER_ALGO_AES256, NULL)
+                     == CIPHER_ALGO_AES256))
             dek->algo = CIPHER_ALGO_AES256;
         }
+    }
+
+  if (!opt.def_cipher_algo && has_rfc9580_fixed_pkesk_recipient (pk_list)
+      && dek->algo != CIPHER_ALGO_AES && dek->algo != CIPHER_ALGO_AES192
+      && dek->algo != CIPHER_ALGO_AES256)
+    {
+      if (select_algo_from_prefs (pk_list, PREFTYPE_SYM, CIPHER_ALGO_AES256,
+                                 NULL) == CIPHER_ALGO_AES256)
+        dek->algo = CIPHER_ALGO_AES256;
+      else
+        dek->algo = CIPHER_ALGO_AES;
     }
 
   return dek;
@@ -387,12 +410,74 @@ encrypt_seskey (DEK *dek, aead_algo_t aead_algo,
 }
 
 
+static int
+has_rfc9580_fixed_pkesk_recipient (pk_list_t pk_list)
+{
+  for (; pk_list; pk_list = pk_list->next)
+    if (IS_PUBKEY_ALGO_RFC9980_KEM (pk_list->pk->pubkey_algo)
+        || pk_list->pk->pubkey_algo == PUBKEY_ALGO_X25519)
+      return 1;
+  return 0;
+}
+
+
+/* Find a common SEIPDv2 mode for this cipher.  RFC 9580 supplies the
+ * AES-128/OCB fallback and RFC 9980 also supplies AES-256/OCB.  */
+static aead_algo_t
+select_seipdv2_aead (pk_list_t pk_list, int cipher)
+{
+  unsigned int supported = (1u << AEAD_ALGO_OCB) | (1u << AEAD_ALGO_GCM)
+                           | (1u << AEAD_ALGO_EAX);
+  unsigned int score[AEAD_ALGO_GCM + 1] = { 0 };
+  pk_list_t pkr;
+  int i, best = 0;
+
+  for (pkr = pk_list; pkr; pkr = pkr->next)
+    {
+      PKT_public_key *pk = pkr->pk;
+      const prefitem_t *prefs = pk->user_id ? pk->user_id->prefs : pk->prefs;
+      unsigned int mask = 0;
+      unsigned int rank = 1;
+
+      for (; prefs && prefs->type; prefs++)
+        if (prefs->type == PREFTYPE_AEAD_SUITE && prefs->cipher == cipher
+            && prefs->value > 0 && prefs->value <= AEAD_ALGO_GCM
+            && !(mask & (1u << prefs->value)))
+          {
+            mask |= 1u << prefs->value;
+            score[prefs->value] += rank++;
+          }
+      if (!(mask & (1u << AEAD_ALGO_OCB))
+          && (cipher == CIPHER_ALGO_AES
+              || (cipher == CIPHER_ALGO_AES256
+                  && (pk->flags.pq_cert
+                      || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)))))
+        {
+          mask |= 1u << AEAD_ALGO_OCB;
+          score[AEAD_ALGO_OCB] += rank;
+        }
+      supported &= mask;
+    }
+
+  for (i = AEAD_ALGO_EAX; i <= AEAD_ALGO_GCM; i++)
+    if ((supported & (1u << i)) && !openpgp_aead_test_algo (i)
+        && (!best || score[i] < score[best]))
+      best = i;
+  return best;
+}
+
+
 /* Return the AEAD algo if we shall use AEAD mode.  Returns 0 if AEAD
  * shall not be used.  */
 aead_algo_t
 use_aead (pk_list_t pk_list, int algo)
 {
   int can_use;
+
+  /* Mixed recipient lists use version 1 SEIPD until all their
+   * public-key algorithms can produce a version 6 PKESK.  */
+  if (has_rfc9580_fixed_pkesk_recipient (pk_list) && !use_rfc9980_seipdv2 (pk_list))
+    return 0;
 
   can_use = openpgp_cipher_get_algo_blklen (algo) == 16;
 
@@ -414,6 +499,9 @@ use_aead (pk_list_t pk_list, int algo)
   if (!can_use)
     return 0;
 
+  if (use_rfc9980_seipdv2 (pk_list))
+    return select_seipdv2_aead (pk_list, algo);
+
   /* Note the user which keys have no AEAD feature flag set.  */
   if (opt.verbose)
     warn_missing_aead_from_pklist (pk_list);
@@ -428,8 +516,10 @@ use_aead (pk_list_t pk_list, int algo)
 int
 use_mdc (pk_list_t pk_list,int algo)
 {
-  (void)pk_list;
   (void)algo;
+
+  if (has_rfc9580_fixed_pkesk_recipient (pk_list))
+    return 1;
 
   /* RFC-2440 don't has MDC - this is the only way to create a legacy
    * non-MDC encryption packet.  */
@@ -440,8 +530,8 @@ use_mdc (pk_list_t pk_list,int algo)
 }
 
 
-/* We use the SEIPDv2 packet only if all keys are from RFC9980.  */
-int
+/* All recipients need a supported v6 PKESK algorithm and SEIPDv2.  */
+static int
 use_rfc9980_seipdv2 (pk_list_t pk_list)
 {
   PKT_public_key *pk;
@@ -449,12 +539,17 @@ use_rfc9980_seipdv2 (pk_list_t pk_list)
   if (!RFC9980 || !pk_list)
     return 0;  /* No.  */
 
-  for ( ; pk_list; pk_list = pk_list->next )
+  for (; pk_list; pk_list = pk_list->next)
     {
       pk = pk_list->pk;
       if (!(pk->pubkey_algo == PUBKEY_ALGO_X25519
             || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)))
-        return 0;  /* No.  */
+        return 0;
+      if (!pk->flags.seipdv2
+          && !(pk->user_id && pk->user_id->flags.seipdv2)
+          && !pk->flags.aead
+          && !(pk->user_id && pk->user_id->flags.aead))
+        return 0;
     }
   return 1; /* Yes.  */
 }
@@ -769,7 +864,7 @@ setup_symkey (STRING2KEY **symkey_s2k, DEK **symkey_dek)
   if (!gnupg_digest_is_allowed (opt.compliance, 1, s2kdigest))
     {
       log_error (_("digest algorithm '%s' may not be used in %s mode\n"),
-		 gcry_md_algo_name (s2kdigest),
+		 openpgp_md_algo_name (s2kdigest),
 		 gnupg_compliance_option_string (opt.compliance));
       return gpg_error (GPG_ERR_DIGEST_ALGO);
     }
@@ -962,7 +1057,8 @@ encrypt_crypt (ctrl_t ctrl, gnupg_fd_t filefd, const char *filename,
   if (rc)
     goto leave;
 
-  cfx.dek->use_aead = use_aead (pk_list, cfx.dek->algo);
+  cfx.dek->use_aead = use_symkey && has_rfc9580_fixed_pkesk_recipient (pk_list)
+                     ? 0 : use_aead (pk_list, cfx.dek->algo);
   if (!cfx.dek->use_aead)
     cfx.dek->use_mdc = !!use_mdc (pk_list, cfx.dek->algo);
   else if (use_rfc9980_seipdv2 (pk_list))
@@ -972,7 +1068,8 @@ encrypt_crypt (ctrl_t ctrl, gnupg_fd_t filefd, const char *filename,
   if (DBG_CRYPTO)
     log_printhex (cfx.dek->key, cfx.dek->keylen, "DEK is: ");
 
-  rc = write_pubkey_enc_from_list (ctrl, pk_list, cfx.dek, out, NULL);
+  rc = write_pubkey_enc_from_list (ctrl, pk_list, cfx.dek, out,
+                                   cfx.seipdv2, NULL);
   if (rc)
     goto leave;
 
@@ -1140,6 +1237,12 @@ reencrypt_to_new_recipients (ctrl_t ctrl, int armor, const char *filename,
   struct seskey_enc_list *el;
   unsigned int count;
 
+  int seipdv2 = 0;
+
+  for (el = sesenc_list; el; el = el->next)
+    if (!el->u_sym && el->u.pub.version == 6)
+      seipdv2 = 1;
+
   /* Unless we want to clear the recipients, record the pubkey encrypt
    * infos so hat we can avoid to double encrypt to the same
    * recipient.  We can't do that for wildcards, though.  */
@@ -1183,7 +1286,7 @@ reencrypt_to_new_recipients (ctrl_t ctrl, int armor, const char *filename,
 
   /* Write the new recipients first.  */
   err = write_pubkey_enc_from_list (ctrl, newpk_list, dek, outfp,
-                                    restrict_pk_list);
+                                    seipdv2, restrict_pk_list);
   if (err)
     goto leave;
 
@@ -1263,7 +1366,9 @@ encrypt_filter (void *opaque, int control,
           if (rc)
             return rc;
 
-          efx->cfx.dek->use_aead = use_aead (efx->pk_list, efx->cfx.dek->algo);
+          if (!(efx->symkey_s2k && efx->symkey_dek
+                && has_rfc9580_fixed_pkesk_recipient (efx->pk_list)))
+            efx->cfx.dek->use_aead = use_aead (efx->pk_list, efx->cfx.dek->algo);
           if (!efx->cfx.dek->use_aead)
             efx->cfx.dek->use_mdc = !!use_mdc (efx->pk_list,efx->cfx.dek->algo);
           else if (use_rfc9980_seipdv2 (efx->pk_list))
@@ -1274,7 +1379,8 @@ encrypt_filter (void *opaque, int control,
             log_printhex (efx->cfx.dek->key, efx->cfx.dek->keylen, "DEK is: ");
 
           rc = write_pubkey_enc_from_list (efx->ctrl,
-                                           efx->pk_list, efx->cfx.dek, a, NULL);
+                                           efx->pk_list, efx->cfx.dek, a,
+                                           efx->cfx.seipdv2, NULL);
           if (rc)
             return rc;
 
@@ -1314,9 +1420,9 @@ encrypt_filter (void *opaque, int control,
 /*
  * Write a pubkey-enc packet for the public key PK to OUT.
  */
-int
-write_pubkey_enc (ctrl_t ctrl,
-                  PKT_public_key *pk, int throw_keyid, DEK *dek, iobuf_t out)
+static int
+write_pubkey_enc (ctrl_t ctrl, PKT_public_key *pk, int throw_keyid,
+                  DEK *dek, iobuf_t out, int seipdv2)
 {
   PACKET pkt;
   PKT_pubkey_enc *enc;
@@ -1331,15 +1437,27 @@ write_pubkey_enc (ctrl_t ctrl,
   else
     is_rfc9980 = 0;
 
+  if (seipdv2 && !is_rfc9980)
+    return gpg_error (GPG_ERR_NOT_SUPPORTED);
+
+  if (!seipdv2 && (IS_PUBKEY_ALGO_RFC9980_KEM (pk->pubkey_algo)
+                   || pk->pubkey_algo == PUBKEY_ALGO_X25519))
+    {
+      if (dek->algo != CIPHER_ALGO_AES && dek->algo != CIPHER_ALGO_AES192
+          && dek->algo != CIPHER_ALGO_AES256)
+        return gpg_error (GPG_ERR_CIPHER_ALGO);
+      is_rfc9980 = 0;
+    }
+
   print_pubkey_algo_note ( pk->pubkey_algo );
   enc = xmalloc_clear ( sizeof *enc );
   enc->pubkey_algo = pk->pubkey_algo;
   keyid_from_pk (pk, enc->keyid);
   enc->throw_keyid = throw_keyid;
-  enc->seskey_algo = dek->algo;  /* (Used only by PUBKEY_ALGO_KYBER.) */
+  enc->seskey_algo = dek->algo;
+  enc->version = is_rfc9980 ? 6 : 3;
   if (is_rfc9980)
     {
-      enc->version = 6;
       fingerprint_from_pk (pk, enc->fpr, &fprlen);
       log_assert (fprlen == 20 || fprlen == 32);
       enc->fprlen = fprlen;
@@ -1388,7 +1506,7 @@ write_pubkey_enc (ctrl_t ctrl,
  */
 static int
 write_pubkey_enc_from_list (ctrl_t ctrl, pk_list_t pk_list, DEK *dek,
-                            iobuf_t out,
+                            iobuf_t out, int seipdv2,
                             struct pubkey_enc_info_item *restrict_pk_list)
 {
   PKT_public_key *pk;
@@ -1421,7 +1539,7 @@ write_pubkey_enc_from_list (ctrl_t ctrl, pk_list_t pk_list, DEK *dek,
         }
 
       throw_keyid = (opt.throw_keyids || (pk_list->flags&1));
-      rc = write_pubkey_enc (ctrl, pk, throw_keyid, dek, out);
+      rc = write_pubkey_enc (ctrl, pk, throw_keyid, dek, out, seipdv2);
       if (rc)
         return rc;
     }

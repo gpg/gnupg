@@ -4307,13 +4307,13 @@ main (int argc, char **argv)
 	else if(opt.def_digest_algo
 		&& !algo_available(PREFTYPE_HASH,opt.def_digest_algo,NULL))
 	  {
-	    badalg = gcry_md_algo_name (opt.def_digest_algo);
+	    badalg = openpgp_md_algo_name (opt.def_digest_algo);
 	    badtype = PREFTYPE_HASH;
 	  }
 	else if(opt.cert_digest_algo
 		&& !algo_available(PREFTYPE_HASH,opt.cert_digest_algo,NULL))
 	  {
-	    badalg = gcry_md_algo_name (opt.cert_digest_algo);
+	    badalg = openpgp_md_algo_name (opt.cert_digest_algo);
 	    badtype = PREFTYPE_HASH;
 	  }
 	else if(opt.compress_algo!=-1
@@ -4383,7 +4383,7 @@ main (int argc, char **argv)
 				      || cmd == aClearsign,
 				      opt.def_digest_algo))
       log_error (_("digest algorithm '%s' may not be used in %s mode\n"),
-		 gcry_md_algo_name (opt.def_digest_algo),
+		 openpgp_md_algo_name (opt.def_digest_algo),
 		 gnupg_compliance_option_string (opt.compliance));
 
     /* Fail hard.  */

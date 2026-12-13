@@ -67,6 +67,7 @@ enum cmd_and_opt_values {
   oLoggerFile,
   oHomedir,
   oWeakDigest,
+  oAllow9980,
   oEnableSpecialFilenames,
   oDebug,
   oAssertPubkeyAlgo,
@@ -91,6 +92,7 @@ static gpgrt_opt_t opts[] = {
   ARGPARSE_s_s (oHomedir, "homedir", "@"),
   ARGPARSE_s_s (oWeakDigest, "weak-digest",
                 N_("|ALGO|reject signatures made with ALGO")),
+  ARGPARSE_s_n (oAllow9980, "allow-9980", "@"),
   ARGPARSE_s_n (oEnableSpecialFilenames, "enable-special-filenames", "@"),
   ARGPARSE_s_s (oPrintNotation, "print-notation",
                 N_("|NAME|print the notation NAME to stdout")),
@@ -250,6 +252,9 @@ main( int argc, char **argv )
                                  | GPGRT_LOG_WITH_PID) );
           break;
         case oHomedir: gnupg_set_homedir (pargs.r.ret_str); break;
+        case oAllow9980:
+          opt.flags.allow_9980 = 1;
+          break;
         case oWeakDigest:
           additional_weak_digest(pargs.r.ret_str);
           break;

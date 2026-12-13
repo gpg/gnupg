@@ -283,6 +283,17 @@ get_it (ctrl_t ctrl, struct seskey_enc_list *enc, DEK *dek,
         }
     }
 
+  if (sk->pubkey_algo == PUBKEY_ALGO_X25519 && enc->u.pub.version == 3)
+    {
+      dek->algo = enc->u.pub.seskey_algo;
+      if (dek->algo != CIPHER_ALGO_AES && dek->algo != CIPHER_ALGO_AES192
+          && dek->algo != CIPHER_ALGO_AES256)
+        {
+          err = gpg_error (GPG_ERR_CIPHER_ALGO);
+          goto leave;
+        }
+    }
+
   /* Convert the data to an S-expression.  */
   if (sk->pubkey_algo == PUBKEY_ALGO_ELGAMAL
       || sk->pubkey_algo == PUBKEY_ALGO_ELGAMAL_E)
@@ -361,7 +372,9 @@ get_it (ctrl_t ctrl, struct seskey_enc_list *enc, DEK *dek,
                                enc->u.pub.data[0],
                                enc->u.pub.data[1],
                                enc->u.pub.data[2],
-                               enc->u.pub.seskey_algo,
+                               map_cipher_openpgp_to_gcry
+                               (enc->u.pub.version == 6 ? dek->algo
+                                : enc->u.pub.seskey_algo),
                                (int)sizeof fixedinfo, fixedinfo);
     }
   else

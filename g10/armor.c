@@ -339,7 +339,7 @@ parse_hash_header( const char *line )
     const char *s, *s2;
     unsigned found = 0;
 
-    if( strlen(line) < 6  || strlen(line) > 60 )
+    if( strlen(line) < 6  || strlen(line) > 80 )
 	return 0; /* too short or too long */
     if( memcmp( line, "Hash:", 5 ) )
 	return 0; /* invalid header */
@@ -363,6 +363,10 @@ parse_hash_header( const char *line )
 	    found |= 32;
 	else if( !strncmp( s, "SHA512", s2-s ) )
 	    found |= 64;
+        else if (s2 - s == 8 && !strncmp (s, "SHA3-256", 8))
+          found |= 128;
+        else if (s2 - s == 8 && !strncmp (s, "SHA3-512", 8))
+          found |= 256;
 	else
 	    return 0;
 	for(; *s2 && (*s2==' ' || *s2 == '\t'); s2++ )
@@ -1367,7 +1371,7 @@ armor_filter( void *opaque, int control,
 		/* the buffer is at least 15+n*15 bytes long, so it
 		 * is easy to construct the packets */
 
-		hashes &= 1|2|8|16|32|64;
+		hashes &= 1|2|8|16|32|64|128|256;
 		if( !hashes ) {
 		    hashes |= 2;  /* Default to SHA-1. */
 		}
@@ -1390,6 +1394,10 @@ armor_filter( void *opaque, int control,
                     buf[n++] = DIGEST_ALGO_SHA384;
                 if( hashes & 64 )
                     buf[n++] = DIGEST_ALGO_SHA512;
+                if (hashes & 128)
+                  buf[n++] = DIGEST_ALGO_SHA3_256;
+                if (hashes & 256)
+                  buf[n++] = DIGEST_ALGO_SHA3_512;
                 buf[1] = n - 2;
 
 		/* ...followed by an invented plaintext packet.

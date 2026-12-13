@@ -123,6 +123,8 @@ typedef enum
     SIGSUBPKT_ATTST_SIGS    = 37, /* Attested Certifications.  */
     SIGSUBPKT_KEY_BLOCK     = 38, /* Entire key used.          */
 
+    SIGSUBPKT_PREF_AEAD_SUITES = 39, /* Preferred AEAD ciphersuites. */
+
     SIGSUBPKT_META_HASH     = 40, /* Literal Data Meta Hash.   */
     SIGSUBPKT_TRUST_ALIAS   = 41, /* Trust Alias.              */
 
@@ -181,6 +183,9 @@ typedef enum
     /*                        29     (was fips203.ipd.2023-08-24 in 1.5.0)   */
     PUBKEY_ALGO_MLD65_25519  =30, /* ML-DSA-65+Ed25519 (RFC9980)      */
     PUBKEY_ALGO_MLD87_448    =31, /* ML-DSA-87+Ed448 (RFC9980)        */
+    PUBKEY_ALGO_SLH_DSA_128S=32, /* SLH-DSA-SHAKE-128s (RFC9980)     */
+    PUBKEY_ALGO_SLH_DSA_128F=33, /* SLH-DSA-SHAKE-128f (RFC9980)     */
+    PUBKEY_ALGO_SLH_DSA_256S=34, /* SLH-DSA-SHAKE-256s (RFC9980)     */
     PUBKEY_ALGO_MLK768_25519 =35, /* ML-KEM-768+X25519 (RFC9980)      */
     PUBKEY_ALGO_MLK1024_448  =36, /* ML-KEM-1024+X448 (RFC9980)       */
     PUBKEY_ALGO_MLK768_NP384 =37, /* ML-KEM-768+ECDH-NIST-P-384       */
@@ -191,6 +196,21 @@ typedef enum
     PUBKEY_ALGO_PRIVATE10   = 110
   }
 pubkey_algo_t;
+
+#define IS_PUBKEY_ALGO_MLD(a) \
+  ((a) == PUBKEY_ALGO_MLD65_25519 || (a) == PUBKEY_ALGO_MLD87_448)
+
+#define PUBKEY_ALGO_IS_SLH_DSA(a) \
+  ((a) == PUBKEY_ALGO_SLH_DSA_128S || (a) == PUBKEY_ALGO_SLH_DSA_128F \
+   || (a) == PUBKEY_ALGO_SLH_DSA_256S)
+
+#define IS_PUBKEY_ALGO_RFC9980_KEM(a) \
+  ((a) == PUBKEY_ALGO_MLK768_25519 || (a) == PUBKEY_ALGO_MLK1024_448)
+
+#define IS_PUBKEY_ALGO_FIXED_OCTETS(a) \
+  ((a) == PUBKEY_ALGO_X25519 || (a) == PUBKEY_ALGO_ED25519 \
+   || IS_PUBKEY_ALGO_RFC9980_KEM (a) || IS_PUBKEY_ALGO_MLD (a) \
+   || PUBKEY_ALGO_IS_SLH_DSA (a))
 
 #define IS_PUBKEY_ALGO_MLK768(a)      \
   ((a) == PUBKEY_ALGO_MLK768_25519    \
@@ -216,6 +236,8 @@ typedef enum
     DIGEST_ALGO_SHA384      =  9,
     DIGEST_ALGO_SHA512      = 10,
     DIGEST_ALGO_SHA224      = 11,
+    DIGEST_ALGO_SHA3_256    = 12,
+    DIGEST_ALGO_SHA3_512    = 14,
     DIGEST_ALGO_PRIVATE10   = 110
   }
 digest_algo_t;

@@ -111,12 +111,14 @@ typedef enum {
     PREFTYPE_SYM = 1,
     PREFTYPE_HASH = 2,
     PREFTYPE_ZIP = 3,
-    PREFTYPE_AEAD = 4
+    PREFTYPE_AEAD = 4,
+    PREFTYPE_AEAD_SUITE = 5
 } preftype_t;
 
 typedef struct {
     byte type;
     byte value;
+    byte cipher;  /* Cipher for PREFTYPE_AEAD_SUITE. */
 } prefitem_t;
 
 /* A string-to-key specifier as defined in RFC 4880, Section 3.7.  */
@@ -220,6 +222,7 @@ typedef struct {
   byte    last;
   byte    version;            /* The version of the packet.  */
   gcry_mpi_t salt;            /* The v6 sigature salt.    */
+  byte    fpr[32];           /* The v6 signing key fingerprint. */
 } PKT_onepass_sig;
 
 
@@ -366,6 +369,7 @@ typedef struct
   {
     unsigned int mdc:1;
     unsigned int aead:1;
+    unsigned int seipdv2:1;
     unsigned int ks_modify:1;
     unsigned int compacted:1;
     unsigned int primary:2; /* 2 if set via the primary flag, 1 if calculated */
@@ -477,6 +481,9 @@ typedef struct
   {
     unsigned int mdc:1;           /* MDC feature set.  */
     unsigned int aead:1;          /* AEAD feature set.  */
+    unsigned int seipdv2:1;       /* RFC 9580 SEIPDv2 feature.  */
+    unsigned int dks_seipdv2:1;   /* Feature on the direct key signature. */
+    unsigned int pq_cert:1;       /* Certificate contains an RFC 9980 key. */
     unsigned int disabled_valid:1;/* The next flag is valid.  */
     unsigned int disabled:1;      /* The key has been disabled.  */
     unsigned int primary:1;       /* This is a primary key.  */

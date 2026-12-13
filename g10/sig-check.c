@@ -171,7 +171,7 @@ check_signature (ctrl_t ctrl,
     {
       /* Compliance failure.  */
       log_info (_("digest algorithm '%s' may not be used in %s mode\n"),
-                gcry_md_algo_name (sig->digest_algo),
+                openpgp_md_algo_name (sig->digest_algo),
                 gnupg_compliance_option_string (opt.compliance));
       rc = gpg_error (GPG_ERR_DIGEST_ALGO);
     }
@@ -179,7 +179,8 @@ check_signature (ctrl_t ctrl,
     {
       /* We don't have this pubkey algo. */
     }
-  else if (!gcry_md_is_enabled (digest,sig->digest_algo))
+  else if (!gcry_md_is_enabled (digest,
+                                map_md_openpgp_to_gcry (sig->digest_algo)))
     {
       /* Sanity check that the md has a context for the hash that the
        * sig is expecting.  This can happen if a onepass sig header
@@ -538,7 +539,7 @@ check_signature_end_simple (PKT_public_key *pk, PKT_signature *sig,
 
   /* Make sure the digest algo is enabled (in case of a detached
    * signature).  */
-  gcry_md_enable (digest, sig->digest_algo);
+  gcry_md_enable (digest, map_md_openpgp_to_gcry (sig->digest_algo));
 
   /* Complete the digest. */
   if (sig->version >= 4)
@@ -630,6 +631,15 @@ check_signature_end_simple (PKT_public_key *pk, PKT_signature *sig,
       gcry_md_write (digest, buf, i);
     }
     gcry_md_final( digest );
+
+    if (sig->version == 6)
+      {
+        const byte *md = gcry_md_read
+          (digest, map_md_openpgp_to_gcry (sig->digest_algo));
+
+        if (!md || memcmp (sig->digest_start, md, sizeof sig->digest_start))
+          return GPG_ERR_BAD_SIGNATURE;
+      }
 
     /* Convert the digest to an MPI.  */
     result = encode_md_value (pk, digest, sig->digest_algo );
@@ -804,7 +814,7 @@ check_revocation_keys (ctrl_t ctrl, PKT_public_key *pk, PKT_signature *sig)
         {
           gcry_md_hd_t md;
 
-          if (gcry_md_open (&md, sig->digest_algo, 0))
+          if (gcry_md_open (&md, map_md_openpgp_to_gcry (sig->digest_algo), 0))
             BUG ();
           hash_public_key (md, pk, sig);
           /* Note: check_signature only checks that the signature
@@ -848,7 +858,7 @@ check_backsig (PKT_public_key *main_pk,PKT_public_key *sub_pk,
   if(!opt.no_sig_cache && backsig->flags.checked)
     return backsig->flags.valid? 0 : gpg_error (GPG_ERR_BAD_SIGNATURE);
 
-  rc = gcry_md_open (&md, backsig->digest_algo,0);
+  rc = gcry_md_open (&md, map_md_openpgp_to_gcry (backsig->digest_algo), 0);
   if (!rc)
     {
       hash_public_key (md, main_pk, backsig);
@@ -952,6 +962,11 @@ check_signature_over_key_or_uid (ctrl_t ctrl, PKT_public_key *signer,
   else
     return gpg_error (GPG_ERR_SIG_CLASS);
 
+  if (IS_SUBKEY_SIG (sig)
+      && !rfc9980_binding_hash_allowed (packet->pkt.public_key->pubkey_algo,
+                                       sig->digest_algo))
+    return gpg_error (GPG_ERR_DIGEST_ALGO);
+
   /* PACKET is the right type for SIG.  */
 
   if (signer)
@@ -1033,7 +1048,7 @@ check_signature_over_key_or_uid (ctrl_t ctrl, PKT_public_key *signer,
 
   /* We checked above that we supported this algo, so an error here is
    * a bug.  */
-  if (gcry_md_open (&md, sig->digest_algo, 0))
+  if (gcry_md_open (&md, map_md_openpgp_to_gcry (sig->digest_algo), 0))
     BUG ();
   if (DBG_HASHING)
     gcry_md_debug (md, "keysig");
