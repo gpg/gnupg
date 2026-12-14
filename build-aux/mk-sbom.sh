@@ -30,6 +30,7 @@ Options:
         --name=NAME     Override package_file by NAME
         --uncompressor=TOOL  Use TOOL for uncompressing
         --patch         Expect patch files instead of tarballs
+        --extended      Output more infos (e.g. sha256 and more)
         --verbose       Show how the commit-id was retrieved
         --version       Print version of this tool
         --help          This output.
@@ -44,9 +45,10 @@ EOF
 }
 
 # Parse the command line options.
-name=
+forcename=
 uncompressor=
 patchmode=
+extended=
 verbose=
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -59,12 +61,13 @@ while [ $# -gt 0 ]; do
     esac
     case "$1" in
         --name=*)
-	    name="$optarg"
+	    forcename="$optarg"
 	    ;;
         --uncompressor=*)
 	    uncompressor="$optarg"
 	    ;;
         --patch) patchmode=yes ;;
+        --extended) extended=yes ;;
         --verbose|-v) verbose=yes ;;
         --help|-h) usage 0 ;;
         --version) echo "$PGM $PGMDATE"; exit 0 ;;
@@ -75,7 +78,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-if [ -n "$name" ] && [ $# -gt 1 ]; then
+if [ -n "$forcename" ] && [ $# -gt 1 ]; then
     echo >&2 "$PGM: error: only one file allowed with --name"
     exit 2
 fi
@@ -90,9 +93,25 @@ if [ -n "$uncompressor" ]; then
     esac
 fi
 
+# Remove leading an trailing whitespace
+trim() {
+    local var="$*"
+
+    # remove leading whitespace characters
+    var="${var#"${var%%[![:space:]]*}"}"
+    # remove trailing whitespace characters
+    var="${var%"${var##*[![:space:]]}"}"
+
+    printf '%s' "$var"
+}
+
+
 for file in "$@"; do
     sha1=$(sha1sum < "$file"|cut -f1 -d' ')
-    if [ -z "$name" ]; then
+    sha256=$(sha256sum < "$file"|cut -f1 -d' ')
+    if [ -n "$forcename" ]; then
+        name="$forcename"
+    else
         name=$(echo "${file##*/}" | \
                sed -E 's/\.(tar\.(gz|bz2|xz)|tar|zip|tgz|tbz|tbz2)$//')
     fi
@@ -135,5 +154,35 @@ for file in "$@"; do
     else
         echo >&2 "$PGM: $file"
     fi
-    echo "$sha1 $name ${commitid:--}"
+
+    if [ -n "$extended" ] && [ -n "$uncompress" ] && [ -z "$patchmode" ]; then
+        save_IFS="$IFS"
+        IFS=
+        license=$($uncompress "$file" 2>/dev/null \
+                      | tar -xOf - --wildcards "*/AUTHORS" 2>/dev/null \
+                      | awk -F: '/^License.*:/ { print $2; exit 0}' || true)
+        IFS="$save_IFS"
+        license=$(trim "$license")
+        [ -n "$verbose" ] && echo >&2 "$PGM: license: $license"
+        case "x$license" in
+            x) license="unknown" ;;
+            xGPLv2.0+)  license="GPL-2.0-or-later";;
+            xGPLv2.0)   license="GPL-2.0-only";;
+            xGPLv3.0+)  license="GPL-3.0-or-later";;
+            xGPLv3.0)   license="GPL-3.0-only";;
+            xLGPLv2.0+) license="LGPL-2.0-or-later";;
+            xLGPLv2.0)  license="LGPL-2.0-only";;
+            xLGPLv2.1+) license="LGPL-2.1-or-later";;
+            xLGPLv2.1)  license="LGPL-2.1-only";;
+        esac
+        license=$(echo "$license" | tr -s '[:blank:]' _ )
+    else
+        license="-"
+    fi
+
+    if [ -n "$extended" ]; then
+        echo "$sha1 $name ${commitid:--} $sha256 $license"
+    else
+        echo "$sha1 $name ${commitid:--}"
+    fi
 done
