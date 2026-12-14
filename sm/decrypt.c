@@ -1563,8 +1563,10 @@ gpgsm_decrypt (ctrl_t ctrl, int in_fd, estream_t out_fp)
                 rc = gcry_cipher_checktag (dfparm.hd, authtag, authtaglen);
               xfree (authtag);
               if (rc)
-                log_error ("data is not authentic: %s\n", gpg_strerror (rc));
-              goto leave;
+                {
+                  log_error ("data is not authentic: %s\n", gpg_strerror (rc));
+                  goto leave;
+                }
             }
         }
     }
