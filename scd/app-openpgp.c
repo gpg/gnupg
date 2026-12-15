@@ -2909,8 +2909,9 @@ verify_a_chv (app_t app, ctrl_t ctrl,
                     "CHV2", gpg_strerror (rc));
           app->app_local->flags.def_chv2 = 0;
         }
+      else
+        app->did_chv2 = 1;
       return rc;
-      /* Note: ignore SYNC_CHV for this case.  */
     }
 
   memset (&pininfo, 0, sizeof pininfo);
@@ -2938,8 +2939,15 @@ verify_a_chv (app_t app, ctrl_t ctrl,
       rc = iso7816_verify_kp (app_get_slot (app), 0x80+chvno, &pininfo);
       /* Dismiss the prompt. */
       pinpad_prompt (ctrl, NULL);
+      if (!rc)
+        {
+          if (chvno == 1 && sync_chv)
+            app->did_chv1 = 1;
+          else if (chvno == 2)
+            app->did_chv2 = 1;
+        }
       return rc;
-      /* Note: SYNC_CHV can't be done because we don't have PINVALUE.  */
+      /* Note: cache_pin can't be used since host-side has no info.  */
     }
 
   /* The reader has no pinpad or we don't want to use it.  If we
