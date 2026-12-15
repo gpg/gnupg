@@ -1541,10 +1541,13 @@ cmd_writekey (assuan_context_t ctx, char *line)
   ctrl_t ctrl = assuan_get_pointer (ctx);
   int rc;
   char *keyid;
-  int force = has_option (line, "--force");
+  unsigned int writekey_flags = 0;
   unsigned char *keydata;
   size_t keydatalen;
   card_t card;
+
+  if (has_option (line, "--force"))
+    writekey_flags |= APP_WRITEKEY_FLAG_FORCE;
 
   line = skip_options (line);
 
@@ -1580,7 +1583,7 @@ cmd_writekey (assuan_context_t ctx, char *line)
     }
 
   /* Write the key to the card. */
-  rc = app_writekey (card, ctrl, keyid, force? 1:0, keydata, keydatalen);
+  rc = app_writekey (card, ctrl, keyid, writekey_flags, keydata, keydatalen);
   card_put (card);
   xfree (keyid);
   xfree (keydata);
@@ -1624,13 +1627,14 @@ cmd_genkey (assuan_context_t ctx, char *line)
   gpg_error_t err;
   char *keyref_buffer = NULL;
   char *keyref;
-  int force;
+  unsigned int genkey_flags = 0;
   const char *s;
   char *opt_algo = NULL;
   time_t timestamp;
   card_t card;
 
-  force = has_option (line, "--force");
+  if (has_option (line, "--force"))
+    genkey_flags |= APP_GENKEY_FLAG_FORCE;
 
   if ((s=has_option_name (line, "--timestamp")))
     {
@@ -1675,9 +1679,7 @@ cmd_genkey (assuan_context_t ctx, char *line)
       card_put (card);
       goto leave;
     }
-  err = app_genkey (card, ctrl, keyref, opt_algo,
-                    force? APP_GENKEY_FLAG_FORCE : 0,
-                    timestamp);
+  err = app_genkey (card, ctrl, keyref, opt_algo, genkey_flags, timestamp);
   card_put (card);
 
  leave:

@@ -5041,7 +5041,7 @@ do_writekey (app_t app, ctrl_t ctrl,
              const unsigned char *keydata, size_t keydatalen)
 {
   gpg_error_t err;
-  int force = (flags & 1);
+  int force = (flags & APP_WRITEKEY_FLAG_FORCE);
   int keyno;
   const unsigned char *buf, *tok;
   size_t buflen, toklen;
