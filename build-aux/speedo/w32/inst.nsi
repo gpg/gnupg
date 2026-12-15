@@ -1341,6 +1341,7 @@ Section "-un.gnupg"
 
   Delete "$INSTDIR\share\gnupg\dirmngr-conf.skel"
   Delete "$INSTDIR\share\gnupg\distsigkey.gpg"
+  Delete "$INSTDIR\share\gnupg\pkgversioninfo.txt"
   Delete "$INSTDIR\share\gnupg\gpg-conf.skel"
   Delete "$INSTDIR\share\gnupg\help.txt"
   Delete "$INSTDIR\share\gnupg\help.*.txt"
