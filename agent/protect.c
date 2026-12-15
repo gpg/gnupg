@@ -58,7 +58,7 @@ static const struct {
   const char *parmlist;
   int prot_from, prot_to;
   int ecc_hack;
-  int ml_hack;
+  const char *seed_name;
 } protect_info[] = {
   { "rsa",  "nedpqu", 2, 5 },
   { "dsa",  "pqgyx", 4, 4 },
@@ -66,9 +66,15 @@ static const struct {
   { "ecdsa","pabgnqd", 6, 6, 1 },
   { "ecdh", "pabgnqd", 6, 6, 1 },
   { "ecc",  "pabgnqd", 6, 6, 1 },
-  { "kyber512", "ps", 1, 1, 0, 1 },
-  { "kyber768", "ps", 1, 1, 0, 1 },
-  { "kyber1024", "ps", 1, 1, 0, 1 },
+  { "kyber512", "ps", 1, 1, 0, "seed" },
+  { "kyber768", "ps", 1, 1, 0, "seed" },
+  { "kyber1024", "ps", 1, 1, 0, "seed" },
+  { "dilithium2", "ps", 1, 1, 0, "S" },
+  { "dilithium3", "ps", 1, 1, 0, "S" },
+  { "dilithium5", "ps", 1, 1, 0, "S" },
+  { "SLH-DSA-SHAKE-128s", "ps", 1, 1 },
+  { "SLH-DSA-SHAKE-128f", "ps", 1, 1 },
+  { "SLH-DSA-SHAKE-256s", "ps", 1, 1 },
   { NULL }
 };
 
@@ -616,7 +622,7 @@ agent_protect (const unsigned char *plainkey, const char *passphrase,
   prot_from_idx = protect_info[infidx].prot_from;
   prot_to_idx   = protect_info[infidx].prot_to;
   prot_begin = prot_end = NULL;
-  if (protect_info[infidx].ml_hack)
+  if (protect_info[infidx].seed_name)
     {
       /* We use a dedicated parser for Kyber and Dilithium.  */
       const unsigned char *s0, **s1;
@@ -641,7 +647,8 @@ agent_protect (const unsigned char *plainkey, const char *passphrase,
               s_begin = s0;
               s1 = &s_end;
             }
-          else if (n == 4 && !memcmp (s, "seed", 4))
+          else if (strlen (protect_info[infidx].seed_name) == n
+                   && !memcmp (s, protect_info[infidx].seed_name, n))
             {
               seed_begin = s0;
               s1 = &seed_end;

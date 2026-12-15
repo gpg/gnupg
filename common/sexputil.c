@@ -38,11 +38,38 @@
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
+#include <limits.h>
 #ifdef HAVE_LOCALE_H
 #include <locale.h>
 #endif
 
 #include "util.h"
+
+
+/* Encode the FIPS 204 pure ML-DSA message with an empty context.
+ * Libgcrypt cannot represent an empty label through its label parser,
+ * so supply the pure-signature and context-length octets explicitly. */
+gpg_error_t
+sexp_build_mldsa_data (gcry_sexp_t *r_data, const void *message,
+                      size_t messagelen)
+{
+  gpg_error_t err;
+  unsigned char *input;
+
+  *r_data = NULL;
+  if (messagelen > INT_MAX - 2)
+    return gpg_error (GPG_ERR_TOO_LARGE);
+  input = xtrymalloc (messagelen + 2);
+  if (!input)
+    return gpg_error_from_syserror ();
+  input[0] = 0;
+  input[1] = 0;
+  memcpy (input + 2, message, messagelen);
+  err = gcry_sexp_build (r_data, NULL, "(data(flags raw no-prefix)(value %b))",
+                         (int)(messagelen + 2), input);
+  xfree (input);
+  return err;
+}
 #include "tlv.h"
 #include "sexp-parse.h"
 #include "openpgpdefs.h"  /* for pubkey_algo_t */

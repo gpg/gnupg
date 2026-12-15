@@ -45,6 +45,7 @@
 #include "../common/shareddefs.h"
 #include "../common/host2net.h"
 #include "../common/mbox-util.h"
+#include "../common/slhdsa.h"
 
 
 /* The default algorithms.  If you change them, you should ensure the
@@ -57,8 +58,8 @@
 #define PQC_STD_KEY_PARAM_PRI  "bp384/cert,sign"
 #define PQC_STD_KEY_PARAM_SUB  "kyber768_bp384/encr"
 #define PQC_STD_KEY_PARAM      PQC_STD_KEY_PARAM_PRI "+" PQC_STD_KEY_PARAM_SUB
-#define PQC9980_STD_KEY_PARAM_PRI  "ietf27/cert,sign"
-#define PQC9980_STD_KEY_PARAM_SUB  "mlk768_bp384/encr"
+#define PQC9980_STD_KEY_PARAM_PRI  "mld65/cert,sign"
+#define PQC9980_STD_KEY_PARAM_SUB  "mlk768/encr"
 #define PQC9980_STD_KEY_PARAM      PQC9980_STD_KEY_PARAM_PRI \
                                    "+" PQC9980_STD_KEY_PARAM_SUB
 
@@ -875,7 +876,7 @@ add_feature_aead (PKT_signature *sig, int enabled)
 
 
 static void
-add_feature_v5 (PKT_signature *sig, int enabled)
+set_feature (PKT_signature *sig, byte flag, int enabled)
 {
   const byte *s;
   size_t n;
@@ -883,7 +884,7 @@ add_feature_v5 (PKT_signature *sig, int enabled)
   char *buf;
 
   s = parse_sig_subpkt (sig, 1, SIGSUBPKT_FEATURES, &n );
-  if (s && n && ((enabled && (s[0] & 0x04)) || (!enabled && !(s[0] & 0x04))))
+  if (s && n && ((enabled && (s[0] & flag)) || (!enabled && !(s[0] & flag))))
     return; /* Already set or cleared */
 
   if (!s || !n)
@@ -898,9 +899,9 @@ add_feature_v5 (PKT_signature *sig, int enabled)
     }
 
   if (enabled)
-    buf[0] |= 0x04; /* v5 key supported */
+    buf[0] |= flag;
   else
-    buf[0] &= ~0x04;
+    buf[0] &= ~flag;
 
   /* Are there any bits set? */
   for (i=0; i < n; i++)
@@ -1004,7 +1005,16 @@ keygen_upd_std_prefs (PKT_signature *sig, void *opaque)
   /* Make sure that the MDC feature flag is set if needed.  */
   add_feature_mdc (sig,mdc_available);
   add_feature_aead (sig, aead_available);
-  add_feature_v5 (sig, 1);
+  set_feature (sig, 0x04, 1);
+  if (RFC9980 && sig->version == 6)
+    {
+      static const byte suites[] = { CIPHER_ALGO_AES256, AEAD_ALGO_OCB,
+                                     CIPHER_ALGO_AES, AEAD_ALGO_OCB };
+
+      set_feature (sig, 0x08, 1);
+      if (!openpgp_aead_test_algo (AEAD_ALGO_OCB))
+        build_sig_subpkt (sig, SIGSUBPKT_PREF_AEAD_SUITES, suites, sizeof suites);
+    }
   add_keyserver_modify (sig,ks_modify);
   keygen_add_keyserver_url(sig,NULL);
 
@@ -1589,7 +1599,8 @@ ecckey_from_sexp (gcry_mpi_t *array, gcry_sexp_t sexp,
     }
 
   if (algo == PUBKEY_ALGO_ED25519
-      || algo == PUBKEY_ALGO_X25519)
+      || algo == PUBKEY_ALGO_X25519
+      || IS_PUBKEY_ALGO_MLD (algo))
     {
       err = 0;
       array[0] = get_mpi_from_sexp (list, "q", GCRYMPI_FMT_OPAQUE);
@@ -1623,7 +1634,8 @@ ecckey_from_sexp (gcry_mpi_t *array, gcry_sexp_t sexp,
   gcry_sexp_release (list);
   list = NULL;
 
-  if (algo == PUBKEY_ALGO_KYBER || IS_PUBKEY_ALGO_MLK (algo))
+  if (algo == PUBKEY_ALGO_KYBER || IS_PUBKEY_ALGO_MLK (algo)
+      || IS_PUBKEY_ALGO_MLD (algo))
     {
       int arrayidx = algo == PUBKEY_ALGO_KYBER? 2 : 1;
 
@@ -2002,7 +2014,8 @@ common_gen (const char *keyparms, const char *keyparms2,
     pk->expiredate = pk->timestamp + expireval;
   pk->pubkey_algo = algo;
 
-  if (algo == PUBKEY_ALGO_KYBER || IS_PUBKEY_ALGO_MLK (algo))
+  if (algo == PUBKEY_ALGO_KYBER || IS_PUBKEY_ALGO_MLK (algo)
+      || IS_PUBKEY_ALGO_MLD (algo))
     err = ecckey_from_sexp (pk->pkey, s_key, s_key2, algo, pk->version);
   else if (algo == PUBKEY_ALGO_ECDSA
            || algo == PUBKEY_ALGO_EDDSA
@@ -2010,6 +2023,17 @@ common_gen (const char *keyparms, const char *keyparms2,
            || algo == PUBKEY_ALGO_X25519
            || algo == PUBKEY_ALGO_ED25519)
     err = ecckey_from_sexp (pk->pkey, s_key, NULL, algo, pk->version);
+  else if (PUBKEY_ALGO_IS_SLH_DSA (algo))
+    {
+      gcry_sexp_t value = gcry_sexp_find_token (s_key, "p", 0);
+
+      pk->pkey[0] = value ? gcry_sexp_nth_mpi (value, 1, GCRYMPI_FMT_OPAQUE)
+                          : NULL;
+      gcry_sexp_release (value);
+      if (!pk->pkey[0] || gcry_mpi_get_nbits (pk->pkey[0])
+                          != 8 * gnupg_slhdsa_pubkey_len (algo))
+        err = gpg_error (GPG_ERR_BAD_PUBKEY);
+    }
   else
     err = key_from_sexp (pk->pkey, s_key, "public-key", algoelem);
   if (err)
@@ -2314,6 +2338,34 @@ gen_ecc (int algo, const char *curve, kbnode_t pub_root,
 /* Generate a dual ECC+Kyber key.  Note that KEYGEN_FLAGS will be
  * updated by this function to indicate the forced creation of a v5
  * key.  */
+static gpg_error_t
+gen_mldsa (int algo, kbnode_t pub_root, u32 timestamp, u32 expireval,
+           int is_subkey, int keygen_flags, const char *passphrase,
+           char **cache_nonce_addr, char **passwd_nonce_addr,
+           gpg_error_t (*common_gen_cb)(common_gen_cb_parm_t),
+           common_gen_cb_parm_t common_gen_cb_parm)
+{
+  const char *keyparms1, *keyparms2;
+
+  if (algo == PUBKEY_ALGO_MLD87_448)
+    {
+      keyparms1 = "(genkey(ecc(curve Ed448)(flags eddsa)))";
+      keyparms2 = "(genkey(dilithium5))";
+    }
+  else
+    {
+      keyparms1 = "(genkey(ecc(curve Ed25519)(flags eddsa)))";
+      keyparms2 = "(genkey(dilithium3))";
+    }
+
+  return common_gen (keyparms1, keyparms2, algo, "", pub_root, timestamp,
+                     expireval, is_subkey,
+                     keygen_flags | KEYGEN_FLAG_CREATE_V6_KEY, passphrase,
+                     cache_nonce_addr, passwd_nonce_addr,
+                     common_gen_cb, common_gen_cb_parm);
+}
+
+
 static gpg_error_t
 gen_kyber (int algo, unsigned int nbits, const char *curve, kbnode_t pub_root,
          u32 timestamp, u32 expireval, int is_subkey,
@@ -4017,6 +4069,26 @@ do_create (int algo, unsigned int nbits, const char *curve, kbnode_t pub_root,
                    keygen_flags, passphrase,
                    cache_nonce_addr, passwd_nonce_addr,
                    common_gen_cb, common_gen_cb_parm);
+  else if (PUBKEY_ALGO_IS_SLH_DSA (algo))
+    {
+      char *params;
+      const char *name = gnupg_slhdsa_algo_name (algo);
+
+      params = xtryasprintf ("(genkey(%zu:%s))", strlen (name), name);
+      if (!params)
+        return gpg_error_from_syserror ();
+      *keygen_flags |= KEYGEN_FLAG_CREATE_V6_KEY;
+      err = common_gen (params, NULL, algo, NULL,
+                        pub_root, timestamp, expiredate, is_subkey,
+                        *keygen_flags, passphrase,
+                        cache_nonce_addr, passwd_nonce_addr,
+                        common_gen_cb, common_gen_cb_parm);
+      xfree (params);
+    }
+  else if (algo == PUBKEY_ALGO_MLD65_25519 || algo == PUBKEY_ALGO_MLD87_448)
+    err = gen_mldsa (algo, pub_root, timestamp, expiredate, is_subkey,
+                    *keygen_flags, passphrase, cache_nonce_addr,
+                    passwd_nonce_addr, common_gen_cb, common_gen_cb_parm);
   else if (algo == PUBKEY_ALGO_RSA)
     err = gen_rsa (algo, nbits, pub_root, timestamp, expiredate, is_subkey,
                    *keygen_flags, passphrase,
@@ -4238,13 +4310,17 @@ parse_key_parameter_part (ctrl_t ctrl,
   else if (!ascii_strcasecmp (string, "mld65") && RFC9980)
     {
       algo = PUBKEY_ALGO_MLD65_25519;
-      is_pqc = 1;
+      size = 255;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
   else if (!ascii_strcasecmp (string, "mld87") && RFC9980)
     {
       algo = PUBKEY_ALGO_MLD87_448;
-      is_pqc = 1;
+      size = 448;
+      keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
     }
+  else if (RFC9980 && (algo = gnupg_slhdsa_algo_from_name (string)))
+    keyflags = KEYGEN_FLAG_CREATE_V6_KEY;
   else if ((curve = openpgp_is_curve_supported (string, &algo, &size)))
     {
       if (!algo)
@@ -4461,7 +4537,9 @@ parse_key_parameter_part (ctrl_t ctrl,
   if (!keyuse)
     {
       if (algo == PUBKEY_ALGO_ECDSA || algo == PUBKEY_ALGO_EDDSA
-          || algo == PUBKEY_ALGO_DSA || algo == PUBKEY_ALGO_ED25519)
+          || algo == PUBKEY_ALGO_DSA || algo == PUBKEY_ALGO_ED25519
+          || algo == PUBKEY_ALGO_MLD65_25519 || algo == PUBKEY_ALGO_MLD87_448
+          || PUBKEY_ALGO_IS_SLH_DSA (algo))
         keyuse = PUBKEY_USAGE_SIG;
       else if (algo == PUBKEY_ALGO_RSA)
         keyuse = for_subkey? PUBKEY_USAGE_ENC : PUBKEY_USAGE_SIG;
@@ -4469,7 +4547,9 @@ parse_key_parameter_part (ctrl_t ctrl,
         keyuse = PUBKEY_USAGE_ENC;
     }
   else if (algo == PUBKEY_ALGO_ECDSA || algo == PUBKEY_ALGO_EDDSA
-           || algo == PUBKEY_ALGO_DSA || algo == PUBKEY_ALGO_ED25519)
+           || algo == PUBKEY_ALGO_DSA || algo == PUBKEY_ALGO_ED25519
+           || algo == PUBKEY_ALGO_MLD65_25519 || algo == PUBKEY_ALGO_MLD87_448
+           || PUBKEY_ALGO_IS_SLH_DSA (algo))
     {
       keyuse &= ~PUBKEY_USAGE_ENC; /* Forbid encryption.  */
     }

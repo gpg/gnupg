@@ -924,6 +924,19 @@ LIBS="$gnupg_dlopen_save_libs"
 
 # Checks for g10
 
+AC_ARG_ENABLE(slh-dsa,
+              AS_HELP_STRING([--disable-slh-dsa],
+                             [build without OpenSSL SLH-DSA support]),
+              try_slhdsa=$enableval, try_slhdsa=auto)
+if test x"$try_slhdsa" != xno; then
+  PKG_CHECK_MODULES([SLHDSA], [libcrypto >= 3.5],
+                    [AC_DEFINE([ENABLE_SLH_DSA], [1],
+                               [Define if OpenSSL provides SLH-DSA])],
+                    [if test x"$try_slhdsa" = xyes; then
+                       AC_MSG_ERROR([SLH-DSA requires OpenSSL 3.5 or later])
+                     fi])
+fi
+
 AC_ARG_ENABLE(sqlite,
                 AS_HELP_STRING([--disable-sqlite],
                                [disable the use of SQLITE]),

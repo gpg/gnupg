@@ -63,7 +63,7 @@ xxxx_do_check( PKT_secret_key *sk, const char *tryagain_text, int mode,
 			sk->protect.algo,sk->protect.algo==1?" (IDEA)":"" );
 	    return GPG_ERR_CIPHER_ALGO;
 	}
-	if(gcry_md_test_algo (sk->protect.s2k.hash_algo))
+	if(openpgp_md_test_algo (sk->protect.s2k.hash_algo))
 	  {
 	    log_info(_("protection digest %d is not supported\n"),
 		     sk->protect.s2k.hash_algo);

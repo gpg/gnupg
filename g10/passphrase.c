@@ -415,7 +415,8 @@ passphrase_to_dek (int cipher_algo, STRING2KEY *s2k,
                              s2k->mode == 3? GCRY_KDF_ITERSALTED_S2K :
                              s2k->mode == 1? GCRY_KDF_SALTED_S2K :
                              /* */           GCRY_KDF_SIMPLE_S2K,
-                             s2k->hash_algo, s2k->salt, 8,
+                             map_md_openpgp_to_gcry (s2k->hash_algo),
+                             s2k->salt, 8,
                              S2K_DECODE_COUNT(s2k->count),
                              dek->keylen, dek->key);
       if (err)

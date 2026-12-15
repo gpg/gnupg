@@ -29,6 +29,7 @@
 #include "gpg.h"
 #include "../common/util.h"
 #include "../common/kemhelp.h"
+#include "../common/slhdsa.h"
 #include "pkglue.h"
 #include "main.h"
 #include "options.h"
@@ -259,6 +260,68 @@ sexp_extract_param_sos_nlz (gcry_sexp_t sexp, const char *param,
 }
 
 
+/* Both components sign the same OpenPGP digest using pure signatures
+ * with empty contexts.  The wire format has fixed-width opaque values. */
+static gpg_error_t
+verify_composite_signature (pubkey_algo_t algo, gcry_mpi_t hash,
+                            gcry_mpi_t *sig, gcry_mpi_t *key)
+{
+  gpg_error_t err;
+  gcry_sexp_t s_key = NULL, s_hash = NULL, s_sig = NULL;
+  const int large = algo == PUBKEY_ALGO_MLD87_448;
+  const int width = large ? 57 : 32;
+  const char *name = large ? "dilithium5" : "dilithium3";
+  const unsigned char *value;
+  unsigned int bits;
+
+  if (!hash || !gcry_mpi_get_flag (hash, GCRYMPI_FLAG_OPAQUE)
+      || gcry_mpi_get_nbits (hash) < 256)
+    return gpg_error (GPG_ERR_DIGEST_ALGO);
+
+  if (!sig[0] || !gcry_mpi_get_flag (sig[0], GCRYMPI_FLAG_OPAQUE)
+      || !sig[1] || !key[0] || !key[1])
+    return gpg_error (GPG_ERR_BAD_MPI);
+  value = gcry_mpi_get_opaque (sig[0], &bits);
+  if (!value || bits != 16u * width)
+    return gpg_error (GPG_ERR_BAD_MPI);
+
+  err = gcry_sexp_build (&s_key, NULL,
+                         "(public-key(ecc(curve %s)(flags eddsa)(q%m)))",
+                         large ? "Ed448" : "Ed25519", key[0]);
+  if (!err)
+    err = gcry_sexp_build (&s_hash, NULL,
+                           "(data(flags eddsa)(hash-algo %s)(value %m))",
+                           large ? "shake256" : "sha512", hash);
+  if (!err)
+    err = gcry_sexp_build (&s_sig, NULL, "(sig-val(eddsa(r%b)(s%b)))",
+                           width, value, width, value + width);
+  if (!err)
+    err = gcry_pk_verify (s_sig, s_hash, s_key);
+  gcry_sexp_release (s_sig);
+  gcry_sexp_release (s_hash);
+  gcry_sexp_release (s_key);
+  if (err)
+    return err;
+
+  s_key = s_hash = s_sig = NULL;
+  err = gcry_sexp_build (&s_key, NULL, "(public-key(%s(p%m)))", name, key[1]);
+  if (!err)
+    {
+      const void *digest = gcry_mpi_get_opaque (hash, &bits);
+
+      err = sexp_build_mldsa_data (&s_hash, digest, bits / 8);
+    }
+  if (!err)
+    err = gcry_sexp_build (&s_sig, NULL, "(sig-val(%s(s%m)))", name, sig[1]);
+  if (!err)
+    err = gcry_pk_verify (s_sig, s_hash, s_key);
+  gcry_sexp_release (s_sig);
+  gcry_sexp_release (s_hash);
+  gcry_sexp_release (s_key);
+  return err;
+}
+
+
 /****************
  * Emulate our old PK interface here - sometime in the future we might
  * change the internal design to directly fit to libgcrypt.
@@ -269,6 +332,11 @@ pk_verify (pubkey_algo_t pkalgo, gcry_mpi_t hash,
 {
   gcry_sexp_t s_sig, s_hash, s_pkey;
   int rc;
+
+  if (PUBKEY_ALGO_IS_SLH_DSA (pkalgo))
+    return gnupg_slhdsa_verify (pkalgo, pkey[0], data[0], hash);
+  if (pkalgo == PUBKEY_ALGO_MLD65_25519 || pkalgo == PUBKEY_ALGO_MLD87_448)
+    return verify_composite_signature (pkalgo, hash, data, pkey);
 
   /* Make a sexp from pkey.  */
   if (pkalgo == PUBKEY_ALGO_DSA)

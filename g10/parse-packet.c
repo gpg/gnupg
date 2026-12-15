@@ -36,6 +36,7 @@
 #include "../common/i18n.h"
 #include "../common/host2net.h"
 #include "../common/mbox-util.h"
+#include "../common/slhdsa.h"
 
 
 /* It is better to always allow parsing the 9980 packets but we keep
@@ -251,8 +252,8 @@ read_raw_octet_string (iobuf_t inp, unsigned long *pktlen,
         }
     }
 
-  if (nbytes*8 > (nbytes==4? MAX_EXTERN_KEYPARM_BITS:MAX_EXTERN_MPI_BITS)
-      || (nbytes*8 < nbytes))
+  if (nbytes > ((nlength == 1 || nlength == 2)?
+                MAX_EXTERN_MPI_BITS : MAX_EXTERN_KEYPARM_BITS) / 8)
     {
       log_error ("octet string too large (%u octets)\n", nbytes);
       err = gpg_error (GPG_ERR_TOO_LARGE);
@@ -1714,6 +1715,16 @@ parse_pubkeyenc (IOBUF inp, int pkttype, unsigned long pktlen,
             }
           pktlen--;
           n--;
+          if (IS_PUBKEY_ALGO_RFC9980_KEM (k->pubkey_algo)
+              && (k->version != 3
+                  || (k->seskey_algo != CIPHER_ALGO_AES
+                      && k->seskey_algo != CIPHER_ALGO_AES192
+                      && k->seskey_algo != CIPHER_ALGO_AES256)
+                  || n != openpgp_cipher_get_algo_keylen (k->seskey_algo) + 8))
+            {
+              rc = gpg_error (GPG_ERR_INV_PACKET);
+              goto leave;
+            }
         }
       /* Get the encrypted symmetric key (keylen+8 due to AESWRAP).  */
       rc = read_raw_octet_string (inp, &pktlen, 0, n, 0, k->data + 2);
@@ -1855,6 +1866,11 @@ dump_sig_subpkt (int hashed, int type, int critical,
       es_fputs ("pref-aead-algos:", listfp);
       for (i = 0; i < length; i++)
         es_fprintf (listfp, " %d", buffer[i]);
+      break;
+    case SIGSUBPKT_PREF_AEAD_SUITES:
+      es_fputs ("pref-aead-ciphersuites:", listfp);
+      for (i = 0; i + 1 < length; i += 2)
+        es_fprintf (listfp, " (%d,%d)", buffer[i], buffer[i+1]);
       break;
     case SIGSUBPKT_REV_KEY:
       es_fputs ("revocation key: ", listfp);
@@ -2072,6 +2088,10 @@ parse_one_sig_subpkt (const byte * buffer, size_t n, int type)
       if (n < 4)
 	break;
       return 0;
+    case SIGSUBPKT_PREF_AEAD_SUITES:
+      if (n % 2)
+        break;
+      return 0;
     case SIGSUBPKT_KEY_FLAGS:
     case SIGSUBPKT_KS_FLAGS:
     case SIGSUBPKT_PREF_SYM:
@@ -2176,6 +2196,7 @@ can_handle_critical (const byte * buffer, size_t n, int type)
     case SIGSUBPKT_ISSUER_FPR:	/* issuer fingerprint */
     case SIGSUBPKT_PREF_SYM:
     case SIGSUBPKT_PREF_AEAD:
+    case SIGSUBPKT_PREF_AEAD_SUITES:
     case SIGSUBPKT_PREF_HASH:
     case SIGSUBPKT_PREF_COMPR:
     case SIGSUBPKT_KEY_FLAGS:
@@ -2563,13 +2584,26 @@ parse_signature (IOBUF inp, int pkttype, unsigned long pktlen,
     {
       int saltlen;
 
-      /* Note that we allow for a zero length salt.  */
-      saltlen = iobuf_get (inp);
-      if (saltlen < 0 || !pktlen)
-        rc = gpg_error (GPG_ERR_INV_PACKET);
-      else if (saltlen)
+      if (!pktlen || (saltlen = iobuf_get (inp)) < 0)
+        {
+          rc = gpg_error (GPG_ERR_INV_PACKET);
+          goto leave;
+        }
+      pktlen--;
+      if (IS_PUBKEY_ALGO_MLD (sig->pubkey_algo)
+          || PUBKEY_ALGO_IS_SLH_DSA (sig->pubkey_algo))
+        {
+          unsigned int digestlen = gcry_md_get_algo_dlen
+            (map_md_openpgp_to_gcry (sig->digest_algo));
+
+          if (digestlen < 32 || saltlen != digestlen / 2)
+            {
+              rc = gpg_error (GPG_ERR_INV_PACKET);
+              goto leave;
+            }
+        }
+      if (saltlen)
         rc = read_raw_octet_string (inp, &pktlen, 0, saltlen, 0, &sig->salt);
-      pktlen--; /* Adjust for saltlen octet read above.  */
 
       if (rc)
         goto leave;
@@ -2737,6 +2771,24 @@ parse_signature (IOBUF inp, int pkttype, unsigned long pktlen,
     }
 
   ndata = pubkey_get_nsig (sig->pubkey_algo);
+  if (IS_PUBKEY_ALGO_MLD (sig->pubkey_algo))
+    {
+      const int is_mld65 = sig->pubkey_algo == PUBKEY_ALGO_MLD65_25519;
+      const unsigned int edlen = is_mld65? 64 : 114;
+      const unsigned int mldlen = is_mld65? 3309 : 4627;
+
+      if (sig->version != 6 || pktlen != edlen + mldlen)
+        {
+          rc = GPG_ERR_INV_PACKET;
+          goto leave;
+        }
+    }
+  if (PUBKEY_ALGO_IS_SLH_DSA (sig->pubkey_algo)
+      && (sig->version != 6 || pktlen != gnupg_slhdsa_sig_len (sig->pubkey_algo)))
+    {
+      rc = GPG_ERR_INV_PACKET;
+      goto leave;
+    }
   if (!ndata)
     {
       if (list_mode)
@@ -2768,6 +2820,25 @@ parse_signature (IOBUF inp, int pkttype, unsigned long pktlen,
           if (sig->pubkey_algo == PUBKEY_ALGO_ED25519 && RFC9980)
             {
               rc = read_raw_octet_string (inp, &pktlen, 0, 64, 0, sig->data+i);
+              if (rc)
+                goto leave;
+            }
+          else if (PUBKEY_ALGO_IS_SLH_DSA (sig->pubkey_algo))
+            {
+              rc = read_raw_octet_string (inp, &pktlen, 0,
+                                           gnupg_slhdsa_sig_len (sig->pubkey_algo),
+                                           0, sig->data+i);
+              if (rc)
+                goto leave;
+            }
+          else if (IS_PUBKEY_ALGO_MLD (sig->pubkey_algo))
+            {
+              const int is_mld65 = sig->pubkey_algo == PUBKEY_ALGO_MLD65_25519;
+              unsigned int len = i? (is_mld65? 3309 : 4627)
+                                  : (is_mld65? 64 : 114);
+
+              rc = read_raw_octet_string (inp, &pktlen, 0, len, 0,
+                                          sig->data+i);
               if (rc)
                 goto leave;
             }
@@ -2840,33 +2911,28 @@ parse_onepass_sig (IOBUF inp, int pkttype, unsigned long pktlen,
 
   if (ops->version == 6)
     {
-      /* FIXME: We should save the fingerprint and check it against
-       * the regular packet.  Howeever, we have not done that for
-       * keyid either.  */
-      unsigned char fpr[32];
-
       rc = read_raw_octet_string (inp, &pktlen, 1, 0, 0, &ops->salt);
       if (rc)
         goto leave;
 
-      if (pktlen < sizeof fpr)
+      if (pktlen < sizeof ops->fpr)
         {
           log_error ("packet(%d) too short for fingerprint (%lu/%zu)\n",
-                     pkttype, pktlen, sizeof fpr);
+                     pkttype, pktlen, sizeof ops->fpr);
           rc = gpg_error (GPG_ERR_INV_PACKET);
           goto leave;
         }
-      if (iobuf_read (inp, fpr, sizeof fpr) != sizeof fpr)
+      if (iobuf_read (inp, ops->fpr, sizeof ops->fpr) != sizeof ops->fpr)
         {
           log_error ("premature eof while reading "
                      "fingerprint from packet(%d)\n", pkttype);
           rc = gpg_error (GPG_ERR_INV_PACKET);
           goto leave;
         }
-      pktlen -= sizeof fpr;
+      pktlen -= sizeof ops->fpr;
 
-      ops->keyid[0] = buf32_to_u32 (fpr);
-      ops->keyid[1] = buf32_to_u32 (fpr+4);
+      ops->keyid[0] = buf32_to_u32 (ops->fpr);
+      ops->keyid[1] = buf32_to_u32 (ops->fpr + 4);
     }
   else
     {
@@ -3026,6 +3092,31 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
   pk->flags.primary = (pkttype == PKT_PUBLIC_KEY || pkttype == PKT_SECRET_KEY);
   pk->pubkey_algo = algorithm;
 
+  if (IS_PUBKEY_ALGO_MLD (algorithm))
+    {
+      const unsigned int edlen = algorithm == PUBKEY_ALGO_MLD65_25519? 32 : 57;
+      const unsigned int mldlen = algorithm == PUBKEY_ALGO_MLD65_25519?
+                                  1952 : 2592;
+
+      if (!is_v6 || pkbytes != edlen + mldlen || pktlen < pkbytes
+          || ((pkttype == PKT_PUBLIC_KEY || pkttype == PKT_PUBLIC_SUBKEY)
+              && pktlen != pkbytes))
+        {
+          err = gpg_error (GPG_ERR_INV_PACKET);
+          goto leave;
+        }
+    }
+
+  if (PUBKEY_ALGO_IS_SLH_DSA (algorithm)
+      && (!is_v6 || pkbytes != gnupg_slhdsa_pubkey_len (algorithm)
+          || pktlen < pkbytes
+          || ((pkttype == PKT_PUBLIC_KEY || pkttype == PKT_PUBLIC_SUBKEY)
+              && pktlen != pkbytes)))
+    {
+      err = gpg_error (GPG_ERR_INV_PACKET);
+      goto leave;
+    }
+
   nskey = pubkey_get_nskey (algorithm);
   npkey = pubkey_get_npkey (algorithm);
   if (!npkey)
@@ -3109,6 +3200,21 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
           else if (algorithm == PUBKEY_ALGO_ED25519 && RFC9980)
             {
 	      err = read_raw_octet_string (inp, &pktlen, 0, 32, 0, pk->pkey+i);
+            }
+          else if (PUBKEY_ALGO_IS_SLH_DSA (algorithm))
+            {
+              err = read_raw_octet_string (inp, &pktlen, 0,
+                                            gnupg_slhdsa_pubkey_len (algorithm),
+                                            0, pk->pkey+i);
+            }
+          else if (IS_PUBKEY_ALGO_MLD (algorithm))
+            {
+              const int is_mld65 = algorithm == PUBKEY_ALGO_MLD65_25519;
+              unsigned int len = i? (is_mld65? 1952 : 2592)
+                                  : (is_mld65? 32 : 57);
+
+              err = read_raw_octet_string (inp, &pktlen, 0, len, 0,
+                                           pk->pkey+i);
             }
           else
             {
@@ -3551,6 +3657,25 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
                   err = read_raw_octet_string (inp, &pktlen, 0, 32,
                                                0, pk->pkey+i);
                 }
+              else if (PUBKEY_ALGO_IS_SLH_DSA (algorithm))
+                {
+                  err = read_raw_octet_string (inp, &pktlen, 0,
+                                                gnupg_slhdsa_seckey_len (algorithm),
+                                                1, pk->pkey+i);
+                  if (err)
+                    goto leave;
+                }
+              else if (IS_PUBKEY_ALGO_MLD (algorithm))
+                {
+                  unsigned int len = (i == npkey
+                                      && algorithm == PUBKEY_ALGO_MLD87_448)?
+                                     57 : 32;
+
+                  err = read_raw_octet_string (inp, &pktlen, 0, len, 1,
+                                               pk->pkey+i);
+                  if (err)
+                    goto leave;
+                }
               else
                 {
                   unsigned int n = pktlen;
@@ -3577,6 +3702,13 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
 	    }
 	  if (err)
 	    goto leave;
+
+          if ((PUBKEY_ALGO_IS_SLH_DSA (algorithm) || IS_PUBKEY_ALGO_MLD (algorithm))
+              && pktlen)
+            {
+              err = gpg_error (GPG_ERR_INV_PACKET);
+              goto leave;
+            }
 
           if (!is_v6)
             {

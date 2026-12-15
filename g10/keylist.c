@@ -477,8 +477,8 @@ show_preferences (PKT_user_id *uid, int indent, int mode, int verbose)
 		tty_fprintf (fp, ", ");
 	      any = 1;
 	      /* We don't want to display strings for experimental algos */
-	      if (!gcry_md_test_algo (prefs[i].value) && prefs[i].value < 100)
-		tty_fprintf (fp, "%s", gcry_md_algo_name (prefs[i].value));
+	      if (!openpgp_md_test_algo (prefs[i].value) && prefs[i].value < 100)
+		tty_fprintf (fp, "%s", openpgp_md_algo_name (prefs[i].value));
 	      else
 		tty_fprintf (fp, "[%d]", prefs[i].value);
 	      if (prefs[i].value == DIGEST_ALGO_SHA1)
@@ -551,6 +551,11 @@ show_preferences (PKT_user_id *uid, int indent, int mode, int verbose)
       tty_fprintf (fp, "%*s", indent, "");
       for (i = 0; prefs[i].type; i++)
         {
+          if (prefs[i].type == PREFTYPE_AEAD_SUITE)
+            {
+              tty_fprintf (fp, " S%dA%d", prefs[i].cipher, prefs[i].value);
+              continue;
+            }
           tty_fprintf (fp, " %c%d", prefs[i].type == PREFTYPE_SYM ? 'S' :
                        prefs[i].type == PREFTYPE_AEAD ? 'A' :
                        prefs[i].type == PREFTYPE_HASH ? 'H' :

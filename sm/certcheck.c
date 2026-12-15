@@ -594,9 +594,7 @@ gpgsm_check_cert_sig (ksba_cert_t issuer_cert, ksba_cert_t cert)
     }
   else if (use_mldsa)
     {
-      rc = gcry_sexp_build (&s_data, NULL,
-                            "(data(raw)(value %b)(label %s))",
-                            (int)certderlen, certder, "");
+      rc = sexp_build_mldsa_data (&s_data, certder, certderlen);
       xfree (certder);
       certder = NULL;
       if (rc)
@@ -771,11 +769,8 @@ gpgsm_check_cms_signature (ksba_cert_t cert, gcry_sexp_t s_sig,
     }
   else if (pkalgo == GCRY_PK_MLDSA)
     {
-      rc = gcry_sexp_build (&s_hash, NULL,
-                            "(data(raw)(value %b)(label %s))",
-                            (int)gcry_md_get_algo_dlen (mdalgo),
-                            gcry_md_read (md, mdalgo),
-                            "");
+      rc = sexp_build_mldsa_data (&s_hash, gcry_md_read (md, mdalgo),
+                                 gcry_md_get_algo_dlen (mdalgo));
       if (rc)
         {
           log_error ("building data for mldsa failed: %s\n", gpg_strerror (rc));

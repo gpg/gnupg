@@ -32,6 +32,7 @@
 #include <npth.h> /* (we use pth_sleep) */
 
 #include "agent.h"
+#include "../common/slhdsa.h"
 #include "../common/i18n.h"
 #include "../common/ssh-utils.h"
 
@@ -1733,6 +1734,14 @@ public_key_from_file (ctrl_t ctrl, const unsigned char *grip,
         return gpg_error (GPG_ERR_WRONG_KEY_USAGE);
       if (r_sshorder)
         *r_sshorder = is_ssh;
+    }
+
+  if (gnupg_slhdsa_key_algo (s_skey))
+    {
+      err = for_ssh ? gpg_error (GPG_ERR_WRONG_KEY_USAGE)
+                    : gnupg_slhdsa_public_key (s_skey, result);
+      gcry_sexp_release (s_skey);
+      return err;
     }
 
   for (i=0; i < DIM (array); i++)

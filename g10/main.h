@@ -145,6 +145,7 @@ int openpgp_pk_test_algo2 (pubkey_algo_t algo, unsigned int use);
 int openpgp_pk_algo_usage ( int algo );
 const char *openpgp_pk_algo_name (pubkey_algo_t algo);
 
+int rfc9980_binding_hash_allowed (pubkey_algo_t algo, digest_algo_t digest);
 enum gcry_md_algos map_md_openpgp_to_gcry (digest_algo_t algo);
 int openpgp_md_test_algo (digest_algo_t algo);
 const char *openpgp_md_algo_name (int algo);
@@ -261,9 +262,6 @@ gpg_error_t reencrypt_to_new_recipients (ctrl_t ctrl, int armor,
                                          struct seskey_enc_list *sesenc_list);
 int encrypt_filter (void *opaque, int control,
 		    iobuf_t a, byte *buf, size_t *ret_len);
-
-int write_pubkey_enc (ctrl_t ctrl, PKT_public_key *pk, int throw_keyid,
-                      DEK *dek, iobuf_t out);
 
 /*-- sign.c --*/
 int sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,

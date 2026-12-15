@@ -2635,8 +2635,8 @@ static prefitem_t *
 parse_prefs (PKT_signature *sig)
 {
   prefitem_t *prefs;
-  const byte *p, *sym, *aead, *hash, *zip;
-  size_t n, nsym, naead, nhash, nzip;
+  const byte *p, *sym, *aead, *suites, *hash, *zip;
+  size_t n, nsym, naead, nsuites, nhash, nzip;
 
   /* The preferences must come from the hashed section so nobody can
    * modify the ciphers a key is willing to accept.  */
@@ -2646,17 +2646,19 @@ parse_prefs (PKT_signature *sig)
   p = parse_sig_subpkt (sig, 1, SIGSUBPKT_PREF_AEAD, &n);
   aead = p;
   naead = p ? n : 0;
+  suites = parse_sig_subpkt (sig, 1, SIGSUBPKT_PREF_AEAD_SUITES, &n);
+  nsuites = suites && !(n % 2) ? n / 2 : 0;
   p = parse_sig_subpkt (sig, 1, SIGSUBPKT_PREF_HASH, &n);
   hash = p;
   nhash = p ? n : 0;
   p = parse_sig_subpkt (sig, 1, SIGSUBPKT_PREF_COMPR, &n);
   zip = p;
   nzip = p ? n : 0;
-  n = nsym + naead + nhash + nzip;
+  n = nsym + naead + nsuites + nhash + nzip;
   if (!n)
     return NULL;
 
-  prefs = xmalloc (sizeof (*prefs) * (n + 1));
+  prefs = xcalloc (n + 1, sizeof (*prefs));
   n = 0;
   for (; nsym; nsym--, n++)
     {
@@ -2667,6 +2669,12 @@ parse_prefs (PKT_signature *sig)
     {
       prefs[n].type = PREFTYPE_AEAD;
       prefs[n].value = *aead++;
+    }
+  for (; nsuites; nsuites--, n++)
+    {
+      prefs[n].type = PREFTYPE_AEAD_SUITE;
+      prefs[n].cipher = *suites++;
+      prefs[n].value = *suites++;
     }
   for (; nhash; nhash--, n++)
     {
@@ -2759,6 +2767,7 @@ fixup_uidnode (KBNODE uidnode, KBNODE signode, u32 keycreated)
   p = parse_sig_subpkt (sig, 1, SIGSUBPKT_FEATURES, &n);
   if (p && n && (p[0] & 0x02))
     uid->flags.aead = 1;
+  uid->flags.seipdv2 = p && n && (p[0] & 0x08);
 
   /* And the keyserver modify flag.  */
   uid->flags.ks_modify = 1;
@@ -3026,6 +3035,7 @@ merge_selfsigs_main (ctrl_t ctrl, kbnode_t keyblock, int *r_revoked,
        * over the same information given in UID sigs.  */
       PKT_signature *sig = signode->pkt->pkt.signature;
       const byte *p;
+      size_t features_len;
 
       key_usage = parse_key_usage (sig);
 
@@ -3037,6 +3047,8 @@ merge_selfsigs_main (ctrl_t ctrl, kbnode_t keyblock, int *r_revoked,
 	}
 
       pk->dks_prefs = parse_prefs (sig);
+      p = parse_sig_subpkt (sig, 1, SIGSUBPKT_FEATURES, &features_len);
+      pk->flags.dks_seipdv2 = p && features_len && (p[0] & 0x08);
 
       /* Mark that key as valid: One direct key signature should
        * render a key as valid.  */
@@ -3629,7 +3641,8 @@ merge_selfsigs (ctrl_t ctrl, kbnode_t keyblock)
   PKT_public_key *main_pk;
   prefitem_t *prefs;
   unsigned int mdc_feature;
-  unsigned int aead_feature;
+  unsigned int aead_feature, seipdv2_feature;
+  int pq_cert;
 
   if (keyblock->pkt->pkttype != PKT_PUBLIC_KEY)
     {
@@ -3710,6 +3723,8 @@ merge_selfsigs (ctrl_t ctrl, kbnode_t keyblock)
    * Do a similar thing for the MDC feature flag.  */
   prefs = NULL;
   mdc_feature = aead_feature = 0;
+  seipdv2_feature = main_pk->flags.dks_seipdv2;
+  pq_cert = 0;
   for (k = keyblock; k && k->pkt->pkttype != PKT_PUBLIC_SUBKEY; k = k->next)
     {
       if (k->pkt->pkttype == PKT_USER_ID
@@ -3719,6 +3734,7 @@ merge_selfsigs (ctrl_t ctrl, kbnode_t keyblock)
 	  prefs = k->pkt->pkt.user_id->prefs;
 	  mdc_feature = k->pkt->pkt.user_id->flags.mdc;
 	  aead_feature = k->pkt->pkt.user_id->flags.aead;
+          seipdv2_feature |= k->pkt->pkt.user_id->flags.seipdv2;
 	  break;
 	}
     }
@@ -3731,6 +3747,18 @@ merge_selfsigs (ctrl_t ctrl, kbnode_t keyblock)
     }
 
   for (k = keyblock; k; k = k->next)
+    if (k->pkt->pkttype == PKT_PUBLIC_KEY
+        || k->pkt->pkttype == PKT_PUBLIC_SUBKEY)
+      {
+        PKT_public_key *pk = k->pkt->pkt.public_key;
+
+        if (pk->flags.valid && (IS_PUBKEY_ALGO_RFC9980_KEM (pk->pubkey_algo)
+                                || IS_PUBKEY_ALGO_MLD (pk->pubkey_algo)
+                                || PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo)))
+          pq_cert = 1;
+      }
+
+  for (k = keyblock; k; k = k->next)
     {
       if (k->pkt->pkttype == PKT_PUBLIC_KEY
 	  || k->pkt->pkttype == PKT_PUBLIC_SUBKEY)
@@ -3741,6 +3769,8 @@ merge_selfsigs (ctrl_t ctrl, kbnode_t keyblock)
 	  pk->prefs = copy_prefs (prefs);
 	  pk->flags.mdc = mdc_feature;
 	  pk->flags.aead = aead_feature;
+          pk->flags.seipdv2 = seipdv2_feature;
+          pk->flags.pq_cert = pq_cert;
 	}
     }
 
@@ -3946,7 +3976,8 @@ finish_lookup (kbnode_t keyblock, unsigned int req_usage, int want_exact,
 	    }
 	  if (!verify_mode
               && opt.flags.disable_pqc_encryption
-              && pk->pubkey_algo == PUBKEY_ALGO_KYBER)
+              && (pk->pubkey_algo == PUBKEY_ALGO_KYBER
+                  || IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)))
 	    {
 	      if (DBG_LOOKUP)
                 log_debug ("\tsubkey skipped due to option %s\n",
@@ -3979,7 +4010,8 @@ finish_lookup (kbnode_t keyblock, unsigned int req_usage, int want_exact,
           if (!verify_mode
               && opt.flags.require_pqc_encryption
               && (req_usage & PUBKEY_USAGE_XENC_MASK)
-              && pk->pubkey_algo != PUBKEY_ALGO_KYBER)
+              && pk->pubkey_algo != PUBKEY_ALGO_KYBER
+              && !IS_PUBKEY_ALGO_MLK (pk->pubkey_algo))
             {
 	      if (DBG_LOOKUP)
 		log_debug ("\tsubkey is not quantum-resistant\n");
@@ -4069,7 +4101,8 @@ finish_lookup (kbnode_t keyblock, unsigned int req_usage, int want_exact,
       else if (!verify_mode
                && opt.flags.require_pqc_encryption
                && (req_usage & PUBKEY_USAGE_XENC_MASK)
-               && pk->pubkey_algo != PUBKEY_ALGO_KYBER)
+               && pk->pubkey_algo != PUBKEY_ALGO_KYBER
+              && !IS_PUBKEY_ALGO_MLK (pk->pubkey_algo))
         {
           if (DBG_LOOKUP)
             log_debug ("\tprimary key is not quantum-resistant\n");

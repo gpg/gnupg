@@ -40,6 +40,7 @@
 #include "../common/recsel.h"
 #include "../common/mbox-util.h"
 #include "../common/init.h"
+#include "../common/slhdsa.h"
 #include "trustdb.h"
 #include "call-agent.h"
 #include "key-clean.h"
@@ -644,6 +645,108 @@ canon_pk_algo (enum gcry_pk_algos algo)
 }
 
 
+/* Compare one agent key with its corresponding fixed-width OpenPGP
+ * public parameter.  */
+static gpg_error_t
+match_fixed_public_key (gcry_sexp_t key, PKT_public_key *pk, int is_part2)
+{
+  gcry_sexp_t param;
+  const unsigned char *wire, *stored;
+  unsigned int wirebits;
+  size_t storedlen;
+  int matches;
+  int is_pq = is_part2 || PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo);
+
+  param = gcry_sexp_find_token (key, is_pq? "p" : "q", 1);
+  stored = param? gcry_sexp_nth_data (param, 1, &storedlen) : NULL;
+  wire = gcry_mpi_get_opaque (pk->pkey[is_part2], &wirebits);
+  matches = (stored && wire && wirebits == storedlen * 8
+             && !memcmp (wire, stored, storedlen));
+  gcry_sexp_release (param);
+
+  return matches? 0 : gpg_error (GPG_ERR_BAD_PUBKEY);
+}
+
+
+/* Store the seed or raw private value of one agent key for export.  */
+static gpg_error_t
+fixed_secret_key_to_openpgp (gcry_sexp_t key, PKT_public_key *pk, int is_part2)
+{
+  gpg_error_t err;
+  gcry_sexp_t param;
+  const char *name;
+  const unsigned char *value;
+  unsigned char *copy;
+  unsigned int npkey = pubkey_get_npkey (pk->pubkey_algo);
+  unsigned int expected;
+  size_t len, i;
+
+  err = match_fixed_public_key (key, pk, is_part2);
+  if (err)
+    return err;
+
+  if (is_part2)
+    {
+      if (IS_PUBKEY_ALGO_MLD (pk->pubkey_algo))
+        {
+          name = "S";
+          expected = 32;
+        }
+      else
+        {
+          name = "seed";
+          expected = 64;
+        }
+    }
+  else if (PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo))
+    {
+      name = "s";
+      expected = gnupg_slhdsa_seckey_len (pk->pubkey_algo);
+    }
+  else
+    {
+      name = "d";
+      if (pk->pubkey_algo == PUBKEY_ALGO_MLK1024_448)
+        expected = 56;
+      else if (pk->pubkey_algo == PUBKEY_ALGO_MLD87_448)
+        expected = 57;
+      else
+        expected = 32;
+    }
+
+  param = gcry_sexp_find_token (key, name, 0);
+  value = param? gcry_sexp_nth_data (param, 1, &len) : NULL;
+  if (!value || len != expected)
+    {
+      err = gpg_error (GPG_ERR_BAD_SECKEY);
+      goto leave;
+    }
+  if (!pk->seckey_info)
+    {
+      pk->seckey_info = xtrycalloc (1, sizeof *pk->seckey_info);
+      if (!pk->seckey_info)
+        {
+          err = gpg_error_from_syserror ();
+          goto leave;
+        }
+    }
+  copy = gcry_malloc_secure (len);
+  if (!copy)
+    {
+      err = gpg_error_from_syserror ();
+      goto leave;
+    }
+  memcpy (copy, value, len);
+  pk->pkey[npkey + is_part2] = gcry_mpi_set_opaque (NULL, copy, len * 8);
+  for (i = 0; i < len; i++)
+    pk->seckey_info->csum += value[i];
+
+ leave:
+  gcry_sexp_release (param);
+  return err;
+}
+
+
 /* Take an s-expression with the public and private key and change the
  * parameter array in PK to include the secret parameters.  With
  * IS_PART2 set the second key from a composite key is merged into PK.  */
@@ -659,6 +762,15 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
   char *string;
   size_t npkey, nskey;
   gcry_mpi_t pub_params[10] = { NULL };
+
+  if (IS_PUBKEY_ALGO_FIXED_OCTETS (pk->pubkey_algo))
+    {
+      err = match_fixed_public_key (s_key, pk, is_part2);
+      if (err)
+        goto leave;
+      npkey = pubkey_get_npkey (pk->pubkey_algo);
+      goto store;
+    }
 
   /* We look for a private-key, then the first element in it tells us
      the type */
@@ -801,6 +913,7 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
   if (pk->pubkey_algo == PUBKEY_ALGO_KYBER)
     npkey = 3;  /* ECC + Kyber */
 
+ store:
   /* Note that we always have just one secret key parameter in
    * mode1003.  That one is the entire s-expression as received from
    * the agent and thus also includes the public part.  For a composite key
@@ -852,12 +965,15 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
           if (!newbuf)
             {
               err = gpg_error_from_syserror ();
+              xfree (buf);
               goto leave;
             }
           memcpy (newbuf, prefix, prefixlen);
           memcpy (newbuf+prefixlen, oldbuf, oldbuflen);
           memcpy (newbuf+prefixlen+oldbuflen, buf, buflen);
           newbuf[prefixlen+oldbuflen+buflen] = ')'; /* close prefix */
+          xfree (buf);
+          gcry_mpi_release (pk->pkey[npkey]);
           buf = newbuf;
           buflen = prefixlen + oldbuflen + buflen + 1;
         }
@@ -1547,6 +1663,8 @@ receive_seckey_from_agent (ctrl_t ctrl, gcry_cipher_hd_t cipherhd,
       goto unwraperror;
     }
   err = gcry_cipher_decrypt (cipherhd, key, keylen, wrappedkey, wrappedkeylen);
+  xfree (wrappedkey);
+  wrappedkey = NULL;
   if (err)
     goto unwraperror;
   realkeylen = gcry_sexp_canon_len (key, keylen, NULL, &err);
@@ -1554,10 +1672,14 @@ receive_seckey_from_agent (ctrl_t ctrl, gcry_cipher_hd_t cipherhd,
     goto unwraperror; /* Invalid csexp.  */
 
   err = gcry_sexp_sscan (&s_skey, NULL, key, realkeylen);
+  xfree (key);
+  key = NULL;
   if (!err)
     {
       if (pk && mode1003)
         err = secret_key_to_mode1003 (s_skey, pk, is_part2);
+      else if (pk && cleartext && IS_PUBKEY_ALGO_FIXED_OCTETS (pk->pubkey_algo))
+        err = fixed_secret_key_to_openpgp (s_skey, pk, is_part2);
       else if (pk && cleartext)
         err = cleartext_secret_key_to_openpgp (s_skey, pk);
       else if (pk)
@@ -2049,30 +2171,27 @@ do_export_one_keyblock (ctrl_t ctrl, kbnode_t keyblock, u32 *keyid,
 
           if (!err && hexgrip2)
             {
-              /* Dual key with two keygrips needs a special case.  For
-               * example, we may have one key on card and the other on
-               * disk or even both on disk or both on card.  There are
-               * too many combinations and thus we resort to using
-               * mode1003 which stores both s-expression received from
-               * gpg-agent in the OpenPGP format (the special 1003
-               * mode).  That means that a stub is also stored.  We
-               * do this even if both keys are on card.  */
-              struct seckey_info *ski;
+              /* Export fixed-width keys in the native packet format
+               * when both parts are unprotected.  Otherwise preserve
+               * each part's protection in a mode1003 backup.  */
+              const int fixed = IS_PUBKEY_ALGO_FIXED_OCTETS (pk->pubkey_algo);
+              const int mode1003 = (!fixed || (options & EXPORT_MODE1003)
+                                    || !cleartext || !cleartext2);
 
-              if (pk->pubkey_algo != PUBKEY_ALGO_KYBER)
+              if (!fixed && pk->pubkey_algo != PUBKEY_ALGO_KYBER)
                 err = gpg_error (GPG_ERR_NOT_SUPPORTED);
 
               if (!err)
                 err = receive_seckey_from_agent (ctrl, cipherhd,
                                                  cleartext,
-                                                 1,  /* Force mode1003 */
+                                                 mode1003,
                                                  0,  /* First part.  */
                                                  &cache_nonce,
                                                  hexgrip, pk, NULL);
               if (!err)
                 err = receive_seckey_from_agent (ctrl, cipherhd,
-                                                 cleartext,
-                                                 1,  /* Force mode1003 */
+                                                 cleartext2,
+                                                 mode1003,
                                                  1,  /* Second part.  */
                                                  &cache_nonce,
                                                  hexgrip2, pk, NULL);
@@ -2094,16 +2213,6 @@ do_export_one_keyblock (ctrl_t ctrl, kbnode_t keyblock, u32 *keyid,
                 }
               else
                 {
-                  pk->seckey_info = ski = xtrycalloc (1, sizeof *ski);
-                  if (!ski)
-                    {
-                      err = gpg_error_from_syserror ();
-                      goto leave;
-                    }
-
-                  ski->is_protected = 1; /* Required for mode1003.  */
-                  ski->s2k.mode = 1003;  /* Mode 1003.  */
-
                   if ((options & EXPORT_BACKUP))
                     err = build_packet_and_meta (out, node->pkt);
                   else
@@ -2164,9 +2273,14 @@ do_export_one_keyblock (ctrl_t ctrl, kbnode_t keyblock, u32 *keyid,
             }
           else if (!err)
             {
+              int mode1003 = ((options & EXPORT_MODE1003)
+                              || (!cleartext
+                                  && IS_PUBKEY_ALGO_FIXED_OCTETS
+                                     (pk->pubkey_algo)));
+
               err = receive_seckey_from_agent (ctrl, cipherhd,
                                                cleartext,
-                                               !!(options & EXPORT_MODE1003),
+                                               mode1003,
                                                0,
                                                &cache_nonce,
                                                hexgrip, pk, NULL);

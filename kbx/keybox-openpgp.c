@@ -37,6 +37,7 @@
 
 #include "../common/openpgpdefs.h"
 #include "../common/host2net.h"
+#include "../common/slhdsa.h"
 
 struct keyparm_s
 {
@@ -240,6 +241,22 @@ keygrip_from_keyparm (int algo, struct keyparm_s *kp, unsigned char *grip)
                              kp[0].len, kp[0].mpi);
       break;
 
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448:
+      /* The blob stores the keygrip of the first component.  */
+      err = gcry_sexp_build (&s_pkey, NULL,
+                             "(public-key(ecc(curve %s)"
+                             "(flags eddsa)(q%b)))",
+                             algo == PUBKEY_ALGO_MLD65_25519?
+                             "Ed25519" : "Ed448", kp[0].len, kp[0].mpi);
+      break;
+
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
+      return gnupg_slhdsa_keygrip (algo, (const unsigned char *)kp[0].mpi,
+                                 kp[0].len, grip);
+
     case PUBKEY_ALGO_KYBER:
       /* There is no space in the BLOB for a second grip, thus for now
        * we store only the ECC keygrip.  */
@@ -347,7 +364,7 @@ parse_key (const unsigned char *data, size_t datalen,
   int is_kyber = 0;
   int is_9980 = 0;  /* Algorithm version from 9980 et al. */
   int is_v5;
-  /* unsigned int pkbytes;  for v5: # of octets of the public key params.  */
+  unsigned int pkbytes = 0;
   struct keyparm_s keyparm[OPENPGP_MAX_NPKEY];
   unsigned char *helpmpibuf[OPENPGP_MAX_NPKEY] = { NULL };
 
@@ -376,7 +393,7 @@ parse_key (const unsigned char *data, size_t datalen,
     {
       if (datalen < 4)
         return gpg_error (GPG_ERR_INV_PACKET);
-      /* pkbytes = buf32_to_uint (data); */
+      pkbytes = buf32_to_uint (data);
       data += 4;
       datalen -= 4;
     }
@@ -409,6 +426,23 @@ parse_key (const unsigned char *data, size_t datalen,
       is_9980 = 1;
       break;
     case PUBKEY_ALGO_ED25519:
+      npkey = 1;
+      is_9980 = 1;
+      break;
+    case PUBKEY_ALGO_MLD65_25519:
+    case PUBKEY_ALGO_MLD87_448:
+      if (version != 6
+          || pkbytes != (algorithm == PUBKEY_ALGO_MLD65_25519?
+                         32 + 1952 : 57 + 2592))
+        return gpg_error (GPG_ERR_INV_PACKET);
+      npkey = 2;
+      is_9980 = 1;
+      break;
+    case PUBKEY_ALGO_SLH_DSA_128S:
+    case PUBKEY_ALGO_SLH_DSA_128F:
+    case PUBKEY_ALGO_SLH_DSA_256S:
+      if (version != 6 || pkbytes != gnupg_slhdsa_pubkey_len (algorithm))
+        return gpg_error (GPG_ERR_INV_PACKET);
       npkey = 1;
       is_9980 = 1;
       break;
@@ -470,6 +504,12 @@ parse_key (const unsigned char *data, size_t datalen,
             nbytes = 32;
           else if (algorithm == PUBKEY_ALGO_X25519)
             nbytes = 32;
+          else if (algorithm == PUBKEY_ALGO_MLD65_25519)
+            nbytes = !i? 32 : 1952;
+          else if (algorithm == PUBKEY_ALGO_MLD87_448)
+            nbytes = !i? 57 : 2592;
+          else if (PUBKEY_ALGO_IS_SLH_DSA (algorithm))
+            nbytes = gnupg_slhdsa_pubkey_len (algorithm);
           else if (algorithm == PUBKEY_ALGO_MLK768_25519)
             nbytes = !i? 32 : 1184;
           else if (algorithm == PUBKEY_ALGO_MLK768_NP384

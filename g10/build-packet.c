@@ -438,7 +438,7 @@ gpg_mpi_write_opaque_nohdr (iobuf_t out, gcry_mpi_t a)
 {
   int rc;
 
-  if (gcry_mpi_get_flag (a, GCRYMPI_FLAG_OPAQUE))
+  if (a && gcry_mpi_get_flag (a, GCRYMPI_FLAG_OPAQUE))
     {
       unsigned int nbits;
       const void *p;
@@ -686,6 +686,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
   int i, nskey, npkey;
   u32 pkbytes = 0;
   int is_v5;
+  int fixed_octets;
 
   log_assert (pk->version == 0 || pk->version == 4 || pk->version == 5
               || pk->version == 6);
@@ -706,6 +707,14 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
    * material count are written at the end of the function. */
 
   is_v5 = (pk->version >= 5);
+  fixed_octets = IS_PUBKEY_ALGO_FIXED_OCTETS (pk->pubkey_algo);
+
+  if ((IS_PUBKEY_ALGO_MLD (pk->pubkey_algo)
+       || PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo)) && pk->version != 6)
+    {
+      err = gpg_error (GPG_ERR_INV_PACKET);
+      goto leave;
+    }
 
   /* Get number of secret and public parameters.  They are held in one
      array: the public ones followed by the secret ones.  */
@@ -735,8 +744,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
           err = gpg_mpi_write_opaque_32 (a, pk->pkey[2], NULL);
         }
       else if (IS_PUBKEY_ALGO_MLK (pk->pubkey_algo)
-               || pk->pubkey_algo == PUBKEY_ALGO_ED25519
-               || pk->pubkey_algo == PUBKEY_ALGO_X25519)
+               || fixed_octets)
         {
           err = gpg_mpi_write_opaque_nohdr (a, pk->pkey[i]);
         }
@@ -815,21 +823,30 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
       else /* Not protected. */
         {
           iobuf_put (a, 0 );  /* S2K usage = not protected.  */
-          if (is_v5)
+          if (is_v5 && !fixed_octets)
             iobuf_put (a, 0); /* Zero octets of key-protection
                                * material follows.  */
+        }
+
+      if (fixed_octets && !ski->is_protected)
+        {
+          for (; i < nskey && !err; i++)
+            err = gpg_mpi_write_opaque_nohdr (a, pk->pkey[i]);
+          if (!err && pk->version < 6)
+            write_16 (a, ski->csum);
+          goto leave;
         }
 
       if (ski->s2k.mode == 1001)
         {
           /* GnuPG extension - don't write a secret key at all. */
-          if (is_v5)
+          if (is_v5 && !fixed_octets)
             write_32 (a, 0); /* Zero octets of key material.  */
         }
       else if (ski->s2k.mode == 1002)
         {
           /* GnuPG extension - divert to OpenPGP smartcard. */
-          if (is_v5)
+          if (is_v5 && !fixed_octets)
             write_32 (a, 1 + ski->ivlen);
           /* Length of the serial number or 0 for no serial number. */
           iobuf_put (a, ski->ivlen );
@@ -847,7 +864,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
           p = gcry_mpi_get_opaque (pk->pkey[npkey], &ndatabits);
           /* For v5 keys we first write the number of octets of the
            * following key material.  */
-          if (is_v5)
+          if (is_v5 && !fixed_octets)
             write_32 (a, p? (ndatabits+7)/8 : 0);
           if (p)
             iobuf_write (a, p, (ndatabits+7)/8 );
@@ -862,7 +879,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
           p = gcry_mpi_get_opaque (pk->pkey[npkey], &ndatabits);
           /* For v5 keys we first write the number of octets of the
            * following encrypted key material.  */
-          if (is_v5)
+          if (is_v5 && !fixed_octets)
             write_32 (a, p? (ndatabits+7)/8 : 0);
           if (p)
             iobuf_write (a, p, (ndatabits+7)/8 );
@@ -1012,6 +1029,36 @@ do_symkey_enc( IOBUF out, int ctb, PKT_symkey_enc *enc )
    CTB is the serialization's CTB.  It specifies the header format and
    the packet's type.  The header length must not be set.  */
 static int
+write_fixed_pkesk_data (iobuf_t out, PKT_pubkey_enc *enc, int v3)
+{
+  int x25519 = enc->pubkey_algo == PUBKEY_ALGO_X25519;
+  gcry_mpi_t wrapped_mpi = enc->data[x25519 ? 1 : 2];
+  unsigned int wrapped_bits, wrapped_len;
+  const void *wrapped;
+  int rc;
+
+  if (!wrapped_mpi || !gcry_mpi_get_flag (wrapped_mpi, GCRYMPI_FLAG_OPAQUE))
+    return gpg_error (GPG_ERR_INV_PACKET);
+  wrapped = gcry_mpi_get_opaque (wrapped_mpi, &wrapped_bits);
+  wrapped_len = wrapped_bits / 8;
+
+  if (!wrapped || wrapped_bits % 8 || wrapped_len > 255 - v3)
+    return gpg_error (GPG_ERR_INV_PACKET);
+
+  rc = gpg_mpi_write_opaque_nohdr (out, enc->data[0]);
+  if (!rc && !x25519)
+    rc = gpg_mpi_write_opaque_nohdr (out, enc->data[1]);
+  if (!rc)
+    rc = iobuf_put (out, wrapped_len + v3);
+  if (!rc && v3)
+    rc = iobuf_put (out, enc->seskey_algo);
+  if (!rc)
+    rc = iobuf_write (out, wrapped, wrapped_len);
+  return rc;
+}
+
+
+static int
 do_pubkey_enc (iobuf_t out, int ctb, PKT_pubkey_enc *enc)
 {
   int rc = 0;
@@ -1037,10 +1084,18 @@ do_pubkey_enc (iobuf_t out, int ctb, PKT_pubkey_enc *enc)
       write_32(a, enc->keyid[1] );
     }
   iobuf_put(a,enc->pubkey_algo );
-  n = pubkey_get_nenc( enc->pubkey_algo );
-  if ( !n )
-    write_fake_data( a, enc->data[0] );
-
+  if (IS_PUBKEY_ALGO_RFC9980_KEM (enc->pubkey_algo)
+      || enc->pubkey_algo == PUBKEY_ALGO_X25519)
+    {
+      rc = write_fixed_pkesk_data (a, enc, 1);
+      n = 0;
+    }
+  else
+    {
+      n = pubkey_get_nenc (enc->pubkey_algo);
+      if (!n)
+        write_fake_data (a, enc->data[0]);
+    }
   for (i=0; i < n && !rc ; i++ )
     {
       /* For Kyber we need to insert the algo before the final data
@@ -1090,28 +1145,14 @@ do_pubkey_enc_v6 (iobuf_t out, int ctb, PKT_pubkey_enc *enc)
        * conveys the full fingerprint.  */
       iobuf_put (a, (enc->fprlen == 32? 32 : 20) + 1);
       iobuf_put (a, enc->fprlen == 32? 6 : 4);  /* The _key_ version.  */
-      iobuf_write (a, enc->fpr, sizeof enc->fpr);
+      iobuf_write (a, enc->fpr, enc->fprlen);
     }
 
   iobuf_put (a, enc->pubkey_algo );
 
-  if (IS_PUBKEY_ALGO_MLK (enc->pubkey_algo))
-    {
-      rc = gpg_mpi_write_opaque_nohdr (a, enc->data[0]);
-      if (!rc)
-        rc = gpg_mpi_write_opaque_nohdr (a, enc->data[1]);
-      if (!rc)
-        {
-          iobuf_put (a, 40); /* size octet.  */
-          rc = gpg_mpi_write_opaque_nohdr (a, enc->data[2]);
-        }
-    }
-  else if (enc->pubkey_algo == PUBKEY_ALGO_X25519)
-    {
-      rc = gpg_mpi_write_opaque_nohdr (a, enc->data[0]);
-      if (!rc)
-        rc = gpg_mpi_write_opaque_8 (a, enc->data[1], NULL);
-    }
+  if (IS_PUBKEY_ALGO_MLK (enc->pubkey_algo)
+      || enc->pubkey_algo == PUBKEY_ALGO_X25519)
+    rc = write_fixed_pkesk_data (a, enc, 0);
   else
     rc = gpg_error (GPG_ERR_INV_PACKET); /* for this algo.  */
 
@@ -2146,7 +2187,16 @@ do_signature( IOBUF out, int ctb, PKT_signature *sig )
   n = pubkey_get_nsig( sig->pubkey_algo );
   if ( !n )
     write_fake_data( a, sig->data[0] );
-  if (sig->pubkey_algo == PUBKEY_ALGO_ECDSA
+  if (IS_PUBKEY_ALGO_MLD (sig->pubkey_algo)
+      || PUBKEY_ALGO_IS_SLH_DSA (sig->pubkey_algo))
+    {
+      if (sig->version != 6)
+        rc = gpg_error (GPG_ERR_INV_PACKET);
+      else
+        for (i=0; i < n && !rc; i++)
+          rc = gpg_mpi_write_opaque_nohdr (a, sig->data[i]);
+    }
+  else if (sig->pubkey_algo == PUBKEY_ALGO_ECDSA
       || sig->pubkey_algo == PUBKEY_ALGO_EDDSA)
     {
       for (i=0; i < n && !rc ; i++ )
@@ -2185,19 +2235,41 @@ do_signature( IOBUF out, int ctb, PKT_signature *sig )
 static int
 do_onepass_sig( IOBUF out, int ctb, PKT_onepass_sig *ops )
 {
+    int rc;
+
     log_assert (ctb_pkttype (ctb) == PKT_ONEPASS_SIG);
 
-    write_header(out, ctb, 4 + 8 + 1);
+    if (ops->version == 6)
+      {
+        unsigned int saltbits;
 
-    iobuf_put (out, 3);  /* Version.  */
+        if (!ops->salt || !gcry_mpi_get_opaque (ops->salt, &saltbits)
+            || !saltbits || saltbits % 8 || saltbits / 8 > 255)
+          return gpg_error (GPG_ERR_INV_PACKET);
+        write_header (out, ctb, 4 + 1 + saltbits / 8 + sizeof ops->fpr + 1);
+      }
+    else
+      write_header (out, ctb, 4 + 8 + 1);
+
+    iobuf_put (out, ops->version == 6 ? 6 : 3);
     iobuf_put(out, ops->sig_class );
     iobuf_put(out, ops->digest_algo );
     iobuf_put(out, ops->pubkey_algo );
-    write_32(out, ops->keyid[0] );
-    write_32(out, ops->keyid[1] );
-    iobuf_put(out, ops->last );
-
-    return 0;
+    if (ops->version == 6)
+      {
+        rc = gpg_mpi_write_opaque_8 (out, ops->salt, NULL);
+        if (rc)
+          return rc;
+        rc = iobuf_write (out, ops->fpr, sizeof ops->fpr);
+        if (rc)
+          return rc;
+      }
+    else
+      {
+        write_32 (out, ops->keyid[0]);
+        write_32 (out, ops->keyid[1]);
+      }
+    return iobuf_put (out, ops->last);
 }
 
 

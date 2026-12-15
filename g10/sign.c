@@ -42,6 +42,7 @@
 #include "call-agent.h"
 #include "../common/mbox-util.h"
 #include "../common/compliance.h"
+#include "../common/slhdsa.h"
 
 #ifdef HAVE_DOSISH_SYSTEM
 #define LF "\r\n"
@@ -385,7 +386,7 @@ hash_sigversion_to_magic (gcry_md_hd_t md, const PKT_signature *sig,
     n += 2; /* Fixup for the two extra octets hashed.  */
 
   /* Hash data from the literal data packet.  */
-  if (sig->version >= 5 && (sig->sig_class == 0x00 || sig->sig_class == 0x01))
+  if (sig->version == 5 && (sig->sig_class == 0x00 || sig->sig_class == 0x01))
     {
       /* - One octet content format
        * - File name (one octet length followed by the name)
@@ -435,6 +436,83 @@ hash_sigversion_to_magic (gcry_md_hd_t md, const PKT_signature *sig,
 }
 
 
+/* Obtain both signatures from their independently stored component keys. */
+static gpg_error_t
+sign_mldsa_composite (PKT_public_key *pk, PKT_signature *sig, char *grip,
+                      const char *desc, const char *nonce,
+                      unsigned char *digest, int digestalgo)
+{
+  gpg_error_t err;
+  gcry_sexp_t value = NULL;
+  size_t digestlen = gcry_md_get_algo_dlen (digestalgo);
+  char *second = strchr (grip, ',');
+
+  if (sig->version != 6)
+    return gpg_error (GPG_ERR_INV_PACKET);
+  if (digestlen < 32)
+    return gpg_error (GPG_ERR_DIGEST_ALGO);
+  if (!second)
+    return gpg_error (GPG_ERR_NO_SECKEY);
+  *second++ = 0;
+
+  err = agent_pksign (NULL, nonce, grip, desc, pk->keyid,
+                      pk->main_keyid, pk->pubkey_algo, digest,
+                      digestlen, digestalgo, &value);
+  if (!err)
+    {
+      sig->data[0] = get_r_s_mpi_from_sexp (value);
+      if (!sig->data[0])
+        err = gpg_error (GPG_ERR_NO_OBJ);
+    }
+  gcry_sexp_release (value);
+  value = NULL;
+
+  if (!err)
+    err = agent_pksign (NULL, nonce, second, desc, pk->keyid,
+                        pk->main_keyid, pk->pubkey_algo, digest,
+                        digestlen, digestalgo, &value);
+  if (!err)
+    {
+      sig->data[1] = get_mpi_from_sexp (value, "s", GCRYMPI_FMT_OPAQUE);
+      if (!sig->data[1])
+        err = gpg_error (GPG_ERR_NO_OBJ);
+    }
+  gcry_sexp_release (value);
+  return err;
+}
+
+
+/* RFC 9580, section 9.5, specifies the salt width per wire hash ID. */
+static gcry_mpi_t
+new_signature_salt (gcry_md_hd_t md, digest_algo_t algo)
+{
+  unsigned int len;
+  void *salt;
+
+  switch (algo)
+    {
+    case DIGEST_ALGO_SHA224:
+    case DIGEST_ALGO_SHA256:
+    case DIGEST_ALGO_SHA3_256:
+      len = 16;
+      break;
+    case DIGEST_ALGO_SHA384:
+      len = 24;
+      break;
+    case DIGEST_ALGO_SHA512:
+    case DIGEST_ALGO_SHA3_512:
+      len = 32;
+      break;
+    default:
+      return NULL;
+    }
+
+  salt = gcry_random_bytes (len, GCRY_STRONG_RANDOM);
+  gcry_md_write (md, salt, len);
+  return gcry_mpi_set_opaque (NULL, salt, 8 * len);
+}
+
+
 /* Perform the sign operation.  If CACHE_NONCE is given the agent is
  * advised to use that cached passphrase for the key.  SIGNHINTS has
  * hints so that we can do some additional checks. */
@@ -445,6 +523,7 @@ do_sign (ctrl_t ctrl, PKT_public_key *pksk, PKT_signature *sig,
 {
   gpg_error_t err;
   byte *dp;
+  enum gcry_md_algos galgo;
   char *hexgrip;
 
   /* An ADSK key commonly has a creation date older than the primary
@@ -465,10 +544,15 @@ do_sign (ctrl_t ctrl, PKT_public_key *pksk, PKT_signature *sig,
   print_pubkey_algo_note (pksk->pubkey_algo);
 
   if (!mdalgo)
-    mdalgo = gcry_md_get_algo (md);
+    mdalgo = sig->digest_algo;
+  galgo = map_md_openpgp_to_gcry (mdalgo);
+
+  if (PUBKEY_ALGO_IS_SLH_DSA (pksk->pubkey_algo)
+      && gcry_md_get_algo_dlen (galgo) < 32)
+    return gpg_error (GPG_ERR_DIGEST_ALGO);
 
   if ((signhints & SIGNHINT_KEYSIG) && !(signhints & SIGNHINT_SELFSIG)
-      && mdalgo == GCRY_MD_SHA1
+      && mdalgo == DIGEST_ALGO_SHA1
       && !opt.flags.allow_weak_key_signatures)
     {
       /* We do not allow the creation of third-party key signatures
@@ -485,7 +569,7 @@ do_sign (ctrl_t ctrl, PKT_public_key *pksk, PKT_signature *sig,
       && ! gnupg_digest_is_allowed (opt.compliance, 1, mdalgo))
     {
       log_error (_("digest algorithm '%s' may not be used in %s mode\n"),
-		 gcry_md_algo_name (mdalgo),
+		 openpgp_md_algo_name (mdalgo),
 		 gnupg_compliance_option_string (opt.compliance));
       err = gpg_error (GPG_ERR_DIGEST_ALGO);
       goto leave;
@@ -514,7 +598,7 @@ do_sign (ctrl_t ctrl, PKT_public_key *pksk, PKT_signature *sig,
     }
 
   print_digest_algo_note (mdalgo);
-  dp = gcry_md_read  (md, mdalgo);
+  dp = gcry_md_read (md, galgo);
   sig->digest_algo = mdalgo;
   sig->digest_start[0] = dp[0];
   sig->digest_start[1] = dp[1];
@@ -525,16 +609,24 @@ do_sign (ctrl_t ctrl, PKT_public_key *pksk, PKT_signature *sig,
 
 
   err = hexkeygrip_from_pk (pksk, &hexgrip);
-  if (!err)
+  if (!err && (pksk->pubkey_algo == PUBKEY_ALGO_MLD65_25519
+               || pksk->pubkey_algo == PUBKEY_ALGO_MLD87_448))
+    {
+      char *desc = gpg_format_keydesc (ctrl, pksk, FORMAT_KEYDESC_NORMAL, 1);
+
+      err = sign_mldsa_composite (pksk, sig, hexgrip, desc, cache_nonce, dp,
+                                 galgo);
+      xfree (desc);
+    }
+  else if (!err)
     {
       char *desc;
       gcry_sexp_t s_sigval;
 
       desc = gpg_format_keydesc (ctrl, pksk, FORMAT_KEYDESC_NORMAL, 1);
-      /* FIXME: Eventually support composite keys.  */
       err = agent_pksign (NULL/*ctrl*/, cache_nonce, hexgrip, desc,
                           pksk->keyid, pksk->main_keyid, pksk->pubkey_algo,
-                          dp, gcry_md_get_algo_dlen (mdalgo), mdalgo,
+                          dp, gcry_md_get_algo_dlen (galgo), galgo,
                           &s_sigval);
       xfree (desc);
 
@@ -556,6 +648,17 @@ do_sign (ctrl_t ctrl, PKT_public_key *pksk, PKT_signature *sig,
           err = sexp_extract_param_sos (s_sigval, "r", &sig->data[0]);
           if (!err)
             err = sexp_extract_param_sos (s_sigval, "s", &sig->data[1]);
+        }
+      else if (PUBKEY_ALGO_IS_SLH_DSA (pksk->pubkey_algo))
+        {
+          gcry_sexp_t value = gcry_sexp_find_token (s_sigval, "s", 0);
+
+          sig->data[0] = value ? gcry_sexp_nth_mpi (value, 1, GCRYMPI_FMT_OPAQUE)
+                               : NULL;
+          gcry_sexp_release (value);
+          if (!sig->data[0] || gcry_mpi_get_nbits (sig->data[0])
+                              != 8 * gnupg_slhdsa_sig_len (pksk->pubkey_algo))
+            err = gpg_error (GPG_ERR_BAD_SIGNATURE);
         }
       else if (pksk->pubkey_algo == PUBKEY_ALGO_ED25519)
         {
@@ -699,8 +802,20 @@ hash_for (PKT_public_key *pk)
     }
   else if (recipient_digest_algo && !is_weak_digest (recipient_digest_algo))
     {
-      return recipient_digest_algo;
+      if ((!IS_PUBKEY_ALGO_MLD (pk->pubkey_algo)
+           && !PUBKEY_ALGO_IS_SLH_DSA (pk->pubkey_algo))
+          || gcry_md_get_algo_dlen
+               (map_md_openpgp_to_gcry (recipient_digest_algo)) >= 32)
+        return recipient_digest_algo;
+      return DIGEST_ALGO_SHA256;
     }
+  else if (pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519
+           || pk->pubkey_algo == PUBKEY_ALGO_SLH_DSA_128S
+           || pk->pubkey_algo == PUBKEY_ALGO_SLH_DSA_128F)
+    return DIGEST_ALGO_SHA256;
+  else if (pk->pubkey_algo == PUBKEY_ALGO_MLD87_448
+           || pk->pubkey_algo == PUBKEY_ALGO_SLH_DSA_256S)
+    return DIGEST_ALGO_SHA512;
   else if (pk->pubkey_algo == PUBKEY_ALGO_EDDSA)
     {
       if (opt.personal_digest_prefs)
@@ -738,13 +853,13 @@ hash_for (PKT_public_key *pk)
 	  if (qbytes != 20 || opt.flags.dsa2)
 	    {
 	      for (prefs=opt.personal_digest_prefs; prefs->type; prefs++)
-		if (gcry_md_get_algo_dlen (prefs->value) >= qbytes)
+		if (gcry_md_get_algo_dlen (map_md_openpgp_to_gcry (prefs->value)) >= qbytes)
 		  return prefs->value;
 	    }
 	  else
 	    {
 	      for (prefs=opt.personal_digest_prefs; prefs->type; prefs++)
-		if (gcry_md_get_algo_dlen (prefs->value) == qbytes)
+		if (gcry_md_get_algo_dlen (map_md_openpgp_to_gcry (prefs->value)) == qbytes)
 		  return prefs->value;
 	    }
 	}
@@ -804,8 +919,29 @@ print_status_sig_created (PKT_public_key *pk, PKT_signature *sig, int what)
  * the onepass-sig and signature-packet; so we build these onepass
  * packet here in reverse order.
  */
+/* One MD context cannot hold multiple independently salted hashes.  */
+static gpg_error_t
+prepare_data_signature_salt (SK_LIST sk_list, gcry_md_hd_t md,
+                             gcry_mpi_t *r_salt)
+{
+  SK_LIST signer;
+
+  for (signer = sk_list; signer; signer = signer->next)
+    if (signer->pk->version == 6)
+      {
+        if (sk_list->next)
+          return gpg_error (GPG_ERR_NOT_SUPPORTED);
+        *r_salt = new_signature_salt (md, hash_for (signer->pk));
+        if (!*r_salt)
+          return gpg_error (GPG_ERR_DIGEST_ALGO);
+      }
+  return 0;
+}
+
+
 static int
-write_onepass_sig_packets (SK_LIST sk_list, IOBUF out, int sigclass )
+write_onepass_sig_packets (SK_LIST sk_list, IOBUF out, int sigclass,
+                           gcry_mpi_t salt)
 {
   int skcount;
   SK_LIST sk_rover;
@@ -829,6 +965,15 @@ write_onepass_sig_packets (SK_LIST sk_list, IOBUF out, int sigclass )
       ops->sig_class = sigclass;
       ops->digest_algo = hash_for (pk);
       ops->pubkey_algo = pk->pubkey_algo;
+      if (salt)
+        {
+          size_t len;
+
+          ops->version = 6;
+          ops->salt = gcry_mpi_copy (salt);
+          fingerprint_from_pk (pk, ops->fpr, &len);
+          log_assert (len == sizeof ops->fpr);
+        }
       keyid_from_pk (pk, ops->keyid);
       ops->last = (skcount == 1);
 
@@ -968,6 +1113,7 @@ static int
 write_signature_packets (ctrl_t ctrl,
                          SK_LIST sk_list, IOBUF out, gcry_md_hd_t hash,
                          pt_extra_hash_data_t extrahash,
+                         gcry_mpi_t salt,
                          int sigclass, u32 timestamp, u32 duration,
 			 int status_letter, const char *cache_nonce)
 {
@@ -989,7 +1135,12 @@ write_signature_packets (ctrl_t ctrl,
       if (!sig)
         return gpg_error_from_syserror ();
 
-      if (pk->version >= 5)
+      if (salt)
+        {
+          sig->version = 6;
+          sig->salt = gcry_mpi_copy (salt);
+        }
+      else if (pk->version >= 5)
         sig->version = 5;  /* Required for v5 keys.  */
       else
         sig->version = 4;  /* Required.  */
@@ -1095,6 +1246,7 @@ sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,
   int multifile = 0;
   u32 duration=0;
   pt_extra_hash_data_t extrahash = NULL;
+  gcry_mpi_t salt = NULL;
 
   pfx = new_progress_context ();
   afx = new_armor_context ();
@@ -1210,7 +1362,7 @@ sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,
             {
               log_info (_("WARNING: forcing digest algorithm %s (%d)"
                           " violates recipient preferences\n"),
-                        gcry_md_algo_name (opt.def_digest_algo),
+                        openpgp_md_algo_name (opt.def_digest_algo),
                         opt.def_digest_algo);
             }
         }
@@ -1287,7 +1439,11 @@ sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,
     }
 
   for (sk_rover = sk_list; sk_rover; sk_rover = sk_rover->next)
-    gcry_md_enable (md, hash_for (sk_rover->pk));
+    gcry_md_enable (md, map_md_openpgp_to_gcry (hash_for (sk_rover->pk)));
+
+  rc = prepare_data_signature_salt (sk_list, md, &salt);
+  if (rc)
+    goto leave;
 
   if (!multifile)
     {
@@ -1359,7 +1515,8 @@ sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,
   if (!detached)
     {
       rc = write_onepass_sig_packets (sk_list, out,
-                                      opt.textmode && !outfile ? 0x01:0x00);
+                                      opt.textmode && !outfile ? 0x01:0x00,
+                                      salt);
       if (rc)
         goto leave;
     }
@@ -1442,7 +1599,7 @@ sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,
     goto leave;
 
   /* Write the signatures. */
-  rc = write_signature_packets (ctrl, sk_list, out, md, extrahash,
+  rc = write_signature_packets (ctrl, sk_list, out, md, extrahash, salt,
                                 opt.textmode && !outfile? 0x01 : 0x00,
                                 0, duration, detached ? 'D':'S', NULL);
   if (rc)
@@ -1460,6 +1617,7 @@ sign_file (ctrl_t ctrl, strlist_t filenames, int detached, strlist_t locusr,
     }
   iobuf_close (inp);
   gcry_md_close (md);
+  gcry_mpi_release (salt);
   release_sk_list (sk_list);
   release_pk_list (pk_list);
   recipient_digest_algo = 0;
@@ -1502,6 +1660,14 @@ clearsign_file (ctrl_t ctrl,
    * unprotect the secret key.  This is now done on demand by the agent.  */
   if ((rc=build_sk_list (ctrl, locusr, &sk_list, PUBKEY_USAGE_SIG)))
     goto leave;
+
+  /* Cleartext verification needs the salt before reading the text.  */
+  for (sk_rover = sk_list; sk_rover; sk_rover = sk_rover->next)
+    if (sk_rover->pk->version == 6)
+      {
+        rc = gpg_error (GPG_ERR_NOT_SUPPORTED);
+        goto leave;
+      }
 
   /* Prepare iobufs.  */
   inp = iobuf_open (fname);
@@ -1560,7 +1726,7 @@ clearsign_file (ctrl_t ctrl,
 
         if (!hashs_seen[ i & 0xff ])
           {
-            s = gcry_md_algo_name (i);
+            s = openpgp_md_algo_name (i);
             if (s)
               {
                 hashs_seen[ i & 0xff ] = 1;
@@ -1584,7 +1750,8 @@ clearsign_file (ctrl_t ctrl,
   if (gcry_md_open (&textmd, 0, 0))
     BUG ();
   for (sk_rover = sk_list; sk_rover; sk_rover = sk_rover->next)
-    gcry_md_enable (textmd, hash_for(sk_rover->pk));
+    gcry_md_enable (textmd,
+                    map_md_openpgp_to_gcry (hash_for (sk_rover->pk)));
 
   if (DBG_HASHING)
     gcry_md_debug (textmd, "clearsign");
@@ -1611,7 +1778,7 @@ clearsign_file (ctrl_t ctrl,
     }
 
   /* Write the signatures.  */
-  rc = write_signature_packets (ctrl, sk_list, out, textmd, extrahash,
+  rc = write_signature_packets (ctrl, sk_list, out, textmd, extrahash, NULL,
                                 0x01, 0, duration, 'C', NULL);
   if (rc)
     goto leave;
@@ -1644,6 +1811,7 @@ sign_symencrypt_file (ctrl_t ctrl, const char *fname, strlist_t locusr)
   md_filter_context_t mfx;
   md_thd_filter_context_t mfx2 = NULL;
   gcry_md_hd_t md = NULL;
+  gcry_mpi_t salt = NULL;
   text_filter_context_t tfx;
   cipher_filter_context_t cfx;
   iobuf_t inp = NULL;
@@ -1733,7 +1901,11 @@ sign_symencrypt_file (ctrl_t ctrl, const char *fname, strlist_t locusr)
     gcry_md_debug (md, "symc-sign");
 
   for (sk_rover = sk_list; sk_rover; sk_rover = sk_rover->next)
-    gcry_md_enable (md, hash_for (sk_rover->pk));
+    gcry_md_enable (md, map_md_openpgp_to_gcry (hash_for (sk_rover->pk)));
+
+  rc = prepare_data_signature_salt (sk_list, md, &salt);
+  if (rc)
+    goto leave;
 
   if ((opt.compat_flags & COMPAT_PARALLELIZED))
     {
@@ -1794,7 +1966,7 @@ sign_symencrypt_file (ctrl_t ctrl, const char *fname, strlist_t locusr)
 
   /* Write the one-pass signature packets */
   /* (current filters: zip - encrypt - armor) */
-  rc = write_onepass_sig_packets (sk_list, out, opt.textmode? 0x01:0x00);
+  rc = write_onepass_sig_packets (sk_list, out, opt.textmode? 0x01:0x00, salt);
   if (rc)
     goto leave;
 
@@ -1810,7 +1982,7 @@ sign_symencrypt_file (ctrl_t ctrl, const char *fname, strlist_t locusr)
 
   /* Write the signatures.  */
   /* (current filters: zip - encrypt - armor) */
-  rc = write_signature_packets (ctrl, sk_list, out, md, extrahash,
+  rc = write_signature_packets (ctrl, sk_list, out, md, extrahash, salt,
                                 opt.textmode? 0x01 : 0x00,
                                 0, duration, 'S', NULL);
   if (rc)
@@ -1828,6 +2000,7 @@ sign_symencrypt_file (ctrl_t ctrl, const char *fname, strlist_t locusr)
   iobuf_close (inp);
   release_sk_list (sk_list);
   gcry_md_close (md);
+  gcry_mpi_release (salt);
   xfree (cfx.dek);
   xfree (s2k);
   release_progress_context (pfx);
@@ -1881,6 +2054,7 @@ make_keysig_packet (ctrl_t ctrl,
   u32 pk_keyid[2], pksk_keyid[2];
   unsigned int signhints;
   int with_manu;
+  gcry_mpi_t salt = NULL;
 
   log_assert ((sigclass&~3) == SIGCLASS_CERT
               || sigclass == SIGCLASS_KEY
@@ -1916,6 +2090,13 @@ make_keysig_packet (ctrl_t ctrl,
     {
       digest_algo = DIGEST_ALGO_SHA256;
     }
+  else if (pksk->pubkey_algo == PUBKEY_ALGO_MLD65_25519
+           || pksk->pubkey_algo == PUBKEY_ALGO_SLH_DSA_128S
+           || pksk->pubkey_algo == PUBKEY_ALGO_SLH_DSA_128F)
+    digest_algo = DIGEST_ALGO_SHA256;
+  else if (pksk->pubkey_algo == PUBKEY_ALGO_MLD87_448
+           || pksk->pubkey_algo == PUBKEY_ALGO_SLH_DSA_256S)
+    digest_algo = DIGEST_ALGO_SHA512;
   else /* Use the default.  */
     digest_algo = DEFAULT_DIGEST_ALGO;
 
@@ -1925,10 +2106,20 @@ make_keysig_packet (ctrl_t ctrl,
   if (pk_keyid[0] == pksk_keyid[0] && pk_keyid[1] == pksk_keyid[1])
     signhints |= SIGNHINT_SELFSIG;
 
-  if (gcry_md_open (&md, digest_algo, 0))
+  if (sigclass == 0x18
+      && !rfc9980_binding_hash_allowed (subpk->pubkey_algo, digest_algo))
+    return gpg_error (GPG_ERR_DIGEST_ALGO);
+
+  if (gcry_md_open (&md, map_md_openpgp_to_gcry (digest_algo), 0))
     BUG ();
   if  (DBG_HASHING)
     gcry_md_debug (md, "mkkeysig");
+
+  if (sigversion == 6 && !(salt = new_signature_salt (md, digest_algo)))
+    {
+      gcry_md_close (md);
+      return gpg_error (GPG_ERR_DIGEST_ALGO);
+    }
 
   /* Hash the public key certificate. */
   hash_public_key (md, pk, NULL);
@@ -1949,6 +2140,7 @@ make_keysig_packet (ctrl_t ctrl,
   /* Make the signature packet.  */
   sig = xmalloc_clear (sizeof *sig);
   sig->version = sigversion;
+  sig->salt = salt;
   sig->flags.exportable = 1;
   sig->flags.revocable = 1;
   keyid_from_pk (pksk, sig->keyid);
@@ -2037,6 +2229,7 @@ update_keysig_packet (ctrl_t ctrl,
   gcry_md_hd_t md;
   u32 pk_keyid[2], pksk_keyid[2];
   unsigned int signhints = 0;
+  gcry_mpi_t salt = NULL;
 
   if ((!orig_sig || !pk || !pksk)
       || (orig_sig->sig_class >= 0x10 && orig_sig->sig_class <= 0x13 && !uid)
@@ -2065,19 +2258,31 @@ update_keysig_packet (ctrl_t ctrl,
   if (pk_keyid[0] == pksk_keyid[0] && pk_keyid[1] == pksk_keyid[1])
     signhints |= SIGNHINT_SELFSIG;
 
-  if (gcry_md_open (&md, digest_algo, 0))
+  if (orig_sig->sig_class == 0x18
+      && !rfc9980_binding_hash_allowed (subpk->pubkey_algo, digest_algo))
+    return gpg_error (GPG_ERR_DIGEST_ALGO);
+
+  if (gcry_md_open (&md, map_md_openpgp_to_gcry (digest_algo), 0))
     BUG ();
+
+  if (orig_sig->version == 6 && !(salt = new_signature_salt (md, digest_algo)))
+    {
+      gcry_md_close (md);
+      return gpg_error (GPG_ERR_DIGEST_ALGO);
+    }
 
   /* Hash the public key certificate and the user id. */
   hash_public_key (md, pk, NULL);
 
   if (orig_sig->sig_class == 0x18)
-    hash_public_key (md, subpk, orig_sig);
+    hash_public_key (md, subpk, NULL);
   else
     hash_uid (md, orig_sig->version, uid);
 
   /* Create a new signature packet.  */
   sig = copy_signature (NULL, orig_sig);
+  gcry_mpi_release (sig->salt);
+  sig->salt = salt;
 
   /* Don't generate version 3 signature, but newer.  */
   if (sig->version == 3)
