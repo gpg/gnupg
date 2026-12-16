@@ -3062,11 +3062,6 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
               /* Read the four-octet count prefixed Kyber public key.  */
 	      err = read_sos_octet_string (inp, &pktlen, 4, 0, 0, pk->pkey+i);
             }
-          else if (algorithm == PUBKEY_ALGO_X25519 && RFC9980)
-            {
-	      err = read_raw_octet_string (inp, &pktlen, 0, 32,
-                                           0, pk->pkey+i);
-            }
           else if (algorithm == PUBKEY_ALGO_MLK768_25519 && RFC9980)
             {
 	      err = read_raw_octet_string (inp, &pktlen, 0, i==0? 32 : 1184,
@@ -3224,6 +3219,12 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
               ski->sha1chk = (ski->algo == 254);
 	      ski->algo = iobuf_get_noeof (inp);
 	      pktlen--;
+              if (is_v6)
+                {
+                  iobuf_get_noeof (inp);
+                  pktlen--;
+                }
+
 	      /* Note that a ski->algo > 110 is illegal, but I'm not
 	       * erroring out here as otherwise there would be no way
 	       * to delete such a key.  */
@@ -3397,7 +3398,7 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
 	}
 
       /* Skip count of secret key material.  */
-      if (is_v5)
+      if (is_v5 || is_v6)
         {
           if (pktlen < 4)
             {

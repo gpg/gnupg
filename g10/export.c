@@ -659,6 +659,7 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
   char *string;
   size_t npkey, nskey;
   gcry_mpi_t pub_params[10] = { NULL };
+  int is_9580 = 0;
 
   /* We look for a private-key, then the first element in it tells us
      the type */
@@ -738,11 +739,28 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
       if (!(pk->pubkey_algo == PUBKEY_ALGO_ECDSA
             || pk->pubkey_algo == PUBKEY_ALGO_ECDH
             || pk->pubkey_algo == PUBKEY_ALGO_EDDSA
+            || pk->pubkey_algo == PUBKEY_ALGO_X25519 /* ietf25 */
+            || pk->pubkey_algo == PUBKEY_ALGO_ED25519 /* ietf27 */
             || pk->pubkey_algo == PUBKEY_ALGO_KYBER))
         {
           err = gpg_error (GPG_ERR_PUBKEY_ALGO);  /* Does not match.  */
           goto leave;
         }
+
+      is_9580 =  (pk->pubkey_algo == PUBKEY_ALGO_X25519
+                  || pk->pubkey_algo == PUBKEY_ALGO_ED25519);
+
+      /* For ietf25 and ietf27, we only check Q, because their keys don't
+       * contain OIDs. */
+      if (is_9580)
+        {
+          npkey = 1;
+          err = sexp_extract_param_sos (list, "q", &pub_params[1]);
+          if (!err && gcry_mpi_cmp (pk->pkey[0], pub_params[1]))
+            err = gpg_error (GPG_ERR_BAD_PUBKEY);
+          break;
+        }
+
       npkey = 2;
       if (pk->pubkey_algo == PUBKEY_ALGO_ECDH)
         npkey++;
@@ -753,7 +771,7 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
         goto leave;
       /* ... and of the Q parameter.  */
       err = sexp_extract_param_sos (list, "q", &pub_params[1]);
-      if (!err && (gcry_mpi_cmp (pk->pkey[1], pub_params[1])))
+      if (!err && gcry_mpi_cmp (pk->pkey[1], pub_params[1]))
         err = gpg_error (GPG_ERR_BAD_PUBKEY);
       break;
 
@@ -864,7 +882,7 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
       /* Note that BUF is consumed by gcry_mpi_set_opaque.  */
       pk->pkey[npkey] = gcry_mpi_set_opaque (NULL, buf, buflen*8);
       for (idx=npkey+1; idx < PUBKEY_MAX_NSKEY; idx++)
-      pk->pkey[idx] = NULL;
+        pk->pkey[idx] = NULL;
     }
 
  leave:
@@ -1071,6 +1089,7 @@ transfer_format_to_openpgp (gcry_sexp_t s_pgp, PKT_public_key *pk)
   gcry_mpi_t skey[10];  /* We support up to 9 parameters.  */
   int skeyidx = 0;
   struct seckey_info *ski;
+  int is_9580 = 0;
 
   /* gcry_log_debugsxp ("transferkey", s_pgp); */
   top_list = gcry_sexp_find_token (s_pgp, "openpgp-private-key", 0);
@@ -1175,6 +1194,10 @@ transfer_format_to_openpgp (gcry_sexp_t s_pgp, PKT_public_key *pk)
         is_ecdh = 1;
       else if (pk->pubkey_algo == PUBKEY_ALGO_EDDSA)
         ;
+      else if (pk->pubkey_algo == PUBKEY_ALGO_X25519) /* ietf25 */
+        is_9580 = 1;
+      else if (pk->pubkey_algo == PUBKEY_ALGO_ED25519) /* ietf27 */
+        is_9580 = 1;
       else
         pk_algo = 0;  /* Does not match.  */
       /* For ECC we do not have the domain parameters thus fix our info.  */
@@ -1225,7 +1248,8 @@ transfer_format_to_openpgp (gcry_sexp_t s_pgp, PKT_public_key *pk)
       if (is_enc
           || pk->pubkey_algo == PUBKEY_ALGO_ECDSA
           || pk->pubkey_algo == PUBKEY_ALGO_EDDSA
-          || pk->pubkey_algo == PUBKEY_ALGO_ECDH)
+          || pk->pubkey_algo == PUBKEY_ALGO_ECDH
+          || is_9580)
         {
           unsigned int nbits = valuelen*8;
           const unsigned char *p = value;
@@ -1340,28 +1364,31 @@ transfer_format_to_openpgp (gcry_sexp_t s_pgp, PKT_public_key *pk)
           err = gpg_error (GPG_ERR_UNKNOWN_CURVE);
           goto leave;
         }
-      /* Put the curve's OID into the MPI array.  This requires
-         that we shift Q and D.  For ECDH also insert the KDF parms. */
-      if (is_ecdh)
-        {
-          skey[4] = NULL;
-          skey[3] = skey[1];
-          skey[2] = gcry_mpi_copy (pk->pkey[2]);
-        }
-      else
-        {
-          skey[3] = NULL;
-          skey[2] = skey[1];
-        }
-      skey[1] = skey[0];
-      skey[0] = NULL;
-      err = openpgp_oid_from_str (oidstr, skey + 0);
-      if (err)
-        goto leave;
-      /* Fixup the NPKEY and NSKEY to match OpenPGP reality.  */
-      npkey = 2 + is_ecdh;
-      nskey = 3 + is_ecdh;
 
+      if (!is_9580)
+        {
+          /* Put the curve's OID into the MPI array.  This requires
+             that we shift Q and D.  For ECDH also insert the KDF parms. */
+          if (is_ecdh)
+            {
+              skey[4] = NULL;
+              skey[3] = skey[1];
+              skey[2] = gcry_mpi_copy (pk->pkey[2]);
+            }
+          else
+            {
+              skey[3] = NULL;
+              skey[2] = skey[1];
+            }
+          skey[1] = skey[0];
+          skey[0] = NULL;
+          err = openpgp_oid_from_str (oidstr, skey + 0);
+          if (err)
+            goto leave;
+          /* Fixup the NPKEY and NSKEY to match OpenPGP reality.  */
+          npkey = 2 + is_ecdh;
+          nskey = 3 + is_ecdh;
+        }
       /* for (idx=0; skey[idx]; idx++) */
       /*   { */
       /*     log_info ("YYY skey[%d]:", idx); */

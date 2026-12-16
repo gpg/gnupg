@@ -685,7 +685,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
   iobuf_t a;
   int i, nskey, npkey;
   u32 pkbytes = 0;
-  int is_v5;
+  int is_v5, is_v6;
 
   log_assert (pk->version == 0 || pk->version == 4 || pk->version == 5
               || pk->version == 6);
@@ -705,7 +705,8 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
   /* Note that the Version number, Timestamp, Algo, and the v5 Key
    * material count are written at the end of the function. */
 
-  is_v5 = (pk->version >= 5);
+  is_v5 = (pk->version == 5);
+  is_v6 = (pk->version == 6);
 
   /* Get number of secret and public parameters.  They are held in one
      array: the public ones followed by the secret ones.  */
@@ -761,8 +762,10 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
       /* Build the header for protected (encrypted) secret parameters.  */
       if (ski->is_protected)
         {
+          int v6_s2k_len;
+
           iobuf_put (a, ski->sha1chk? 0xfe : 0xff); /* S2k usage.  */
-          if (is_v5)
+          if (is_v5 || is_v6)
             {
               /* For a v5 key determine the count of the following
                * key-protection material and write it.  */
@@ -775,13 +778,19 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
                 count += 8;   /* Salt.  */
               if (ski->s2k.mode == 3)
                 count++;      /* S2K.COUNT */
+              v6_s2k_len = count - 1;
               if (ski->s2k.mode != 1001 && ski->s2k.mode != 1002
                    && ski->s2k.mode != 1003)
                 count += ski->ivlen;
 
               iobuf_put (a, count);
             }
+          else
+            v6_s2k_len = 0;
+
           iobuf_put (a, ski->algo);  /* Pubkey algo octet.  */
+          if (is_v6)
+            iobuf_put (a, v6_s2k_len);
           if (ski->s2k.mode >= 1000)
             {
               /* These modes are not possible in OpenPGP, we use them
@@ -815,7 +824,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
       else /* Not protected. */
         {
           iobuf_put (a, 0 );  /* S2K usage = not protected.  */
-          if (is_v5)
+          if (is_v5 || is_v6)
             iobuf_put (a, 0); /* Zero octets of key-protection
                                * material follows.  */
         }
@@ -847,7 +856,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
           p = gcry_mpi_get_opaque (pk->pkey[npkey], &ndatabits);
           /* For v5 keys we first write the number of octets of the
            * following key material.  */
-          if (is_v5)
+          if (is_v5 || is_v6)
             write_32 (a, p? (ndatabits+7)/8 : 0);
           if (p)
             iobuf_write (a, p, (ndatabits+7)/8 );
@@ -870,7 +879,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
       else
         {
           /* Non-protected key. */
-          if (is_v5)
+          if (is_v5 || is_v6)
             {
               unsigned int skbytes = 0;
               unsigned int n;
@@ -938,7 +947,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
       len += 1; /* version number  */
       len += 4; /* timestamp  */
       len += 1; /* algo  */
-      if (is_v5)
+      if (is_v5 || is_v6)
         len += 4; /* public key material count  */
 
       if (pk->version == 6)
@@ -949,7 +958,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
       iobuf_put (out, pk->version? pk->version : 4); /* version number  */
       write_32 (out, pk->timestamp );
       iobuf_put (out, pk->pubkey_algo);  /* algo */
-      if (is_v5)
+      if (is_v5 || is_v6)
         write_32 (out, pkbytes);        /* public key material count  */
       err = iobuf_write_temp (out, a);  /* pub and sec key material */
     }
