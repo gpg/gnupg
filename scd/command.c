@@ -1073,8 +1073,11 @@ askpin_inquiry (ctrl_t ctrl, const char *info,
 
   while (1)
     {
-      /* We require that the returned value is an UTF-8 string */
-      if (!value || !valuelen || value[valuelen-1])
+      /* We require that the returned value is an UTF-8 string.  That
+       * is actually easy to assure because assuan_inquire always
+       * appends an extra Nul right behind the buffer; thus
+       * value[valuelen] will always be Nul.  */
+      if (!value || !valuelen)
         {
           xfree (value);
           assuan_inquire (ctx, "FINISHPIN", NULL, NULL, 0);
