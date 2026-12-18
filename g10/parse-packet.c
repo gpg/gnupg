@@ -3398,7 +3398,7 @@ parse_key (IOBUF inp, int pkttype, unsigned long pktlen,
 	}
 
       /* Skip count of secret key material.  */
-      if (is_v5 || is_v6)
+      if (is_v5 || (is_v6 && ski->s2k.mode == 1003))
         {
           if (pktlen < 4)
             {

@@ -659,7 +659,8 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
   char *string;
   size_t npkey, nskey;
   gcry_mpi_t pub_params[10] = { NULL };
-  int is_9580 = 0;
+  int is_9980 = 0;
+  int is_composite = 0;
 
   /* We look for a private-key, then the first element in it tells us
      the type */
@@ -695,6 +696,27 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
       err = gpg_error (GPG_ERR_BAD_SECKEY);
       goto leave;
     }
+
+  /* We don't have OIDs for RFC 9980. Use this flag to skip some checks. */
+  is_9980 = (pk->pubkey_algo == PUBKEY_ALGO_X25519 /* ietf25 */
+             || pk->pubkey_algo == PUBKEY_ALGO_ED25519 /* ietf27 */
+             || pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519
+             || pk->pubkey_algo == PUBKEY_ALGO_MLD87_448
+             || pk->pubkey_algo == PUBKEY_ALGO_MLK768_25519
+             || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_448
+             || pk->pubkey_algo == PUBKEY_ALGO_MLK768_NP384
+             || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_NP521
+             || pk->pubkey_algo == PUBKEY_ALGO_MLK768_BP384
+             || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_BP512);
+
+  is_composite = (pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLD87_448
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK768_25519
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_448
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK768_NP384
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_NP521
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK768_BP384
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_BP512);
 
   /* Check that the pubkey algo and the received parameters matches
    * those from the public key.  */
@@ -739,23 +761,17 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
       if (!(pk->pubkey_algo == PUBKEY_ALGO_ECDSA
             || pk->pubkey_algo == PUBKEY_ALGO_ECDH
             || pk->pubkey_algo == PUBKEY_ALGO_EDDSA
-            || pk->pubkey_algo == PUBKEY_ALGO_X25519 /* ietf25 */
-            || pk->pubkey_algo == PUBKEY_ALGO_ED25519 /* ietf27 */
-            || pk->pubkey_algo == PUBKEY_ALGO_KYBER))
+            || pk->pubkey_algo == PUBKEY_ALGO_KYBER
+            || is_9980))
         {
           err = gpg_error (GPG_ERR_PUBKEY_ALGO);  /* Does not match.  */
           goto leave;
         }
 
-      is_9580 =  (pk->pubkey_algo == PUBKEY_ALGO_X25519
-                  || pk->pubkey_algo == PUBKEY_ALGO_ED25519);
-
-      /* For ietf25 and ietf27, we only check Q, because their keys don't
-       * contain OIDs. */
-      if (is_9580)
+      if (is_9980)
         {
           npkey = 1;
-          err = sexp_extract_param_sos (list, "q", &pub_params[1]);
+          err = gcry_sexp_extract_param (list, NULL, "/q", &pub_params[1], NULL);
           if (!err && gcry_mpi_cmp (pk->pkey[0], pub_params[1]))
             err = gpg_error (GPG_ERR_BAD_PUBKEY);
           break;
@@ -775,9 +791,15 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
         err = gpg_error (GPG_ERR_BAD_PUBKEY);
       break;
 
-    case GCRY_PK_KEM:  /* This is Kyber768 or Kyber1024 */
+    case GCRY_PK_KEM:  /* This is Kyber768 or Kyber1024 or RFC 9980. */
       err = 0;
-      if (!(pk->pubkey_algo == PUBKEY_ALGO_KYBER) || !is_part2)
+      if ( !is_part2 || !(pk->pubkey_algo == PUBKEY_ALGO_KYBER
+                          || pk->pubkey_algo == PUBKEY_ALGO_MLK768_25519
+                          || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_448
+                          || pk->pubkey_algo == PUBKEY_ALGO_MLK768_NP384
+                          || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_NP521
+                          || pk->pubkey_algo == PUBKEY_ALGO_MLK768_BP384
+                          || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_BP512))
         {
           /* The algorithm does not match or this function has not
            * been called with the flag for the second (Kyber) part.  */
@@ -788,10 +810,21 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
       err = gcry_sexp_extract_param (list, NULL, "/p", &pub_params[0], NULL);
       if (err)
         goto leave;
-      if (gcry_mpi_cmp (pk->pkey[2], pub_params[0]))
+      if (is_9980)
         {
-          err = gpg_error (GPG_ERR_BAD_PUBKEY);
-          goto leave;
+          if (gcry_mpi_cmp (pk->pkey[1], pub_params[0]))
+            {
+              err = gpg_error (GPG_ERR_BAD_PUBKEY);
+              goto leave;
+            }
+        }
+      else
+        {
+          if (gcry_mpi_cmp (pk->pkey[2], pub_params[0]))
+            {
+              err = gpg_error (GPG_ERR_BAD_PUBKEY);
+              goto leave;
+            }
         }
       break;
 
@@ -818,6 +851,10 @@ secret_key_to_mode1003 (gcry_sexp_t s_key, PKT_public_key *pk, int is_part2)
   /* For ECC+Kyber we need to adjust the npkey.  */
   if (pk->pubkey_algo == PUBKEY_ALGO_KYBER)
     npkey = 3;  /* ECC + Kyber */
+
+  /* Only for composite algos by RFC 9980. */
+  if (is_9980 && is_composite)
+    npkey = 2;
 
   /* Note that we always have just one secret key parameter in
    * mode1003.  That one is the entire s-expression as received from
@@ -1254,15 +1291,16 @@ transfer_format_to_openpgp (gcry_sexp_t s_pgp, PKT_public_key *pk)
           unsigned int nbits = valuelen*8;
           const unsigned char *p = value;
 
-          if (*p && nbits >= 8 && !(*p & 0x80))
-            if (--nbits >= 7 && !(*p & 0x40))
-              if (--nbits >= 6 && !(*p & 0x20))
-                if (--nbits >= 5 && !(*p & 0x10))
-                  if (--nbits >= 4 && !(*p & 0x08))
-                    if (--nbits >= 3 && !(*p & 0x04))
-                      if (--nbits >= 2 && !(*p & 0x02))
-                        if (--nbits >= 1 && !(*p & 0x01))
-                          --nbits;
+          if (!is_9580) /* Note that RFC 9580 does not use SOS. */
+            if (*p && nbits >= 8 && !(*p & 0x80))
+              if (--nbits >= 7 && !(*p & 0x40))
+                if (--nbits >= 6 && !(*p & 0x20))
+                  if (--nbits >= 5 && !(*p & 0x10))
+                    if (--nbits >= 4 && !(*p & 0x08))
+                      if (--nbits >= 3 && !(*p & 0x04))
+                        if (--nbits >= 2 && !(*p & 0x02))
+                          if (--nbits >= 1 && !(*p & 0x01))
+                            --nbits;
 
           skey[skeyidx] = gcry_mpi_set_opaque_copy (NULL, value, nbits);
           if (!skey[skeyidx])
@@ -2086,7 +2124,16 @@ do_export_one_keyblock (ctrl_t ctrl, kbnode_t keyblock, u32 *keyid,
                * do this even if both keys are on card.  */
               struct seckey_info *ski;
 
-              if (pk->pubkey_algo != PUBKEY_ALGO_KYBER)
+              if (!(pk->pubkey_algo == PUBKEY_ALGO_KYBER
+                  || pk->pubkey_algo == PUBKEY_ALGO_DILITHIUM
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLD65_25519
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLD87_448
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK768_25519
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_448
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK768_NP384
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_NP521
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK768_BP384
+                  || pk->pubkey_algo == PUBKEY_ALGO_MLK1024_BP512))
                 err = gpg_error (GPG_ERR_NOT_SUPPORTED);
 
               if (!err)
