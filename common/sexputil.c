@@ -955,18 +955,20 @@ uncompress_ecc_q_in_canon_sexp (const unsigned char *keydata,
 
   snprintf (lenstr, sizeof lenstr, "%u:", (unsigned int)qvaluelen);
   /* Note that for simplicity we do not subtract the old length of Q
-   * for the new buffer.  */
-  *r_newkeydata = xtrymalloc (qvaluelen + strlen(lenstr) + qvaluelen);
+   * for the new buffer.  We use the entire keydatalen instead of
+   * q_ptr-keydata to guarantee that there is enough space for the
+   * suffix (right, this is a more than actually required).  */
+  *r_newkeydata = xtrymalloc (keydatalen + strlen(lenstr) + qvaluelen);
   if (!*r_newkeydata)
     return gpg_error_from_syserror ();
   dst = *r_newkeydata;
 
   n = q_ptr - keydata;
-  memcpy (dst, keydata, n);         /* Copy first part of original data.  */
+  memcpy (dst, keydata, n); /* Copy first part of original data (prefix).  */
   dst += n;
 
   n = strlen (lenstr);
-  memcpy (dst, lenstr, n);          /* Copy new prefix of Q's value.  */
+  memcpy (dst, lenstr, n);  /* Copy new length header of Q's value.  */
   dst += n;
 
   memcpy (dst, qvalue, qvaluelen);  /* Copy new value of Q.    */
@@ -974,7 +976,7 @@ uncompress_ecc_q_in_canon_sexp (const unsigned char *keydata,
 
   log_assert (q_toklen < q_ptrlen);
   n = q_ptrlen - q_toklen;
-  memcpy (dst, q_ptr + q_toklen, n);/* Copy rest of original data.  */
+  memcpy (dst, q_ptr + q_toklen, n);/* Copy rest of original data (suffix).  */
   dst += n;
 
   *r_newkeydatalen = dst - *r_newkeydata;
