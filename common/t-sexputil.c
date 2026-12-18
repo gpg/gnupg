@@ -419,6 +419,22 @@ test_ecc_uncompress (void)
     " (#D2760001240102000005000123350000# OPENPGP.1)"
     ")))"
   },
+  { /* NIST P-192 with the curve given by its OID, as libksba returns
+     * it for an X.509 certificate.  The part before Q is longer than
+     * the uncompressed Q.  */
+    "(public-key"
+    " (ecc"
+    " (curve \"1.2.840.10045.3.1.1\")"
+    " (q #04C3190D5A70D15DA32D47B2E311734A1167344352E8C48EA5"
+    "     F9ED1F03DD2E7878787C1DF11B12D89E14B311B2AC00EBAF#)"
+    " ))",
+    /* The same in compressed form.  */
+    "(public-key"
+    " (ecc"
+    " (curve \"1.2.840.10045.3.1.1\")"
+    " (q #03C3190D5A70D15DA32D47B2E311734A1167344352E8C48EA5#)"
+    "))"
+  },
   {
     NULL
   }};
