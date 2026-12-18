@@ -778,7 +778,9 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
                 count += 8;   /* Salt.  */
               if (ski->s2k.mode == 3)
                 count++;      /* S2K.COUNT */
-              v6_s2k_len = count - 1;
+              v6_s2k_len = count - 1; /* Save count of s2k block. */
+              if (is_v6)
+                count++;        /* v6 s2k len byte. */
               if (ski->s2k.mode != 1001 && ski->s2k.mode != 1002
                    && ski->s2k.mode != 1003)
                 count += ski->ivlen;
@@ -790,7 +792,7 @@ do_key (iobuf_t out, int ctb, PKT_public_key *pk)
 
           iobuf_put (a, ski->algo);  /* Pubkey algo octet.  */
           if (is_v6)
-            iobuf_put (a, v6_s2k_len);
+            iobuf_put (a, v6_s2k_len); /* v6 s2k len byte. */
           if (ski->s2k.mode >= 1000)
             {
               /* These modes are not possible in OpenPGP, we use them
